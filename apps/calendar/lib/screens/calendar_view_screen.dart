@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 import '../state/calendar_state.dart';
 import '../utils/calendar_theme.dart';
 import '../utils/lunar_calendar.dart';
@@ -101,7 +101,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
             children: [
               _buildHeaderIcon(
                 theme,
-                icon: PhosphorIconsFill.arrowLeft,
+                icon: Icons.arrow_back,
                 onTap: () => Navigator.of(context).maybePop(),
               ),
               Expanded(
@@ -119,7 +119,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
               if (_currentTab != 2)
                 _buildHeaderIcon(
                   theme,
-                  icon: PhosphorIconsFill.sparkle,
+                  icon: Icons.auto_awesome,
                   onTap: () => setState(() => _showBrainPage = true),
                 )
               else
@@ -143,7 +143,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
         width: 44,
         height: 44,
         child: Center(
-          child: PhosphorIcon(icon, size: 22, color: theme.textPrimary),
+          child: Icon(icon, size: 22, color: theme.textPrimary),
         ),
       ),
     );
@@ -159,7 +159,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
       highlightElevation: 6,
       shape: const CircleBorder(),
       onPressed: () => _addEvent(context),
-      child: PhosphorIcon(PhosphorIconsFill.plus, size: 24, color: QColors.pureWhite),
+      child: Icon(Icons.add, size: 24, color: QColors.pureWhite),
     );
   }
 
@@ -167,9 +167,9 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
 
   Widget _buildBottomNav(QThemeData theme) {
     const items = <({String label, IconData icon})>[
-      (label: '日程', icon: PhosphorIconsFill.calendarCheck),
-      (label: '月历', icon: PhosphorIconsFill.calendar),
-      (label: '设置', icon: PhosphorIconsFill.gearSix),
+      (label: '日程', icon: Icons.event),
+      (label: '月历', icon: Icons.calendar_month),
+      (label: '设置', icon: Icons.settings),
     ];
     return Container(
       decoration: const BoxDecoration(
@@ -190,7 +190,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      PhosphorIcon(
+                      Icon(
                         it.icon,
                         size: 22,
                         color: active ? theme.primaryColor : theme.textHint,
@@ -248,8 +248,8 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
               ),
             ),
             ListTile(
-              leading: PhosphorIcon(
-                PhosphorIconsFill.pencilSimple,
+              leading: Icon(
+                Icons.edit,
                 color: theme.primaryColor,
               ),
               title: Text('编辑', style: QTextStyles.bodyMedium.copyWith(color: theme.textPrimary)),
@@ -261,7 +261,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
               },
             ),
             ListTile(
-              leading: PhosphorIcon(PhosphorIconsFill.trash, color: theme.errorColor),
+              leading: Icon(Icons.delete, color: theme.errorColor),
               title: Text('删除', style: QTextStyles.bodyMedium.copyWith(color: theme.errorColor)),
               onTap: () {
                 Navigator.pop(ctx);
@@ -422,14 +422,14 @@ class _ScheduleTabState extends State<_ScheduleTab> {
           ),
         ),
         const Spacer(),
-        _buildNavArrow(theme, PhosphorIconsFill.caretLeft, () {
+        _buildNavArrow(theme, Icons.chevron_left, () {
           _weekCtrl.previousPage(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
           );
         }),
         const SizedBox(width: 4),
-        _buildNavArrow(theme, PhosphorIconsFill.caretRight, () {
+        _buildNavArrow(theme, Icons.chevron_right, () {
           _weekCtrl.nextPage(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
@@ -452,7 +452,7 @@ class _ScheduleTabState extends State<_ScheduleTab> {
           border: Border.all(color: QColors.warmBorder, width: 1),
           color: theme.cardColor,
         ),
-        child: PhosphorIcon(icon, size: 16, color: theme.textSecondary),
+        child: Icon(icon, size: 16, color: theme.textSecondary),
       ),
     );
   }
@@ -627,8 +627,8 @@ class _ScheduleTabState extends State<_ScheduleTab> {
             color: theme.primaryColor.withValues(alpha: 0.12),
             borderRadius: QRadii.mdRadius,
           ),
-          child: PhosphorIcon(
-            PhosphorIconsFill.calendarCheck,
+          child: Icon(
+            Icons.event,
             size: 18,
             color: theme.primaryColor,
           ),
@@ -785,8 +785,8 @@ class _ScheduleTabState extends State<_ScheduleTab> {
                             const SizedBox(height: 3),
                             Row(
                               children: [
-                                PhosphorIcon(
-                                  PhosphorIconsFill.mapPin,
+                                Icon(
+                                  Icons.location_on,
                                   size: 12,
                                   color: theme.textHint,
                                 ),
@@ -843,8 +843,8 @@ class _ScheduleTabState extends State<_ScheduleTab> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PhosphorIcon(
-              PhosphorIconsRegular.calendarBlank,
+            Icon(
+              Icons.calendar_month,
               size: 36,
               color: theme.textHint.withValues(alpha: 0.4),
             ),
@@ -926,7 +926,7 @@ class _SettingsTab extends StatelessWidget {
         children: [
           Row(
             children: [
-              PhosphorIcon(PhosphorIconsFill.calendarDots, size: 28, color: QColors.pureWhite),
+              Icon(Icons.more_horiz, size: 28, color: QColors.pureWhite),
               const SizedBox(width: 10),
               Text('清诚日历',
                   style: QTextStyles.titleMedium.copyWith(
@@ -956,16 +956,16 @@ class _SettingsTab extends StatelessWidget {
       child: Column(
         children: [
           ListTile(
-            leading: PhosphorIcon(PhosphorIconsFill.listBullets, color: theme.primaryColor),
+            leading: Icon(Icons.list, color: theme.primaryColor),
             title: Text('全部日程', style: QTextStyles.bodyMedium.copyWith(color: theme.textPrimary)),
             subtitle: Text('查看当前、过去与长期日程',
                 style: QTextStyles.bodySmall.copyWith(color: theme.textHint)),
-            trailing: PhosphorIcon(PhosphorIconsFill.caretRight, size: 16, color: theme.textHint),
+            trailing: Icon(Icons.chevron_right, size: 16, color: theme.textHint),
             onTap: onShowAll,
           ),
           const Divider(height: 1, color: QColors.warmDivider, indent: 16, endIndent: 16),
           ListTile(
-            leading: PhosphorIcon(PhosphorIconsFill.info, color: theme.primaryColor),
+            leading: Icon(Icons.info, color: theme.primaryColor),
             title: Text('主题', style: QTextStyles.bodyMedium.copyWith(color: theme.textPrimary)),
             subtitle: Text('新芽绿 · app-sprout',
                 style: QTextStyles.bodySmall.copyWith(color: theme.textHint)),
@@ -1133,8 +1133,8 @@ class _AllEventsSheetState extends State<_AllEventsSheet>
       child: ListTile(
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        leading: PhosphorIcon(
-          isRecurring ? PhosphorIconsFill.repeat : (template?.icon ?? PhosphorIconsFill.pushPin),
+        leading: Icon(
+          isRecurring ? Icons.repeat : (template?.icon ?? Icons.push_pin),
           size: 20,
           color: eventColor,
         ),
@@ -1150,7 +1150,7 @@ class _AllEventsSheetState extends State<_AllEventsSheet>
           style: QTextStyles.bodySmall.copyWith(color: theme.textHint),
         ),
         trailing: IconButton(
-          icon: PhosphorIcon(PhosphorIconsFill.trash, size: 18, color: theme.textHint),
+          icon: Icon(Icons.delete, size: 18, color: theme.textHint),
           onPressed: () async =>
               await context.read<CalendarState>().removeEvent(event.id),
         ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 import 'package:design/design.dart';
 
 /// 日历专属主题 - 对齐设计稿 app-sprout（新芽绿）
@@ -24,13 +24,13 @@ class CalendarTheme {
 
 /// 模板专属字段定义
 enum TemplateField {
-  person('人物', PhosphorIconsFill.user),
-  location('地点', PhosphorIconsFill.mapPin),
-  duration('时长', PhosphorIconsFill.clock),
-  goal('目标', PhosphorIconsFill.target),
-  dish('菜品', PhosphorIconsFill.bowlFood),
-  project('项目', PhosphorIconsFill.folder),
-  subject('科目', PhosphorIconsFill.bookmark);
+  person('人物', Icons.person),
+  location('地点', Icons.location_on),
+  duration('时长', Icons.access_time),
+  goal('目标', Icons.flag),
+  dish('菜品', Icons.restaurant),
+  project('项目', Icons.folder),
+  subject('科目', Icons.bookmark);
 
   final String label;
   final IconData icon;
@@ -40,56 +40,56 @@ enum TemplateField {
 /// 事件模板 - 使用Phosphor Icons，每个模板有专属字段
 enum EventTemplate {
   birthday(
-    PhosphorIconsFill.cake,
+    Icons.cake,
     Color(0xFFFF6B9D),
     '生日',
     ['生日', '生辰', '寿辰'],
     extraFields: [TemplateField.person],
   ),
   meeting(
-    PhosphorIconsFill.users,
+    Icons.group,
     Color(0xFF4A90D9),
     '会议',
     ['会议', '开会', '讨论'],
     extraFields: [TemplateField.location, TemplateField.duration],
   ),
   travel(
-    PhosphorIconsFill.airplaneTilt,
+    Icons.flight,
     Color(0xFF45B7D1),
     '旅行',
     ['旅行', '旅游', '出差', '出发'],
     extraFields: [TemplateField.location, TemplateField.duration],
   ),
   sport(
-    PhosphorIconsFill.personSimpleRun,
+    Icons.directions_run,
     Color(0xFF96CEB4),
     '运动',
     ['运动', '健身', '跑步', '锻炼'],
     extraFields: [TemplateField.duration, TemplateField.goal],
   ),
   dining(
-    PhosphorIconsFill.forkKnife,
+    Icons.restaurant,
     Color(0xFFFFB347),
     '聚餐',
     ['聚餐', '吃饭', '约会', '饭局'],
     extraFields: [TemplateField.location, TemplateField.person],
   ),
   work(
-    PhosphorIconsFill.briefcase,
+    Icons.work,
     Color(0xFF9B59B6),
     '工作',
     ['工作', '加班', '项目', '汇报'],
     extraFields: [TemplateField.project, TemplateField.duration],
   ),
   study(
-    PhosphorIconsFill.bookOpen,
+    Icons.menu_book,
     Color(0xFF3498DB),
     '学习',
     ['学习', '考试', '读书', '复习'],
     extraFields: [TemplateField.subject, TemplateField.duration],
   ),
   other(
-    PhosphorIconsFill.pushPin,
+    Icons.push_pin,
     Color(0xFF2E7D32),
     '其他',
     [],

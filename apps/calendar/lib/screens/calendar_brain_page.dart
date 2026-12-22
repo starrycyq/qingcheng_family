@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:design/design.dart';
 import 'package:capability/capability.dart';
 import 'package:ipc/ipc.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 import '../state/calendar_state.dart';
 import '../utils/lunar_calendar.dart';
 
@@ -33,8 +33,8 @@ class _CalendarBrainPageState extends State<CalendarBrainPage> {
     final caps = <QBrainCapability>[];
 
     const iconMap = <String, IconData>{
-      'list': PhosphorIconsFill.calendarCheck,
-      'schedule': PhosphorIconsFill.plusCircle,
+      'list': Icons.event,
+      'schedule': Icons.add_circle,
     };
 
     for (final handler in handlers) {
@@ -51,12 +51,12 @@ class _CalendarBrainPageState extends State<CalendarBrainPage> {
       QBrainCapability(
         name: '假期查询',
         description: '查看最近节假日',
-        icon: PhosphorIconsFill.airplane,
+        icon: Icons.flight,
       ),
       QBrainCapability(
         name: '农历查询',
         description: '查农历日期和节日',
-        icon: PhosphorIconsFill.moon,
+        icon: Icons.nightlight_round,
       ),
     ]);
 

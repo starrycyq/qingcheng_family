@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+
 import '../state/calendar_state.dart';
 import '../utils/calendar_theme.dart';
 import '../utils/lunar_calendar.dart';
@@ -61,7 +61,7 @@ class MonthViewScreen extends StatelessWidget {
     return Row(
       children: [
         _buildNavArrow(
-          PhosphorIconsRegular.caretLeft,
+          Icons.chevron_left,
           theme,
           () => state.changeMonth(-1),
         ),
@@ -73,7 +73,7 @@ class MonthViewScreen extends StatelessWidget {
           ),
         ),
         _buildNavArrow(
-          PhosphorIconsRegular.caretRight,
+          Icons.chevron_right,
           theme,
           () => state.changeMonth(1),
         ),
@@ -107,7 +107,7 @@ class MonthViewScreen extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: PhosphorIcon(icon, size: 20, color: theme.textSecondary),
+          child: Icon(icon, size: 20, color: theme.textSecondary),
         ),
       ),
     );
@@ -407,7 +407,7 @@ class MonthViewScreen extends StatelessWidget {
               .where((t) => t.name == event.templateKey)
               .firstOrNull
         : EventTemplate.detectFromTitle(event.title);
-    final iconData = template?.icon ?? PhosphorIconsFill.pushPin;
+    final iconData = template?.icon ?? Icons.push_pin;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -426,7 +426,7 @@ class MonthViewScreen extends StatelessWidget {
               color: theme.primaryColor.withValues(alpha: 0.12),
               borderRadius: QRadii.mdRadius,
             ),
-            child: PhosphorIcon(iconData, size: 20, color: theme.primaryColor),
+            child: Icon(iconData, size: 20, color: theme.primaryColor),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -478,8 +478,8 @@ class MonthViewScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PhosphorIcon(
-              PhosphorIconsRegular.calendarBlank,
+            Icon(
+              Icons.calendar_month,
               size: 32,
               color: theme.textHint.withValues(alpha: 0.4),
             ),
