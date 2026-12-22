@@ -1,4 +1,4 @@
-package com.example.aiya
+package com.qingcheng.aiya
 
 import io.flutter.embedding.android.FlutterActivity
 
