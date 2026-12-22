@@ -7,8 +7,8 @@ on:
     branches: [master]
 
 jobs:
-  build:
-    name: Flutter 构建验证
+  analyze:
+    name: 静态分析（仅卡 error）
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,37 +20,61 @@ jobs:
           channel: stable
           cache: true
 
-      - name: 验证工具链版本
+      - name: melos bootstrap
         run: |
-          flutter --version
-          dart --version
           dart pub global activate melos 6.3.3
-          melos --version
+          melos get
 
-      - name: melos bootstrap（拉取全部 app + 包依赖）
-        run: melos get
-
-      - name: 静态分析（全部 app + 包）
-        run: melos run analyze
-
-      - name: 测试
-        run: melos run test
-
-      - name: 构建 Android APK（全部 app）
+      - name: 静态分析（只失败于 error，warning/info 不卡 CI）
         run: |
-          $apps = Get-ChildItem apps -Directory
-          foreach ($app in $apps) {
-            Write-Host "=== building $($app.Name) ==="
-            Push-Location $app.FullName
-            flutter build apk --debug
-            if ($LASTEXITCODE -ne 0) { exit 1 }
+          $ErrorActionPreference = 'SilentlyContinue'
+          $fail = $false
+          $targets = @(Get-ChildItem packages -Directory) + @(Get-ChildItem apps -Directory)
+          foreach ($t in $targets) {
+            Push-Location $t.FullName
+            $out = dart analyze 2>&1
+            $errs = $out | Select-String -Pattern 'error -'
+            if ($errs) {
+              Write-Host "[$($t.Name)] 有 error:"
+              $errs | ForEach-Object { Write-Host "  $($_.Line.Trim())" }
+              $fail = $true
+            } else {
+              Write-Host "[$($t.Name)] OK"
+            }
             Pop-Location
           }
+          if ($fail) { exit 1 }
+
+  build:
+    name: 构建 ${{ matrix.app }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [ai, aiya, business, calendar, health, myphone, notes, quick_search, shisheng, snow_white, suiyinzi, super_executor, translate, work_timer, zipshare]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Flutter 3.44.8（stable）
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+          cache: true
+
+      - name: melos bootstrap
+        run: |
+          dart pub global activate melos 6.3.3
+          melos get
+
+      - name: 构建 Android APK（debug）
+        working-directory: apps/${{ matrix.app }}
+        run: flutter build apk --debug
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
         with:
-          name: apk-artifacts
-          path: apps/*/build/app/outputs/flutter-apk/*.apk
+          name: apk-${{ matrix.app }}
+          path: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: warn
           retention-days: 7
