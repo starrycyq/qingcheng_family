@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build:
+    name: Flutter 构建验证
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 设置 Flutter 3.44.8（stable）
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+          channel: stable
+          cache: true
+
+      - name: 验证工具链版本
+        run: |
+          flutter --version
+          dart --version
+          dart pub global activate melos 6.3.3
+          melos --version
+
+      - name: melos bootstrap（拉取全部 app + 包依赖）
+        run: melos get
+
+      - name: 静态分析（全部 app + 包）
+        run: melos run analyze
+
+      - name: 测试
+        run: melos run test
+
+      - name: 构建 Android APK（全部 app）
+        run: |
+          $apps = Get-ChildItem apps -Directory
+          foreach ($app in $apps) {
+            Write-Host "=== building $($app.Name) ==="
+            Push-Location $app.FullName
+            flutter build apk --debug
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            Pop-Location
+          }
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-artifacts
+          path: apps/*/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: warn
+          retention-days: 7
