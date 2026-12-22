@@ -22,7 +22,6 @@ dependencies:
   shared_preferences: 2.5.5
   uuid: 4.5.3
   logger: 2.7.0
-  flutter_local_notifications: 17.2.4
   json_annotation: 4.11.0
 
 dev_dependencies:
