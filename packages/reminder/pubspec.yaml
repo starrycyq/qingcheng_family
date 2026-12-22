@@ -17,9 +17,6 @@ dependencies:
   # 本地通知（17.x，需开启 core library desugaring）
   flutter_local_notifications: ^17.0.0
 
-  # 后台任务
-  workmanager: ^0.5.1
-
   # 时间处理
   timezone: ^0.9.4
 
