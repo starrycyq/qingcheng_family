@@ -1,0 +1,210 @@
+{
+  "version": "1.0.0",
+  "description": "白雪公主镜灯语音包映射表",
+  "updated": "2026-04-05",
+  
+  "voices": {
+    "female": {
+      "xiaoyi": {
+        "id": "zh-CN-XiaoyiNeural",
+        "name": "小艺",
+        "style": "活泼闺蜜",
+        "folder": "female_xiaoyi",
+        "file_count": 174
+      },
+      "xiaoxiao": {
+        "id": "zh-CN-XiaoxiaoNeural",
+        "name": "晓晓",
+        "style": "知性闺蜜",
+        "folder": "female_xiaoxiao",
+        "file_count": 174
+      },
+      "hsiaoyu": {
+        "id": "zh-TW-HsiaoYuNeural",
+        "name": "台湾闺蜜",
+        "style": "温柔闺蜜(台湾口音)",
+        "folder": "female_hsiaoyu",
+        "file_count": 174
+      }
+    },
+    "male": {
+      "yunxi": {
+        "id": "zh-CN-YunxiNeural",
+        "name": "云希",
+        "style": "阳光追求者",
+        "folder": "male_yunxi",
+        "file_count": 56
+      },
+      "yunjhe": {
+        "id": "zh-TW-YunJheNeural",
+        "name": "台湾追求者",
+        "style": "温柔追求者(台湾口音)",
+        "folder": "male_yunjhe",
+        "file_count": 56
+      },
+      "yunjian": {
+        "id": "zh-CN-YunjianNeural",
+        "name": "云健",
+        "style": "热情追求者",
+        "folder": "male_yunjian",
+        "file_count": 56
+      },
+      "yunxia": {
+        "id": "zh-CN-YunxiaNeural",
+        "name": "云夏",
+        "style": "可爱追求者",
+        "folder": "male_yunxia",
+        "file_count": 56
+      }
+    },
+    "cantonese": {
+      "hiugaai": {
+        "id": "zh-HK-HiuGaaiNeural",
+        "name": "粤语女声A",
+        "style": "粤语闺蜜",
+        "folder": "cantonese_hiugaai",
+        "file_count": 63
+      },
+      "hiumaan": {
+        "id": "zh-HK-HiuMaanNeural",
+        "name": "粤语女声B",
+        "style": "粤语闺蜜",
+        "folder": "cantonese_hiumaan",
+        "file_count": 63
+      }
+    }
+  },
+  
+  "categories": {
+    "open": {
+      "description": "打开App时触发",
+      "triggers": ["星期几", "时间段"],
+      "subcategories": {
+        "female": {
+          "open_monday_morning": { "count": 3, "example": "姐妹，周一也要元气满满哦！" },
+          "open_monday_afternoon": { "count": 2, "example": "周一中午啦，补充能量继续美！" },
+          "open_monday_evening": { "count": 2, "example": "周一终于过完啦，辛苦了宝！" },
+          "open_monday_night": { "count": 2, "example": "晚安宝，明天继续闪耀！" },
+          "open_tuesday_morning": { "count": 2 },
+          "open_tuesday_afternoon": { "count": 1 },
+          "open_tuesday_evening": { "count": 1 },
+          "open_tuesday_night": { "count": 1 },
+          "open_wednesday_morning": { "count": 2 },
+          "open_wednesday_afternoon": { "count": 1 },
+          "open_wednesday_evening": { "count": 1 },
+          "open_wednesday_night": { "count": 1 },
+          "open_thursday_morning": { "count": 2 },
+          "open_thursday_afternoon": { "count": 1 },
+          "open_thursday_evening": { "count": 1 },
+          "open_thursday_night": { "count": 1 },
+          "open_friday_morning": { "count": 2 },
+          "open_friday_afternoon": { "count": 1 },
+          "open_friday_evening": { "count": 3 },
+          "open_friday_night": { "count": 1 },
+          "open_saturday_morning": { "count": 2 },
+          "open_saturday_afternoon": { "count": 1 },
+          "open_saturday_evening": { "count": 1 },
+          "open_saturday_night": { "count": 1 },
+          "open_sunday_morning": { "count": 2 },
+          "open_sunday_afternoon": { "count": 1 },
+          "open_sunday_evening": { "count": 1 },
+          "open_sunday_night": { "count": 1 }
+        },
+        "male": {
+          "open_monday_morning": { "count": 2, "example": "早安！今天也很有精神呢" },
+          "open_monday_evening": { "count": 1, "example": "周一结束了，辛苦了" },
+          "open_monday_night": { "count": 1, "example": "早点休息，明天见" },
+          "open_friday_morning": { "count": 1 },
+          "open_friday_evening": { "count": 2 },
+          "open_friday_night": { "count": 1 },
+          "open_weekend": { "count": 3 }
+        },
+        "cantonese": {
+          "open_morning": { "count": 4, "example": "早晨！今日又咁靓！" },
+          "open_afternoon": { "count": 2 },
+          "open_evening": { "count": 4 },
+          "open_night": { "count": 2 },
+          "open_friday": { "count": 3 },
+          "open_weekend": { "count": 3 }
+        }
+      }
+    },
+    
+    "color": {
+      "description": "选择色卡时触发",
+      "triggers": ["色卡类型"],
+      "types": {
+        "warm": { "name": "暖光", "female_count": 8, "male_count": 3, "cantonese_count": 4 },
+        "cool": { "name": "冷光", "female_count": 8, "male_count": 3, "cantonese_count": 4 },
+        "natural": { "name": "自然光", "female_count": 8, "male_count": 3, "cantonese_count": 4 },
+        "pink": { "name": "粉光", "female_count": 5, "male_count": 0, "cantonese_count": 2 },
+        "candle": { "name": "烛光", "female_count": 5, "male_count": 0, "cantonese_count": 2 },
+        "gold": { "name": "金光", "female_count": 3, "male_count": 0, "cantonese_count": 0 },
+        "blue": { "name": "蓝光", "female_count": 3, "male_count": 0, "cantonese_count": 0 }
+      },
+      "examples": {
+        "warm": "暖光下的你太有氛围了！",
+        "cool": "冷光高级感拉满！",
+        "natural": "自然光下也这么美！"
+      }
+    },
+    
+    "photo": {
+      "description": "拍照时触发",
+      "triggers": ["拍照动作"],
+      "types": {
+        "smile": { "name": "微笑", "female_count": 8, "male_count": 3, "cantonese_count": 3 },
+        "pose": { "name": "摆姿势", "female_count": 8, "male_count": 3, "cantonese_count": 2 },
+        "normal": { "name": "普通拍照", "female_count": 8, "male_count": 3, "cantonese_count": 3 },
+        "wink": { "name": "眨眼", "female_count": 3, "male_count": 0, "cantonese_count": 0 },
+        "turn": { "name": "回头", "female_count": 3, "male_count": 0, "cantonese_count": 0 }
+      },
+      "examples": {
+        "smile": "这笑容甜到我心里了！",
+        "pose": "这个姿势绝了！",
+        "normal": "这张必须收藏！"
+      }
+    },
+    
+    "random": {
+      "description": "随机夸奖",
+      "triggers": ["随机触发"],
+      "types": {
+        "beauty": { "name": "夸美貌", "female_count": 17, "male_count": 10, "cantonese_count": 8 },
+        "style": { "name": "夸气质", "female_count": 9, "male_count": 5, "cantonese_count": 3 },
+        "outfit": { "name": "夸穿搭", "female_count": 8, "male_count": 5, "cantonese_count": 3 },
+        "hair": { "name": "夸发型", "female_count": 5, "male_count": 0, "cantonese_count": 0 },
+        "makeup": { "name": "夸妆容", "female_count": 6, "male_count": 0, "cantonese_count": 0 },
+        "skin": { "name": "夸皮肤", "female_count": 4, "male_count": 0, "cantonese_count": 0 },
+        "eyes": { "name": "夸眼睛", "female_count": 3, "male_count": 0, "cantonese_count": 0 },
+        "smile": { "name": "夸笑容", "female_count": 3, "male_count": 0, "cantonese_count": 0 }
+      },
+      "examples": {
+        "beauty": "今天又美出新高度！",
+        "style": "气质这一块拿捏了！",
+        "outfit": "这穿搭太有品味了！"
+      }
+    },
+    
+    "easter": {
+      "description": "彩蛋(低概率触发)",
+      "triggers": ["随机触发(低概率)"],
+      "types": {
+        "love": { "name": "深情彩蛋", "female_count": 4, "male_count": 5, "cantonese_count": 4 },
+        "funny": { "name": "搞笑彩蛋", "female_count": 4, "male_count": 2, "cantonese_count": 3 }
+      },
+      "examples": {
+        "love": "你是我见过最美的风景",
+        "funny": "再照镜子就要被自己美晕啦！"
+      }
+    }
+  },
+  
+  "statistics": {
+    "total_files": 1036,
+    "female_files": 522,
+    "male_files": 224,
+    "cantonese_files": 126,
+    "unique_scripts": 293
+  }
+}

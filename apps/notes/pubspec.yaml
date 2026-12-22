@@ -1,0 +1,42 @@
+name: notes
+description: 清诚笔记 - 轻量笔记
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  design:
+    path: ../../packages/design
+  capability:
+    path: ../../packages/capability
+  storage:
+    path: ../../packages/storage
+  engine_bridge:
+    path: ../../packages/engine_bridge
+  ipc:
+    path: ../../packages/ipc
+  uuid: 4.5.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  flutter_launcher_icons: 0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/icon.png"

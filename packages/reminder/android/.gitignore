@@ -1,0 +1,45 @@
+# 文档说明
+
+此目录用于存放提醒音频资源文件。
+
+## 音频文件要求
+
+### 支持的格式
+- **Android**: MP3, WAV, OGG
+- **iOS**: MP3, WAV, CAF, AIFF
+
+### 文件命名规范
+- medicine_alert.mp3 - 吃药提醒
+- sit_alert.mp3 - 久坐提醒
+- sleep_alert.mp3 - 睡眠提醒
+- period_alert.mp3 - 经期提醒
+- eye_alert.mp3 - 护眼提醒
+- water_alert.mp3 - 饮水提醒
+
+### 文件大小限制
+- Android: 建议不超过 1MB
+- iOS: 通知声音不超过 30秒
+
+### 音频质量建议
+- 比特率: 128kbps 或更高
+- 采样率: 44100Hz
+- 声道: 单声道或立体声
+
+## 添加音频文件
+
+1. 将音频文件复制到此目录
+2. 确保文件名与上述命名规范一致
+3. 重新构建应用:
+   ```bash
+   flutter clean
+   flutter pub get
+   flutter build apk  # Android
+   flutter build ios   # iOS
+   ```
+
+## 注意事项
+
+- 请使用无版权问题的音频文件
+- 音频应短促、清晰，适合作为提醒音
+- 避免过长或复杂的音频
+- 建议音量适中，避免突然的高音量

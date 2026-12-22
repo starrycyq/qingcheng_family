@@ -1,0 +1,54 @@
+name: reminder
+description: 清诚家族统一提醒系统 - 权限管理、本地通知、后台调度、六大健康提醒
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 权限管理
+  permission_handler: ^11.3.0
+
+  # 本地通知
+  flutter_local_notifications: ^17.2.3
+
+  # 后台任务
+  workmanager: ^0.5.1
+
+  # 震动控制
+  vibration: ^1.9.0
+
+  # 时间处理
+  timezone: ^0.9.4
+
+  # 清诚家族包
+  native:
+    path: ../native
+  storage:
+    path: ../storage
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
+
+  # 资源文件配置
+  assets:
+    - assets/sounds/
+
+  # 插件配置
+  plugin:
+    platforms:
+      android:
+        package: com.qingcheng.family.reminder
+        pluginClass: QingChengReminderPlugin
+      ios:
+        pluginClass: QingChengReminderPlugin

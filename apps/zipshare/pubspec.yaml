@@ -1,0 +1,38 @@
+name: zipshare
+description: 文件收发站 - 压缩分享
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  design:
+    path: ../../packages/design
+  capability:
+    path: ../../packages/capability
+  storage:
+    path: ../../packages/storage
+  ipc:
+    path: ../../packages/ipc
+  path_provider: 2.1.5
+  file_picker: 8.0.7
+  archive: 3.6.1
+  share_plus: 9.0.0
+  url_launcher: 6.3.1
+  logger: 2.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  flutter_launcher_icons: 0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/

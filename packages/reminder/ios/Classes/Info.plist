@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	==========================================
+	清诚提醒插件 - iOS权限配置
+	==========================================
+	-->
+
+	<!-- ==================== 后台模式 ==================== -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<!-- 后台获取 - 用于定期检查提醒任务 -->
+		<string>fetch</string>
+		<!-- 后台处理 - 用于后台任务处理 -->
+		<string>processing</string>
+		<!-- 远程通知 - 用于推送提醒 -->
+		<string>remote-notification</string>
+		<!-- 后台音频 - 用于播放提醒声音 -->
+		<string>audio</string>
+	</array>
+
+	<!-- ==================== 用户权限描述 ==================== -->
+
+	<!-- 通知权限描述 -->
+	<key>NSUserNotificationUsageDescription</key>
+	<string>用于发送健康提醒通知，包括吃药、久坐、睡眠、经期、护眼和饮水提醒，帮助您保持健康的生活习惯。</string>
+
+	<!-- 提醒事项权限描述 -->
+	<key>NSRemindersUsageDescription</key>
+	<string>用于设置健康提醒任务，确保您不会错过重要的健康提醒时间。</string>
+
+	<!-- 震动权限描述 -->
+	<key>NSVibrationUsageDescription</key>
+	<string>用于健康提醒震动反馈，在不打扰他人的情况下提醒您。</string>
+
+	<!-- 通知设置权限描述 -->
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>用于发送健康提醒通知，帮助您按时完成健康任务。</string>
+
+	<!-- 后台任务刷新频率 (秒) -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.qingcheng.family.reminder.task.medicine</string>
+		<string>com.qingcheng.family.reminder.task.sit</string>
+		<string>com.qingcheng.family.reminder.task.sleep</string>
+		<string>com.qingcheng.family.reminder.task.period</string>
+		<string>com.qingcheng.family.reminder.task.eye</string>
+		<string>com.qingcheng.family.reminder.task.water</string>
+	</array>
+
+	<!-- 后台获取最小间隔 (秒) -->
+	<key>UIApplicationMinimumFetchInterval</key>
+	<string>900</string>
+
+	<!-- 后台任务超时时间 (秒) -->
+	<key>BGTaskTimeout</key>
+	<string>30</string>
+
+	<!-- ==================== 应用配置 ==================== -->
+
+	<!-- 支持的界面方向 -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+
+	<!-- 状态栏样式 -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleDefault</string>
+
+	<!-- 应用不支持后台运行时保持屏幕常亮 -->
+	<key>UIApplicationExitsOnSuspend</key>
+	<false/>
+
+	<!-- 后台运行时保持屏幕常亮 (用于提醒界面) -->
+	<key>UIRequiresFullScreen</key>
+	<false/>
+
+	<!-- ==================== 通知配置 ==================== -->
+
+	<!-- 通知类别 -->
+	<key>UNNotificationCategories</key>
+	<array>
+		<dict>
+			<key>identifier</key>
+			<string>MEDICINE_REMINDER</string>
+			<key>actions</key>
+			<array>
+				<dict>
+					<key>identifier</key>
+					<string>MARK_TAKEN</string>
+					<key>title</key>
+					<string>已服药</string>
+					<key>options</key>
+					<integer>1</integer>
+				</dict>
+				<dict>
+					<key>identifier</key>
+					<string>SNOOZE</string>
+					<key>title</key>
+					<string>稍后提醒</string>
+					<key>options</key>
+					<integer>2</integer>
+				</dict>
+			</array>
+		</dict>
+		<dict>
+			<key>identifier</key>
+			<string>WATER_REMINDER</string>
+			<key>actions</key>
+			<array>
+				<dict>
+					<key>identifier</key>
+					<string>MARK_DRINK</string>
+					<key>title</key>
+					<string>已喝水</string>
+					<key>options</key>
+					<integer>1</integer>
+				</dict>
+			</array>
+		</dict>
+	</array>
+
+	<!-- 通知声音 -->
+	<key>UNNotificationSounds</key>
+	<array>
+		<string>medicine_alert.mp3</string>
+		<string>sit_alert.mp3</string>
+		<string>sleep_alert.mp3</string>
+		<string>period_alert.mp3</string>
+		<string>eye_alert.mp3</string>
+		<string>water_alert.mp3</string>
+	</array>
+
+	<!-- ==================== 性能配置 ==================== -->
+
+	<!-- 后台获取超时 -->
+	<key>BGTaskSchedulerPermittedTaskIdentifiers</key>
+	<array>
+		<string>com.qingcheng.family.reminder.refresh</string>
+	</array>
+
+</dict>
+</plist>

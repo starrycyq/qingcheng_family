@@ -1,0 +1,126 @@
+# 清诚家族生态 - 统一版本配置
+# 版本：v1.0.0
+# 日期：2026-04-26
+# 原则：所有版本精确锁定，不留 ^ 范围，避免依赖漂移
+#
+# 使用方法：修改任何版本时，同步更新此文件 + 对应 pubspec.yaml
+# 构建工具链也在此文件锁定，确保任何环境构建一致
+
+# ============================================================
+# 构建工具链（锁死）
+# ============================================================
+toolchain:
+  flutter_sdk: "3.44.8"       # flutter --version
+  dart_sdk: "3.12.2"          # dart --version
+  jdk: "17.0.17"              # java -version (Microsoft OpenJDK)
+  gradle: "8.14"              # gradle-wrapper.properties
+  agp: "8.11.1"               # Android Gradle Plugin (settings.gradle.kts)
+  kotlin_android: "2.2.20"    # Kotlin Android Plugin (settings.gradle.kts)
+  java_compatibility: "17"    # JavaVersion.VERSION_17
+
+# ============================================================
+# Flutter/Dart SDK 约束（pubspec.yaml environment）
+# ============================================================
+sdk_constraints:
+  dart: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+# ============================================================
+# 共享包版本（packages/ 下的 pubspec.yaml）
+# ============================================================
+shared_packages:
+  qingcheng_design: "2.0.0"
+  qingcheng_ai_sdk: "1.0.0"
+  qingcheng_capability: "1.0.0"
+  qingcheng_storage: "1.0.0"
+  qingcheng_engine_bridge: "0.0.1"
+  qingcheng_ipc: "0.1.0"
+
+# ============================================================
+# 依赖版本锁（所有 pubspec.yaml 的精确版本号）
+# ============================================================
+dependencies:
+  # --- 状态管理 ---
+  provider: "6.1.5+1"
+
+  # --- 数据存储 ---
+  sqflite: "2.4.2+1"
+  sqflite_common_ffi: "2.4.0+3"   # dev
+  shared_preferences: "2.5.5"
+  hive: "2.2.3"
+  hive_flutter: "1.1.0"
+  flutter_secure_storage: "9.2.4"
+
+  # --- 文件与路径 ---
+  path: "1.9.1"
+  path_provider: "2.1.5"
+  file_picker: "8.0.7"
+
+  # --- 网络 ---
+  dio: "5.9.2"
+
+  # --- UI组件 ---
+  fl_chart: "0.68.0"
+  flutter_markdown: "0.7.7+1"
+  flutter_svg: "2.2.4"
+  url_launcher: "6.3.2"
+
+  # --- 工具 ---
+  uuid: "4.5.3"
+  logging: "1.3.0"
+  logger: "2.7.0"
+  json_annotation: "4.11.0"
+  html_unescape: "2.0.0"
+  archive: "3.6.1"              # zipshare 专用（3.x API，不升级到 4.x）
+
+  # --- 平台功能 ---
+  share_plus: "9.0.0"
+  permission_handler: "11.4.0"
+  flutter_local_notifications: "17.2.4"
+
+  # --- 开发依赖 ---
+  flutter_lints: "6.0.0"
+  flutter_launcher_icons: "0.14.4"
+  test: "1.30.0"
+  melos: "6.3.3"
+
+# ============================================================
+# Android 签名配置
+# ============================================================
+signing:
+  shared_user_id: "com.qingcheng.shared"
+  key_properties_path: "../../key.properties"   # 相对于 app/android/app/
+  keystore_path: "../../qingcheng_family.jks"   # 相对于项目根目录
+  key_alias: "qingcheng"
+  key_password: "${KEY_PASSWORD}"              # 从环境变量读取
+  store_password: "${STORE_PASSWORD}"          # 从环境变量读取
+  # 注意：keystore 密码应通过环境变量或 key.properties 文件配置
+  # key.properties 文件不应提交到版本控制（已在 .gitignore 中排除）
+  # 本地开发环境请在 key.properties 中配置：
+  #   storePassword=你的密码
+  #   keyPassword=你的密码
+  #   keyAlias=qingcheng
+  #   storeFile=../../qingcheng_family.jks
+
+# ============================================================
+# Gradle 配置
+# ============================================================
+gradle:
+  # gradle.properties 共享配置
+  jvmargs: "-Xmx8G -XX:MaxMetaspaceSize=4G -XX:ReservedCodeCacheSize=512m -XX:+HeapDumpOnOutOfMemoryError"
+  use_android_x: true
+  non_transitive_r_class: true
+  parallel: true
+  caching: true
+  # Gradle 缓存目录（避免重复下载）
+  # org.gradle.user.home: "E:/gradle-cache"
+  # org.gradle.java.home: 需要根据实际安装路径配置
+
+# ============================================================
+# 版本兼容性说明
+# ============================================================
+# - AGP 8.11.1 需要 Gradle 8.9+，我们使用 Gradle 8.14 ✓
+# - Kotlin 2.2.20 兼容 AGP 8.11.1 ✓
+# - Java 17 兼容 AGP 8.x ✓（JDK 21 有 jlink 兼容问题，不用）
+# - Flutter 3.41.6 包含 Dart 3.11.4 ✓
+# - 所有依赖版本均从 pubspec.lock 实际解析结果锁定

@@ -1,0 +1,27 @@
+name: ai_sdk
+description: 清诚家族AI能力SDK - 多提供商支持、流式调用、执行闭环
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: 5.9.2
+  uuid: 4.5.3
+  logging: 1.3.0
+  storage:
+    path: ../storage
+  capability:
+    path: ../capability
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true

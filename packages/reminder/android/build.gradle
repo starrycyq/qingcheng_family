@@ -1,0 +1,95 @@
+group 'com.qingcheng.family.reminder'
+version '1.0.0'
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.1.0'
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: 'com.android.library'
+
+android {
+    // 编译SDK版本
+    compileSdk 34
+
+    // NDK版本
+    ndkVersion flutter.ndkVersion
+
+    // 命名空间 (Android Gradle Plugin 8.0+ 必需)
+    namespace 'com.qingcheng.family.reminder'
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        minSdkVersion 21
+        targetSdkVersion 34
+        
+        // 测试配置
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        
+        // 多dex支持
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // Lint配置
+    lintOptions {
+        disable 'InvalidPackage'
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // AndroidX核心库
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    
+    // WorkManager - 后台任务调度
+    implementation 'androidx.work:work-runtime-ktx:2.9.0'
+    implementation 'androidx.work:work-multiprocess:2.9.0'
+    
+    // 通知相关
+    implementation 'androidx.core:core:1.12.0'
+    
+    // 权限处理
+    implementation 'androidx.activity:activity-ktx:1.8.2'
+    implementation 'androidx.fragment:fragment-ktx:1.6.2'
+    
+    // 时间处理
+    implementation 'joda-time:joda-time:2.12.5'
+    
+    // 测试依赖
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+}

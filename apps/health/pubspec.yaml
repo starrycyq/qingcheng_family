@@ -1,0 +1,36 @@
+name: health
+description: 清诚健康 - 6大健康提醒 · 智能守护
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  design:
+    path: ../../packages/design
+  capability:
+    path: ../../packages/capability
+  storage:
+    path: ../../packages/storage
+  ipc:
+    path: ../../packages/ipc
+  reminder:
+    path: ../../packages/reminder
+  permission_handler: ^11.3.0
+  uuid: 4.5.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  flutter_launcher_icons: 0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/

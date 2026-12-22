@@ -1,0 +1,103 @@
+name: qingcheng_family
+
+packages:
+  - packages/**
+  - apps/**
+
+command:
+  bootstrap:
+    runPubGetInParallel: false
+    usePubspecOverrides: true
+
+scripts:
+  # 获取所有依赖
+  get:
+    run: melos bootstrap
+    description: 安装所有包的依赖
+
+  # 分析所有包
+  analyze:
+    run: melos exec -- dart analyze
+    description: 静态分析所有包
+
+  # 格式化所有代码
+  format:
+    run: melos exec -- dart format .
+    description: 格式化所有代码
+
+  # 运行所有测试
+  test:
+    run: melos exec -- flutter test
+    description: 运行所有测试
+    packageFilters:
+      dirExists: test
+
+  # 运行所有包的测试（含 packages + apps）
+  test_all:
+    run: melos exec -- flutter test
+    description: 运行所有 app 和 package 的测试
+
+  # 清理所有包
+  clean:
+    run: melos exec -- flutter clean
+    description: 清理所有包的构建产物
+
+  # ============================================================
+  # 构建与发布
+  # ============================================================
+
+  # 构建单个 app 的 APK（debug）
+  # 用法: melos run build_apk_debug -- qingcheng_ai
+  build_apk_debug:
+    run: melos exec --scope $1 -- flutter build apk --debug
+    description: 构建指定 app 的 debug APK
+
+  # 构建所有 app 的 APK（debug，快速验证）
+  build_all_apk_debug:
+    run: melos exec -- flutter build apk --debug
+    description: 构建所有 app 的 debug APK
+    packageFilters:
+      dirExists: android
+      scope: apps/*
+
+  # 构建单个 app 的 APK（release，签名）
+  build_apk_release:
+    run: melos exec --scope $1 -- flutter build apk --release
+    description: 构建指定 app 的 release APK（需签名配置）
+
+  # 构建所有 app 的 release APK
+  build_all_apk_release:
+    run: melos exec -- flutter build apk --release
+    description: 构建所有 app 的 release APK
+    packageFilters:
+      dirExists: android
+      scope: apps/*
+
+  # 构建 AppBundle（Play Store 发布用）
+  build_appbundle:
+    run: melos exec --scope $1 -- flutter build appbundle --release
+    description: 构建指定 app 的 release AppBundle
+
+  # ============================================================
+  # CI 流水线
+  # ============================================================
+
+  # CI 检查：分析 + 测试
+  ci_check:
+    run: |
+      melos exec -- dart analyze
+      melos exec -- flutter test
+    description: CI 静态分析 + 测试
+    packageFilters:
+      dirExists: test
+
+  # CI 完整流程：分析 + 测试 + 构建验证
+  ci_full:
+    run: |
+      melos exec -- dart analyze
+      melos exec -- flutter test
+      melos exec -- flutter build apk --debug
+    description: CI 完整检查（分析 + 测试 + debug 构建）
+    packageFilters:
+      dirExists: test
+      scope: 'apps/*'

@@ -1,0 +1,37 @@
+name: business
+description: "AI 商业大师预启动引擎 - 让 AI 进入最佳状态"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.1
+  flutter_markdown: ^0.6.18+3
+  uuid: ^4.2.2
+  shared_preferences: ^2.2.2
+  design:
+    path: ../../packages/design
+  ai_sdk:
+    path: ../../packages/ai_sdk
+  storage:
+    path: ../../packages/storage
+  capability:
+    path: ../../packages/capability
+  ipc:
+    path: ../../packages/ipc
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/templates/optimized/

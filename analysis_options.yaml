@@ -1,0 +1,99 @@
+# 清诚家族项目代码分析配置
+# 基于Flutter官方lint规则，针对项目特点优化
+
+# 注意：根目录不直接引用flutter_lints，由各子包自行引用
+
+linter:
+  rules:
+    # ==================== 代码质量 ====================
+
+    # 不可变性偏好
+    prefer_const_constructors: true
+    prefer_const_declarations: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    prefer_final_in_for_each: true
+
+    # 空值安全（允许冗余参数值，提高可读性）
+    avoid_redundant_argument_values: false
+    unnecessary_null_checks: true
+    unnecessary_late: true
+
+    # 类型安全
+    always_declare_return_types: true
+    annotate_overrides: true
+    type_init_formals: true
+    prefer_typing_uninitialized_variables: true
+
+    # ==================== 代码风格 ====================
+
+    # 格式化
+    prefer_single_quotes: true
+    require_trailing_commas: true
+
+    # 命名规范
+    camel_case_types: true
+    non_constant_identifier_names: false
+    constant_identifier_names: true
+
+    # 排序（关闭以减少噪音）
+    sort_constructors_first: false
+    sort_unnamed_constructors_first: false
+    sort_pub_dependencies: false
+
+    # ==================== 安全性 ====================
+
+    # 安全性（允许print用于调试）
+    avoid_print: false
+    avoid_empty_else: true
+    empty_catches: true
+    no_duplicate_case_values: true
+    valid_regexps: true
+
+    # ==================== 性能 ====================
+
+    avoid_function_literals_in_foreach_calls: true
+    avoid_unnecessary_containers: true
+    prefer_is_empty: true
+    prefer_is_not_empty: true
+    prefer_iterable_whereType: true
+
+    # ==================== 可读性 ====================
+
+    curly_braces_in_flow_control_structures: true
+    prefer_interpolation_to_compose_strings: true
+
+    # 文档（关闭以减少噪音）
+    public_member_api_docs: false
+
+analyzer:
+  # 错误级别配置
+  errors:
+    # 将一些警告升级为错误
+    missing_required_param: error
+    missing_return: error
+
+    # 忽略一些过于严格的规则
+    prefer_const_constructors: ignore
+    prefer_const_literals_to_create_immutables: ignore
+
+  # 排除文件
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/generated/**"
+    - "**/test/**"
+    - "**/build/**"
+
+  # 语言特性
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+# 强化的代码质量检查
+strong-mode:
+  implicit-casts: false
+  implicit-dynamic: false

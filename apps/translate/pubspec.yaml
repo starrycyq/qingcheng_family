@@ -1,0 +1,36 @@
+name: translate
+description: 清诚翻译 - 文本转换工具箱
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  design:
+    path: ../../packages/design
+  capability:
+    path: ../../packages/capability
+  storage:
+    path: ../../packages/storage
+  ipc:
+    path: ../../packages/ipc
+  uuid: 4.5.3
+  http: 1.4.0
+  file_picker: 8.3.7
+  lpinyin: ^2.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  flutter_launcher_icons: 0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/

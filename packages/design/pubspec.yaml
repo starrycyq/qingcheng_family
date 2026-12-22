@@ -1,0 +1,24 @@
+name: design
+description: 清诚家族 Flutter 设计系统 - 品牌视觉组件库
+publish_to: none
+version: 2.0.0
+homepage: https://github.com/qingcheng-family/qingcheng_design
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  ipc:
+    path: ../ipc
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true

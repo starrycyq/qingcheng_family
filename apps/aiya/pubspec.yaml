@@ -1,0 +1,38 @@
+name: aiya
+description: AIYA - 哎呀吐槽，用轻松的方式做AI科普，对技术祛魅
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 状态管理
+  provider: ^6.1.1
+
+  # Markdown渲染
+  flutter_markdown: ^0.6.18+3
+
+  # 清诚家族 SDK
+  design:
+    path: ../../packages/design
+  ai_sdk:
+    path: ../../packages/ai_sdk
+  storage:
+    path: ../../packages/storage
+  capability:
+    path: ../../packages/capability
+  ipc:
+    path: ../../packages/ipc
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,10 @@
+name: qingcheng_family
+description: 清诚家族生态 - Flutter统一代码库
+version: 1.0.0
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dev_dependencies:
+  melos: 6.3.3

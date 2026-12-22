@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:design/design.dart';
+import 'package:capability/capability.dart';
+import 'package:ipc/ipc.dart';
+import '../state/health_state.dart';
+
+/// 健康AI大脑面板 - 通过 IPC 调用清诚AI大脑
+class HealthBrainPage extends StatefulWidget {
+  const HealthBrainPage({super.key, this.onClose});
+
+  final VoidCallback? onClose;
+
+  @override
+  State<HealthBrainPage> createState() => _HealthBrainPageState();
+}
+
+class _HealthBrainPageState extends State<HealthBrainPage> {
+  final List<QBrainChatMessage> _messages = [];
+  bool _isThinking = false;
+  late final IpcClient _ipcClient;
+
+  @override
+  void initState() {
+    super.initState();
+    _ipcClient = IpcClient(appId: 'health');
+  }
+
+  List<QBrainCapability> get _capabilities {
+    final handlers = CapabilityRegistry.instance.getByApp('health');
+    final caps = <QBrainCapability>[];
+
+    const iconMap = <String, IconData>{
+      'record_water': Icons.water_drop,
+      'record_weight': Icons.monitor_weight,
+      'analyze': Icons.analytics,
+    };
+
+    for (final handler in handlers) {
+      caps.add(QBrainCapability(
+        name: handler.description,
+        description: handler.identifier.description,
+        icon: iconMap[handler.identifier.action],
+      ));
+    }
+
+    caps.addAll([
+      const QBrainCapability(
+        name: '今日概览',
+        description: '查看今日健康数据汇总',
+        icon: Icons.today,
+      ),
+      const QBrainCapability(
+        name: '饮水建议',
+        description: '根据目标给出饮水计划',
+        icon: Icons.tips_and_updates,
+      ),
+      const QBrainCapability(
+        name: '吃药提醒',
+        description: '管理药品提醒',
+        icon: Icons.medication,
+      ),
+      const QBrainCapability(
+        name: '经期预测',
+        description: '预测下次经期',
+        icon: Icons.favorite,
+      ),
+    ]);
+
+    return caps;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<HealthState>();
+
+    return QBrainPage(
+      appTitle: '清诚健康',
+      onClose: () => widget.onClose?.call(),
+      capabilities: _capabilities,
+      chatMessages: _messages,
+      onSendMessage: (msg) => _handleMessage(msg, state),
+      suggestedActions: const [
+        '帮我记录250ml饮水',
+        '今天喝水情况如何',
+        '帮我记录体重65kg',
+        '吃药提醒有哪些',
+        '经期什么时候来',
+      ],
+      chatPlaceholder: '问健康助手...',
+      isThinking: _isThinking,
+    );
+  }
+
+  Future<String> _handleMessage(String msg, HealthState state) async {
+    final userMsg = QBrainChatMessage(content: msg, isUser: true);
+    setState(() {
+      _messages.add(userMsg);
+      _isThinking = true;
+    });
+
+    String response;
+    try {
+      // 通过 IPC 调用清诚AI大脑
+      final healthContext = _buildHealthContext(state);
+      final ipcResponse = await _ipcClient.call(
+        'brain',
+        'ask',
+        params: {
+          'question': msg,
+          'app_id': 'com.qingcheng.health',
+          'context': healthContext,
+        },
+        timeout: const Duration(seconds: 30),
+      );
+
+      if (ipcResponse.success && ipcResponse.data is Map) {
+        response = ipcResponse.data['answer'] as String? ?? 'AI大脑返回了空结果';
+      } else {
+        response = ipcResponse.error ?? 'AI大脑调用失败，请确保已配置API Key。';
+      }
+    } catch (e) {
+      // IPC 调用失败时的本地降级处理
+      response = await _localFallback(msg, state);
+    }
+
+    setState(() {
+      _isThinking = false;
+      _messages.add(QBrainChatMessage(content: response, isUser: false));
+    });
+
+    return response;
+  }
+
+  /// 构建健康数据上下文，传给AI分析
+  Map<String, dynamic> _buildHealthContext(HealthState state) {
+    final context = <String, dynamic>{
+      'today_water_ml': state.todayWater,
+      'water_goal_ml': state.waterGoal,
+      'water_progress': '${(state.waterProgress * 100).toInt()}%',
+      'water_records_today': state.waterRecords.length,
+    };
+
+    if (state.currentWeight != null) {
+      context['current_weight_kg'] = state.currentWeight;
+    }
+
+    context['medicine_reminders_count'] = state.medicineReminders.length;
+    context['sit_reminder_enabled'] = state.sitReminder.enabled;
+    context['sleep_reminder_enabled'] = state.sleepReminder.enabled;
+    context['eye_reminder_enabled'] = state.eyeReminder.enabled;
+
+    if (state.periodReminder.lastDate.isNotEmpty) {
+      context['next_period'] = state.periodReminder.predictNextPeriod();
+    }
+
+    return context;
+  }
+
+  /// 本地降级处理 - 当IPC调用失败时
+  Future<String> _localFallback(String msg, HealthState state) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+
+    // 简单的本地指令处理（IPC失败时降级使用）
+    if (msg.contains('记录饮水') ||
+        (msg.contains('喝水') && RegExp(r'\d+').hasMatch(msg))) {
+      return _handleRecordWater(msg, state);
+    }
+    if (msg.contains('记录体重') ||
+        (msg.contains('体重') && RegExp(r'\d+').hasMatch(msg))) {
+      return _handleRecordWeight(msg, state);
+    }
+    if (msg.contains('概览') ||
+        (msg.contains('今天') && RegExp(r'喝|水|饮水').hasMatch(msg))) {
+      return _handleTodaySummary(state);
+    }
+
+    return 'AI大脑暂不可用，请打开清诚AI应用并配置API Key。配置后即可使用智能分析功能。';
+  }
+
+  String _handleRecordWater(String msg, HealthState state) {
+    final match = RegExp(r'(\d+)\s*ml').firstMatch(msg);
+    if (match != null) {
+      final ml = int.tryParse(match.group(1)!) ?? 250;
+      state.addWater(ml);
+      final progress = (state.todayWater / state.waterGoal * 100).toInt();
+      return '已记录$ml ml饮水！今日累计${state.todayWater}ml，完成$progress%。'
+          '${progress >= 100 ? "太棒了，今日饮水目标已达成！" : "继续加油！"}';
+    }
+    state.addWater(250);
+    final progress = (state.todayWater / state.waterGoal * 100).toInt();
+    return '已记录250ml饮水！今日累计${state.todayWater}ml，完成$progress%。';
+  }
+
+  String _handleRecordWeight(String msg, HealthState state) {
+    final match = RegExp(r'(\d+\.?\d*)\s*kg').firstMatch(msg);
+    if (match != null) {
+      final kg = double.tryParse(match.group(1)!) ?? 0;
+      if (kg > 0) {
+        state.recordWeight(kg);
+        return '已记录体重$kg kg。保持记录可以观察体重趋势变化。';
+      }
+    }
+    return '请告诉我你的体重，比如"记录体重65kg"';
+  }
+
+  String _handleTodaySummary(HealthState state) {
+    final progress = (state.waterProgress * 100).toInt();
+    final isGoalReached = state.waterProgress >= 1.0;
+
+    final lines = <String>['今日健康概览：'];
+    lines.add('');
+    lines.add('饮水：${state.todayWater}ml / ${state.waterGoal}ml ($progress%)');
+    lines.add(isGoalReached ? '  目标已达成！' : '  还需${state.waterGoal - state.todayWater}ml达成目标');
+    lines.add('  今日饮水${state.waterRecords.length}次');
+
+    if (state.currentWeight != null) {
+      lines.add('');
+      lines.add('体重：${state.currentWeight}kg');
+    }
+
+    lines.add('');
+    lines.add('吃药：${state.medicineReminders.length}个提醒');
+    lines.add('久坐：${state.sitReminder.enabled ? "每${state.sitReminder.intervalMinutes}分钟" : "已关闭"}');
+    lines.add('睡眠：${state.sleepReminder.enabled ? state.sleepReminder.prepareTime : "已关闭"}');
+    lines.add('护眼：${state.eyeReminder.enabled ? "每${state.eyeReminder.intervalMinutes}分钟" : "已关闭"}');
+
+    if (state.periodReminder.lastDate.isNotEmpty) {
+      lines.add('经期：下次${state.periodReminder.predictNextPeriod()}');
+    }
+
+    return lines.join('\n');
+  }
+}

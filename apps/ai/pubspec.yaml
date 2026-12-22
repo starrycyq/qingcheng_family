@@ -1,0 +1,50 @@
+name: ai
+description: 清诚AI大脑 - 家族生态中枢，多模型AI对话 + 能力编排 + 执行闭环
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  uuid: 4.5.3
+  sqflite: 2.4.2+1
+  sqflite_common_ffi: 2.4.0+3
+  path: 1.9.1
+  path_provider: 2.1.5
+  url_launcher: 6.3.1
+  design:
+    path: ../../packages/design
+  ai_sdk:
+    path: ../../packages/ai_sdk
+  capability:
+    path: ../../packages/capability
+  storage:
+    path: ../../packages/storage
+  engine_bridge:
+    path: ../../packages/engine_bridge
+  ipc:
+    path: ../../packages/ipc
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+  flutter_launcher_icons: 0.14.4
+  image: 4.8.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/icon.png"
+  adaptive_icon_background: "#294192"
+  adaptive_icon_foreground: "assets/icons/icon.png"

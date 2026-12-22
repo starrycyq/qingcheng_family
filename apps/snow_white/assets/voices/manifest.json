@@ -1,0 +1,1412 @@
+{
+  "male_yunjian": {
+    "open_weekend": [
+      "open_weekend_009.mp3",
+      "open_weekend_010.mp3",
+      "open_weekend_011.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_006.mp3",
+      "open_friday_evening_007.mp3"
+    ],
+    "random_style": [
+      "random_style_040.mp3",
+      "random_style_041.mp3",
+      "random_style_042.mp3",
+      "random_style_043.mp3",
+      "random_style_044.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_030.mp3",
+      "random_beauty_031.mp3",
+      "random_beauty_032.mp3",
+      "random_beauty_033.mp3",
+      "random_beauty_034.mp3",
+      "random_beauty_035.mp3",
+      "random_beauty_036.mp3",
+      "random_beauty_037.mp3",
+      "random_beauty_038.mp3",
+      "random_beauty_039.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_004.mp3"
+    ],
+    "color_natural": [
+      "color_natural_018.mp3",
+      "color_natural_019.mp3",
+      "color_natural_020.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_027.mp3",
+      "photo_normal_028.mp3",
+      "photo_normal_029.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_005.mp3"
+    ],
+    "color_cool": [
+      "color_cool_015.mp3",
+      "color_cool_016.mp3",
+      "color_cool_017.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_055.mp3",
+      "easter_funny_056.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_024.mp3",
+      "photo_pose_025.mp3",
+      "photo_pose_026.mp3"
+    ],
+    "easter_love": [
+      "easter_love_050.mp3",
+      "easter_love_051.mp3",
+      "easter_love_052.mp3",
+      "easter_love_053.mp3",
+      "easter_love_054.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_045.mp3",
+      "random_outfit_046.mp3",
+      "random_outfit_047.mp3",
+      "random_outfit_048.mp3",
+      "random_outfit_049.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_021.mp3",
+      "photo_smile_022.mp3",
+      "photo_smile_023.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_008.mp3"
+    ],
+    "color_warm": [
+      "color_warm_012.mp3",
+      "color_warm_013.mp3",
+      "color_warm_014.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_003.mp3"
+    ]
+  },
+  "cantonese_hiumaan": {
+    "open_weekend": [
+      "open_weekend_016.mp3",
+      "open_weekend_017.mp3",
+      "open_weekend_018.mp3"
+    ],
+    "open_morning": [
+      "open_morning_001.mp3",
+      "open_morning_002.mp3",
+      "open_morning_003.mp3",
+      "open_morning_004.mp3"
+    ],
+    "color_candle": [
+      "color_candle_033.mp3",
+      "color_candle_034.mp3"
+    ],
+    "random_style": [
+      "random_style_051.mp3",
+      "random_style_052.mp3",
+      "random_style_053.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_035.mp3",
+      "photo_smile_036.mp3",
+      "photo_smile_037.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_043.mp3",
+      "random_beauty_044.mp3",
+      "random_beauty_045.mp3",
+      "random_beauty_046.mp3",
+      "random_beauty_047.mp3",
+      "random_beauty_048.mp3",
+      "random_beauty_049.mp3",
+      "random_beauty_050.mp3"
+    ],
+    "color_natural": [
+      "color_natural_027.mp3",
+      "color_natural_028.mp3",
+      "color_natural_029.mp3",
+      "color_natural_030.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_040.mp3",
+      "photo_normal_041.mp3",
+      "photo_normal_042.mp3"
+    ],
+    "color_cool": [
+      "color_cool_023.mp3",
+      "color_cool_024.mp3",
+      "color_cool_025.mp3",
+      "color_cool_026.mp3"
+    ],
+    "open_night": [
+      "open_night_011.mp3",
+      "open_night_012.mp3"
+    ],
+    "open_afternoon": [
+      "open_afternoon_005.mp3",
+      "open_afternoon_006.mp3"
+    ],
+    "easter_love": [
+      "easter_love_057.mp3",
+      "easter_love_058.mp3",
+      "easter_love_059.mp3",
+      "easter_love_060.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_054.mp3",
+      "random_outfit_055.mp3",
+      "random_outfit_056.mp3"
+    ],
+    "open_evening": [
+      "open_evening_007.mp3",
+      "open_evening_008.mp3",
+      "open_evening_009.mp3",
+      "open_evening_010.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_038.mp3",
+      "photo_pose_039.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_061.mp3",
+      "easter_funny_062.mp3",
+      "easter_funny_063.mp3"
+    ],
+    "color_warm": [
+      "color_warm_019.mp3",
+      "color_warm_020.mp3",
+      "color_warm_021.mp3",
+      "color_warm_022.mp3"
+    ],
+    "color_pink": [
+      "color_pink_031.mp3",
+      "color_pink_032.mp3"
+    ],
+    "open_friday": [
+      "open_friday_013.mp3",
+      "open_friday_014.mp3",
+      "open_friday_015.mp3"
+    ]
+  },
+  "male_yunxia": {
+    "open_weekend": [
+      "open_weekend_009.mp3",
+      "open_weekend_010.mp3",
+      "open_weekend_011.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_006.mp3",
+      "open_friday_evening_007.mp3"
+    ],
+    "random_style": [
+      "random_style_040.mp3",
+      "random_style_041.mp3",
+      "random_style_042.mp3",
+      "random_style_043.mp3",
+      "random_style_044.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_030.mp3",
+      "random_beauty_031.mp3",
+      "random_beauty_032.mp3",
+      "random_beauty_033.mp3",
+      "random_beauty_034.mp3",
+      "random_beauty_035.mp3",
+      "random_beauty_036.mp3",
+      "random_beauty_037.mp3",
+      "random_beauty_038.mp3",
+      "random_beauty_039.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_004.mp3"
+    ],
+    "color_natural": [
+      "color_natural_018.mp3",
+      "color_natural_019.mp3",
+      "color_natural_020.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_027.mp3",
+      "photo_normal_028.mp3",
+      "photo_normal_029.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_005.mp3"
+    ],
+    "color_cool": [
+      "color_cool_015.mp3",
+      "color_cool_016.mp3",
+      "color_cool_017.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_055.mp3",
+      "easter_funny_056.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_024.mp3",
+      "photo_pose_025.mp3",
+      "photo_pose_026.mp3"
+    ],
+    "easter_love": [
+      "easter_love_050.mp3",
+      "easter_love_051.mp3",
+      "easter_love_052.mp3",
+      "easter_love_053.mp3",
+      "easter_love_054.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_045.mp3",
+      "random_outfit_046.mp3",
+      "random_outfit_047.mp3",
+      "random_outfit_048.mp3",
+      "random_outfit_049.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_021.mp3",
+      "photo_smile_022.mp3",
+      "photo_smile_023.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_008.mp3"
+    ],
+    "color_warm": [
+      "color_warm_012.mp3",
+      "color_warm_013.mp3",
+      "color_warm_014.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_003.mp3"
+    ]
+  },
+  "cantonese_hiugaai": {
+    "open_weekend": [
+      "open_weekend_016.mp3",
+      "open_weekend_017.mp3",
+      "open_weekend_018.mp3"
+    ],
+    "open_morning": [
+      "open_morning_001.mp3",
+      "open_morning_002.mp3",
+      "open_morning_003.mp3",
+      "open_morning_004.mp3"
+    ],
+    "color_candle": [
+      "color_candle_033.mp3",
+      "color_candle_034.mp3"
+    ],
+    "random_style": [
+      "random_style_051.mp3",
+      "random_style_052.mp3",
+      "random_style_053.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_035.mp3",
+      "photo_smile_036.mp3",
+      "photo_smile_037.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_043.mp3",
+      "random_beauty_044.mp3",
+      "random_beauty_045.mp3",
+      "random_beauty_046.mp3",
+      "random_beauty_047.mp3",
+      "random_beauty_048.mp3",
+      "random_beauty_049.mp3",
+      "random_beauty_050.mp3"
+    ],
+    "color_natural": [
+      "color_natural_027.mp3",
+      "color_natural_028.mp3",
+      "color_natural_029.mp3",
+      "color_natural_030.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_040.mp3",
+      "photo_normal_041.mp3",
+      "photo_normal_042.mp3"
+    ],
+    "color_cool": [
+      "color_cool_023.mp3",
+      "color_cool_024.mp3",
+      "color_cool_025.mp3",
+      "color_cool_026.mp3"
+    ],
+    "open_night": [
+      "open_night_011.mp3",
+      "open_night_012.mp3"
+    ],
+    "open_afternoon": [
+      "open_afternoon_005.mp3",
+      "open_afternoon_006.mp3"
+    ],
+    "easter_love": [
+      "easter_love_057.mp3",
+      "easter_love_058.mp3",
+      "easter_love_059.mp3",
+      "easter_love_060.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_054.mp3",
+      "random_outfit_055.mp3",
+      "random_outfit_056.mp3"
+    ],
+    "open_evening": [
+      "open_evening_007.mp3",
+      "open_evening_008.mp3",
+      "open_evening_009.mp3",
+      "open_evening_010.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_038.mp3",
+      "photo_pose_039.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_061.mp3",
+      "easter_funny_062.mp3",
+      "easter_funny_063.mp3"
+    ],
+    "color_warm": [
+      "color_warm_019.mp3",
+      "color_warm_020.mp3",
+      "color_warm_021.mp3",
+      "color_warm_022.mp3"
+    ],
+    "color_pink": [
+      "color_pink_031.mp3",
+      "color_pink_032.mp3"
+    ],
+    "open_friday": [
+      "open_friday_013.mp3",
+      "open_friday_014.mp3",
+      "open_friday_015.mp3"
+    ]
+  },
+  "female_xiaoyi": {
+    "color_blue": [
+      "color_blue_079.mp3",
+      "color_blue_080.mp3",
+      "color_blue_081.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_082.mp3",
+      "photo_smile_083.mp3",
+      "photo_smile_084.mp3",
+      "photo_smile_085.mp3",
+      "photo_smile_086.mp3",
+      "photo_smile_087.mp3",
+      "photo_smile_088.mp3",
+      "photo_smile_089.mp3"
+    ],
+    "open_thursday_evening": [
+      "open_thursday_evening_023.mp3"
+    ],
+    "open_sunday_morning": [
+      "open_sunday_morning_037.mp3",
+      "open_sunday_morning_038.mp3"
+    ],
+    "open_thursday_night": [
+      "open_thursday_night_024.mp3"
+    ],
+    "open_saturday_morning": [
+      "open_saturday_morning_032.mp3",
+      "open_saturday_morning_033.mp3"
+    ],
+    "open_monday_afternoon": [
+      "open_monday_afternoon_004.mp3",
+      "open_monday_afternoon_005.mp3"
+    ],
+    "open_wednesday_afternoon": [
+      "open_wednesday_afternoon_017.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_031.mp3"
+    ],
+    "open_thursday_morning": [
+      "open_thursday_morning_020.mp3",
+      "open_thursday_morning_021.mp3"
+    ],
+    "open_tuesday_afternoon": [
+      "open_tuesday_afternoon_012.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_112.mp3",
+      "random_beauty_113.mp3",
+      "random_beauty_114.mp3",
+      "random_beauty_115.mp3",
+      "random_beauty_116.mp3",
+      "random_beauty_117.mp3",
+      "random_beauty_118.mp3",
+      "random_beauty_119.mp3",
+      "random_beauty_120.mp3",
+      "random_beauty_121.mp3",
+      "random_beauty_122.mp3",
+      "random_beauty_123.mp3",
+      "random_beauty_124.mp3",
+      "random_beauty_125.mp3",
+      "random_beauty_126.mp3",
+      "random_beauty_127.mp3",
+      "random_beauty_128.mp3"
+    ],
+    "open_wednesday_evening": [
+      "open_wednesday_evening_018.mp3"
+    ],
+    "open_saturday_evening": [
+      "open_saturday_evening_035.mp3"
+    ],
+    "open_tuesday_evening": [
+      "open_tuesday_evening_013.mp3"
+    ],
+    "open_tuesday_morning": [
+      "open_tuesday_morning_010.mp3",
+      "open_tuesday_morning_011.mp3"
+    ],
+    "color_cool": [
+      "color_cool_050.mp3",
+      "color_cool_051.mp3",
+      "color_cool_052.mp3",
+      "color_cool_053.mp3",
+      "color_cool_054.mp3",
+      "color_cool_055.mp3",
+      "color_cool_056.mp3",
+      "color_cool_057.mp3"
+    ],
+    "color_candle": [
+      "color_candle_071.mp3",
+      "color_candle_072.mp3",
+      "color_candle_073.mp3",
+      "color_candle_074.mp3",
+      "color_candle_075.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3",
+      "open_monday_morning_003.mp3"
+    ],
+    "color_pink": [
+      "color_pink_066.mp3",
+      "color_pink_067.mp3",
+      "color_pink_068.mp3",
+      "color_pink_069.mp3",
+      "color_pink_070.mp3"
+    ],
+    "open_sunday_evening": [
+      "open_sunday_evening_040.mp3"
+    ],
+    "color_gold": [
+      "color_gold_076.mp3",
+      "color_gold_077.mp3",
+      "color_gold_078.mp3"
+    ],
+    "open_saturday_night": [
+      "open_saturday_night_036.mp3"
+    ],
+    "open_wednesday_night": [
+      "open_wednesday_night_019.mp3"
+    ],
+    "easter_love": [
+      "easter_love_167.mp3",
+      "easter_love_168.mp3",
+      "easter_love_169.mp3",
+      "easter_love_170.mp3"
+    ],
+    "open_sunday_afternoon": [
+      "open_sunday_afternoon_039.mp3"
+    ],
+    "random_smile": [
+      "random_smile_164.mp3",
+      "random_smile_165.mp3",
+      "random_smile_166.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_028.mp3",
+      "open_friday_evening_029.mp3",
+      "open_friday_evening_030.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_008.mp3",
+      "open_monday_night_009.mp3"
+    ],
+    "photo_wink": [
+      "photo_wink_106.mp3",
+      "photo_wink_107.mp3",
+      "photo_wink_108.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_025.mp3",
+      "open_friday_morning_026.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_171.mp3",
+      "easter_funny_172.mp3",
+      "easter_funny_173.mp3",
+      "easter_funny_174.mp3"
+    ],
+    "open_sunday_night": [
+      "open_sunday_night_041.mp3"
+    ],
+    "random_skin": [
+      "random_skin_157.mp3",
+      "random_skin_158.mp3",
+      "random_skin_159.mp3",
+      "random_skin_160.mp3"
+    ],
+    "random_makeup": [
+      "random_makeup_151.mp3",
+      "random_makeup_152.mp3",
+      "random_makeup_153.mp3",
+      "random_makeup_154.mp3",
+      "random_makeup_155.mp3",
+      "random_makeup_156.mp3"
+    ],
+    "open_friday_afternoon": [
+      "open_friday_afternoon_027.mp3"
+    ],
+    "open_tuesday_night": [
+      "open_tuesday_night_014.mp3"
+    ],
+    "random_eyes": [
+      "random_eyes_161.mp3",
+      "random_eyes_162.mp3",
+      "random_eyes_163.mp3"
+    ],
+    "photo_turn": [
+      "photo_turn_109.mp3",
+      "photo_turn_110.mp3",
+      "photo_turn_111.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_138.mp3",
+      "random_outfit_139.mp3",
+      "random_outfit_140.mp3",
+      "random_outfit_141.mp3",
+      "random_outfit_142.mp3",
+      "random_outfit_143.mp3",
+      "random_outfit_144.mp3",
+      "random_outfit_145.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_090.mp3",
+      "photo_pose_091.mp3",
+      "photo_pose_092.mp3",
+      "photo_pose_093.mp3",
+      "photo_pose_094.mp3",
+      "photo_pose_095.mp3",
+      "photo_pose_096.mp3",
+      "photo_pose_097.mp3"
+    ],
+    "open_thursday_afternoon": [
+      "open_thursday_afternoon_022.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_006.mp3",
+      "open_monday_evening_007.mp3"
+    ],
+    "random_hair": [
+      "random_hair_146.mp3",
+      "random_hair_147.mp3",
+      "random_hair_148.mp3",
+      "random_hair_149.mp3",
+      "random_hair_150.mp3"
+    ],
+    "open_wednesday_morning": [
+      "open_wednesday_morning_015.mp3",
+      "open_wednesday_morning_016.mp3"
+    ],
+    "random_style": [
+      "random_style_129.mp3",
+      "random_style_130.mp3",
+      "random_style_131.mp3",
+      "random_style_132.mp3",
+      "random_style_133.mp3",
+      "random_style_134.mp3",
+      "random_style_135.mp3",
+      "random_style_136.mp3",
+      "random_style_137.mp3"
+    ],
+    "open_saturday_afternoon": [
+      "open_saturday_afternoon_034.mp3"
+    ],
+    "color_warm": [
+      "color_warm_042.mp3",
+      "color_warm_043.mp3",
+      "color_warm_044.mp3",
+      "color_warm_045.mp3",
+      "color_warm_046.mp3",
+      "color_warm_047.mp3",
+      "color_warm_048.mp3",
+      "color_warm_049.mp3"
+    ],
+    "color_natural": [
+      "color_natural_058.mp3",
+      "color_natural_059.mp3",
+      "color_natural_060.mp3",
+      "color_natural_061.mp3",
+      "color_natural_062.mp3",
+      "color_natural_063.mp3",
+      "color_natural_064.mp3",
+      "color_natural_065.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_098.mp3",
+      "photo_normal_099.mp3",
+      "photo_normal_100.mp3",
+      "photo_normal_101.mp3",
+      "photo_normal_102.mp3",
+      "photo_normal_103.mp3",
+      "photo_normal_104.mp3",
+      "photo_normal_105.mp3"
+    ]
+  },
+  "male_yunxi": {
+    "open_weekend": [
+      "open_weekend_009.mp3",
+      "open_weekend_010.mp3",
+      "open_weekend_011.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_006.mp3",
+      "open_friday_evening_007.mp3"
+    ],
+    "random_style": [
+      "random_style_040.mp3",
+      "random_style_041.mp3",
+      "random_style_042.mp3",
+      "random_style_043.mp3",
+      "random_style_044.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_030.mp3",
+      "random_beauty_031.mp3",
+      "random_beauty_032.mp3",
+      "random_beauty_033.mp3",
+      "random_beauty_034.mp3",
+      "random_beauty_035.mp3",
+      "random_beauty_036.mp3",
+      "random_beauty_037.mp3",
+      "random_beauty_038.mp3",
+      "random_beauty_039.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_004.mp3"
+    ],
+    "color_natural": [
+      "color_natural_018.mp3",
+      "color_natural_019.mp3",
+      "color_natural_020.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_027.mp3",
+      "photo_normal_028.mp3",
+      "photo_normal_029.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_005.mp3"
+    ],
+    "color_cool": [
+      "color_cool_015.mp3",
+      "color_cool_016.mp3",
+      "color_cool_017.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_055.mp3",
+      "easter_funny_056.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_024.mp3",
+      "photo_pose_025.mp3",
+      "photo_pose_026.mp3"
+    ],
+    "easter_love": [
+      "easter_love_050.mp3",
+      "easter_love_051.mp3",
+      "easter_love_052.mp3",
+      "easter_love_053.mp3",
+      "easter_love_054.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_045.mp3",
+      "random_outfit_046.mp3",
+      "random_outfit_047.mp3",
+      "random_outfit_048.mp3",
+      "random_outfit_049.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_021.mp3",
+      "photo_smile_022.mp3",
+      "photo_smile_023.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_008.mp3"
+    ],
+    "color_warm": [
+      "color_warm_012.mp3",
+      "color_warm_013.mp3",
+      "color_warm_014.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_003.mp3"
+    ]
+  },
+  "female_hsiaoyu": {
+    "color_blue": [
+      "color_blue_079.mp3",
+      "color_blue_080.mp3",
+      "color_blue_081.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_082.mp3",
+      "photo_smile_083.mp3",
+      "photo_smile_084.mp3",
+      "photo_smile_085.mp3",
+      "photo_smile_086.mp3",
+      "photo_smile_087.mp3",
+      "photo_smile_088.mp3",
+      "photo_smile_089.mp3"
+    ],
+    "open_thursday_evening": [
+      "open_thursday_evening_023.mp3"
+    ],
+    "open_sunday_morning": [
+      "open_sunday_morning_037.mp3",
+      "open_sunday_morning_038.mp3"
+    ],
+    "open_thursday_night": [
+      "open_thursday_night_024.mp3"
+    ],
+    "open_saturday_morning": [
+      "open_saturday_morning_032.mp3",
+      "open_saturday_morning_033.mp3"
+    ],
+    "open_monday_afternoon": [
+      "open_monday_afternoon_004.mp3",
+      "open_monday_afternoon_005.mp3"
+    ],
+    "open_wednesday_afternoon": [
+      "open_wednesday_afternoon_017.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_031.mp3"
+    ],
+    "open_thursday_morning": [
+      "open_thursday_morning_020.mp3",
+      "open_thursday_morning_021.mp3"
+    ],
+    "open_tuesday_afternoon": [
+      "open_tuesday_afternoon_012.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_112.mp3",
+      "random_beauty_113.mp3",
+      "random_beauty_114.mp3",
+      "random_beauty_115.mp3",
+      "random_beauty_116.mp3",
+      "random_beauty_117.mp3",
+      "random_beauty_118.mp3",
+      "random_beauty_119.mp3",
+      "random_beauty_120.mp3",
+      "random_beauty_121.mp3",
+      "random_beauty_122.mp3",
+      "random_beauty_123.mp3",
+      "random_beauty_124.mp3",
+      "random_beauty_125.mp3",
+      "random_beauty_126.mp3",
+      "random_beauty_127.mp3",
+      "random_beauty_128.mp3"
+    ],
+    "open_wednesday_evening": [
+      "open_wednesday_evening_018.mp3"
+    ],
+    "open_saturday_evening": [
+      "open_saturday_evening_035.mp3"
+    ],
+    "open_tuesday_evening": [
+      "open_tuesday_evening_013.mp3"
+    ],
+    "open_tuesday_morning": [
+      "open_tuesday_morning_010.mp3",
+      "open_tuesday_morning_011.mp3"
+    ],
+    "color_cool": [
+      "color_cool_050.mp3",
+      "color_cool_051.mp3",
+      "color_cool_052.mp3",
+      "color_cool_053.mp3",
+      "color_cool_054.mp3",
+      "color_cool_055.mp3",
+      "color_cool_056.mp3",
+      "color_cool_057.mp3"
+    ],
+    "color_candle": [
+      "color_candle_071.mp3",
+      "color_candle_072.mp3",
+      "color_candle_073.mp3",
+      "color_candle_074.mp3",
+      "color_candle_075.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3",
+      "open_monday_morning_003.mp3"
+    ],
+    "color_pink": [
+      "color_pink_066.mp3",
+      "color_pink_067.mp3",
+      "color_pink_068.mp3",
+      "color_pink_069.mp3",
+      "color_pink_070.mp3"
+    ],
+    "open_sunday_evening": [
+      "open_sunday_evening_040.mp3"
+    ],
+    "color_gold": [
+      "color_gold_076.mp3",
+      "color_gold_077.mp3",
+      "color_gold_078.mp3"
+    ],
+    "open_saturday_night": [
+      "open_saturday_night_036.mp3"
+    ],
+    "open_wednesday_night": [
+      "open_wednesday_night_019.mp3"
+    ],
+    "easter_love": [
+      "easter_love_167.mp3",
+      "easter_love_168.mp3",
+      "easter_love_169.mp3",
+      "easter_love_170.mp3"
+    ],
+    "open_sunday_afternoon": [
+      "open_sunday_afternoon_039.mp3"
+    ],
+    "random_smile": [
+      "random_smile_164.mp3",
+      "random_smile_165.mp3",
+      "random_smile_166.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_028.mp3",
+      "open_friday_evening_029.mp3",
+      "open_friday_evening_030.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_008.mp3",
+      "open_monday_night_009.mp3"
+    ],
+    "photo_wink": [
+      "photo_wink_106.mp3",
+      "photo_wink_107.mp3",
+      "photo_wink_108.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_025.mp3",
+      "open_friday_morning_026.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_171.mp3",
+      "easter_funny_172.mp3",
+      "easter_funny_173.mp3",
+      "easter_funny_174.mp3"
+    ],
+    "open_sunday_night": [
+      "open_sunday_night_041.mp3"
+    ],
+    "random_skin": [
+      "random_skin_157.mp3",
+      "random_skin_158.mp3",
+      "random_skin_159.mp3",
+      "random_skin_160.mp3"
+    ],
+    "random_makeup": [
+      "random_makeup_151.mp3",
+      "random_makeup_152.mp3",
+      "random_makeup_153.mp3",
+      "random_makeup_154.mp3",
+      "random_makeup_155.mp3",
+      "random_makeup_156.mp3"
+    ],
+    "open_friday_afternoon": [
+      "open_friday_afternoon_027.mp3"
+    ],
+    "open_tuesday_night": [
+      "open_tuesday_night_014.mp3"
+    ],
+    "random_eyes": [
+      "random_eyes_161.mp3",
+      "random_eyes_162.mp3",
+      "random_eyes_163.mp3"
+    ],
+    "photo_turn": [
+      "photo_turn_109.mp3",
+      "photo_turn_110.mp3",
+      "photo_turn_111.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_138.mp3",
+      "random_outfit_139.mp3",
+      "random_outfit_140.mp3",
+      "random_outfit_141.mp3",
+      "random_outfit_142.mp3",
+      "random_outfit_143.mp3",
+      "random_outfit_144.mp3",
+      "random_outfit_145.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_090.mp3",
+      "photo_pose_091.mp3",
+      "photo_pose_092.mp3",
+      "photo_pose_093.mp3",
+      "photo_pose_094.mp3",
+      "photo_pose_095.mp3",
+      "photo_pose_096.mp3",
+      "photo_pose_097.mp3"
+    ],
+    "open_thursday_afternoon": [
+      "open_thursday_afternoon_022.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_006.mp3",
+      "open_monday_evening_007.mp3"
+    ],
+    "random_hair": [
+      "random_hair_146.mp3",
+      "random_hair_147.mp3",
+      "random_hair_148.mp3",
+      "random_hair_149.mp3",
+      "random_hair_150.mp3"
+    ],
+    "open_wednesday_morning": [
+      "open_wednesday_morning_015.mp3",
+      "open_wednesday_morning_016.mp3"
+    ],
+    "random_style": [
+      "random_style_129.mp3",
+      "random_style_130.mp3",
+      "random_style_131.mp3",
+      "random_style_132.mp3",
+      "random_style_133.mp3",
+      "random_style_134.mp3",
+      "random_style_135.mp3",
+      "random_style_136.mp3",
+      "random_style_137.mp3"
+    ],
+    "open_saturday_afternoon": [
+      "open_saturday_afternoon_034.mp3"
+    ],
+    "color_warm": [
+      "color_warm_042.mp3",
+      "color_warm_043.mp3",
+      "color_warm_044.mp3",
+      "color_warm_045.mp3",
+      "color_warm_046.mp3",
+      "color_warm_047.mp3",
+      "color_warm_048.mp3",
+      "color_warm_049.mp3"
+    ],
+    "color_natural": [
+      "color_natural_058.mp3",
+      "color_natural_059.mp3",
+      "color_natural_060.mp3",
+      "color_natural_061.mp3",
+      "color_natural_062.mp3",
+      "color_natural_063.mp3",
+      "color_natural_064.mp3",
+      "color_natural_065.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_098.mp3",
+      "photo_normal_099.mp3",
+      "photo_normal_100.mp3",
+      "photo_normal_101.mp3",
+      "photo_normal_102.mp3",
+      "photo_normal_103.mp3",
+      "photo_normal_104.mp3",
+      "photo_normal_105.mp3"
+    ]
+  },
+  "male_yunjhe": {
+    "open_weekend": [
+      "open_weekend_009.mp3",
+      "open_weekend_010.mp3",
+      "open_weekend_011.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_006.mp3",
+      "open_friday_evening_007.mp3"
+    ],
+    "random_style": [
+      "random_style_040.mp3",
+      "random_style_041.mp3",
+      "random_style_042.mp3",
+      "random_style_043.mp3",
+      "random_style_044.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_030.mp3",
+      "random_beauty_031.mp3",
+      "random_beauty_032.mp3",
+      "random_beauty_033.mp3",
+      "random_beauty_034.mp3",
+      "random_beauty_035.mp3",
+      "random_beauty_036.mp3",
+      "random_beauty_037.mp3",
+      "random_beauty_038.mp3",
+      "random_beauty_039.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_004.mp3"
+    ],
+    "color_natural": [
+      "color_natural_018.mp3",
+      "color_natural_019.mp3",
+      "color_natural_020.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_027.mp3",
+      "photo_normal_028.mp3",
+      "photo_normal_029.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_005.mp3"
+    ],
+    "color_cool": [
+      "color_cool_015.mp3",
+      "color_cool_016.mp3",
+      "color_cool_017.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_055.mp3",
+      "easter_funny_056.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_024.mp3",
+      "photo_pose_025.mp3",
+      "photo_pose_026.mp3"
+    ],
+    "easter_love": [
+      "easter_love_050.mp3",
+      "easter_love_051.mp3",
+      "easter_love_052.mp3",
+      "easter_love_053.mp3",
+      "easter_love_054.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_045.mp3",
+      "random_outfit_046.mp3",
+      "random_outfit_047.mp3",
+      "random_outfit_048.mp3",
+      "random_outfit_049.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_021.mp3",
+      "photo_smile_022.mp3",
+      "photo_smile_023.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_008.mp3"
+    ],
+    "color_warm": [
+      "color_warm_012.mp3",
+      "color_warm_013.mp3",
+      "color_warm_014.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_003.mp3"
+    ]
+  },
+  "female_xiaoxiao": {
+    "color_blue": [
+      "color_blue_079.mp3",
+      "color_blue_080.mp3",
+      "color_blue_081.mp3"
+    ],
+    "photo_smile": [
+      "photo_smile_082.mp3",
+      "photo_smile_083.mp3",
+      "photo_smile_084.mp3",
+      "photo_smile_085.mp3",
+      "photo_smile_086.mp3",
+      "photo_smile_087.mp3",
+      "photo_smile_088.mp3",
+      "photo_smile_089.mp3"
+    ],
+    "open_thursday_evening": [
+      "open_thursday_evening_023.mp3"
+    ],
+    "open_sunday_morning": [
+      "open_sunday_morning_037.mp3",
+      "open_sunday_morning_038.mp3"
+    ],
+    "open_thursday_night": [
+      "open_thursday_night_024.mp3"
+    ],
+    "open_saturday_morning": [
+      "open_saturday_morning_032.mp3",
+      "open_saturday_morning_033.mp3"
+    ],
+    "open_monday_afternoon": [
+      "open_monday_afternoon_004.mp3",
+      "open_monday_afternoon_005.mp3"
+    ],
+    "open_wednesday_afternoon": [
+      "open_wednesday_afternoon_017.mp3"
+    ],
+    "open_friday_night": [
+      "open_friday_night_031.mp3"
+    ],
+    "open_thursday_morning": [
+      "open_thursday_morning_020.mp3",
+      "open_thursday_morning_021.mp3"
+    ],
+    "open_tuesday_afternoon": [
+      "open_tuesday_afternoon_012.mp3"
+    ],
+    "random_beauty": [
+      "random_beauty_112.mp3",
+      "random_beauty_113.mp3",
+      "random_beauty_114.mp3",
+      "random_beauty_115.mp3",
+      "random_beauty_116.mp3",
+      "random_beauty_117.mp3",
+      "random_beauty_118.mp3",
+      "random_beauty_119.mp3",
+      "random_beauty_120.mp3",
+      "random_beauty_121.mp3",
+      "random_beauty_122.mp3",
+      "random_beauty_123.mp3",
+      "random_beauty_124.mp3",
+      "random_beauty_125.mp3",
+      "random_beauty_126.mp3",
+      "random_beauty_127.mp3",
+      "random_beauty_128.mp3"
+    ],
+    "open_wednesday_evening": [
+      "open_wednesday_evening_018.mp3"
+    ],
+    "open_saturday_evening": [
+      "open_saturday_evening_035.mp3"
+    ],
+    "open_tuesday_evening": [
+      "open_tuesday_evening_013.mp3"
+    ],
+    "open_tuesday_morning": [
+      "open_tuesday_morning_010.mp3",
+      "open_tuesday_morning_011.mp3"
+    ],
+    "color_cool": [
+      "color_cool_050.mp3",
+      "color_cool_051.mp3",
+      "color_cool_052.mp3",
+      "color_cool_053.mp3",
+      "color_cool_054.mp3",
+      "color_cool_055.mp3",
+      "color_cool_056.mp3",
+      "color_cool_057.mp3"
+    ],
+    "color_candle": [
+      "color_candle_071.mp3",
+      "color_candle_072.mp3",
+      "color_candle_073.mp3",
+      "color_candle_074.mp3",
+      "color_candle_075.mp3"
+    ],
+    "open_monday_morning": [
+      "open_monday_morning_001.mp3",
+      "open_monday_morning_002.mp3",
+      "open_monday_morning_003.mp3"
+    ],
+    "color_pink": [
+      "color_pink_066.mp3",
+      "color_pink_067.mp3",
+      "color_pink_068.mp3",
+      "color_pink_069.mp3",
+      "color_pink_070.mp3"
+    ],
+    "open_sunday_evening": [
+      "open_sunday_evening_040.mp3"
+    ],
+    "color_gold": [
+      "color_gold_076.mp3",
+      "color_gold_077.mp3",
+      "color_gold_078.mp3"
+    ],
+    "open_saturday_night": [
+      "open_saturday_night_036.mp3"
+    ],
+    "open_wednesday_night": [
+      "open_wednesday_night_019.mp3"
+    ],
+    "easter_love": [
+      "easter_love_167.mp3",
+      "easter_love_168.mp3",
+      "easter_love_169.mp3",
+      "easter_love_170.mp3"
+    ],
+    "open_sunday_afternoon": [
+      "open_sunday_afternoon_039.mp3"
+    ],
+    "random_smile": [
+      "random_smile_164.mp3",
+      "random_smile_165.mp3",
+      "random_smile_166.mp3"
+    ],
+    "open_friday_evening": [
+      "open_friday_evening_028.mp3",
+      "open_friday_evening_029.mp3",
+      "open_friday_evening_030.mp3"
+    ],
+    "open_monday_night": [
+      "open_monday_night_008.mp3",
+      "open_monday_night_009.mp3"
+    ],
+    "photo_wink": [
+      "photo_wink_106.mp3",
+      "photo_wink_107.mp3",
+      "photo_wink_108.mp3"
+    ],
+    "open_friday_morning": [
+      "open_friday_morning_025.mp3",
+      "open_friday_morning_026.mp3"
+    ],
+    "easter_funny": [
+      "easter_funny_171.mp3",
+      "easter_funny_172.mp3",
+      "easter_funny_173.mp3",
+      "easter_funny_174.mp3"
+    ],
+    "open_sunday_night": [
+      "open_sunday_night_041.mp3"
+    ],
+    "random_skin": [
+      "random_skin_157.mp3",
+      "random_skin_158.mp3",
+      "random_skin_159.mp3",
+      "random_skin_160.mp3"
+    ],
+    "random_makeup": [
+      "random_makeup_151.mp3",
+      "random_makeup_152.mp3",
+      "random_makeup_153.mp3",
+      "random_makeup_154.mp3",
+      "random_makeup_155.mp3",
+      "random_makeup_156.mp3"
+    ],
+    "open_friday_afternoon": [
+      "open_friday_afternoon_027.mp3"
+    ],
+    "open_tuesday_night": [
+      "open_tuesday_night_014.mp3"
+    ],
+    "random_eyes": [
+      "random_eyes_161.mp3",
+      "random_eyes_162.mp3",
+      "random_eyes_163.mp3"
+    ],
+    "photo_turn": [
+      "photo_turn_109.mp3",
+      "photo_turn_110.mp3",
+      "photo_turn_111.mp3"
+    ],
+    "random_outfit": [
+      "random_outfit_138.mp3",
+      "random_outfit_139.mp3",
+      "random_outfit_140.mp3",
+      "random_outfit_141.mp3",
+      "random_outfit_142.mp3",
+      "random_outfit_143.mp3",
+      "random_outfit_144.mp3",
+      "random_outfit_145.mp3"
+    ],
+    "photo_pose": [
+      "photo_pose_090.mp3",
+      "photo_pose_091.mp3",
+      "photo_pose_092.mp3",
+      "photo_pose_093.mp3",
+      "photo_pose_094.mp3",
+      "photo_pose_095.mp3",
+      "photo_pose_096.mp3",
+      "photo_pose_097.mp3"
+    ],
+    "open_thursday_afternoon": [
+      "open_thursday_afternoon_022.mp3"
+    ],
+    "open_monday_evening": [
+      "open_monday_evening_006.mp3",
+      "open_monday_evening_007.mp3"
+    ],
+    "random_hair": [
+      "random_hair_146.mp3",
+      "random_hair_147.mp3",
+      "random_hair_148.mp3",
+      "random_hair_149.mp3",
+      "random_hair_150.mp3"
+    ],
+    "open_wednesday_morning": [
+      "open_wednesday_morning_015.mp3",
+      "open_wednesday_morning_016.mp3"
+    ],
+    "random_style": [
+      "random_style_129.mp3",
+      "random_style_130.mp3",
+      "random_style_131.mp3",
+      "random_style_132.mp3",
+      "random_style_133.mp3",
+      "random_style_134.mp3",
+      "random_style_135.mp3",
+      "random_style_136.mp3",
+      "random_style_137.mp3"
+    ],
+    "open_saturday_afternoon": [
+      "open_saturday_afternoon_034.mp3"
+    ],
+    "color_warm": [
+      "color_warm_042.mp3",
+      "color_warm_043.mp3",
+      "color_warm_044.mp3",
+      "color_warm_045.mp3",
+      "color_warm_046.mp3",
+      "color_warm_047.mp3",
+      "color_warm_048.mp3",
+      "color_warm_049.mp3"
+    ],
+    "color_natural": [
+      "color_natural_058.mp3",
+      "color_natural_059.mp3",
+      "color_natural_060.mp3",
+      "color_natural_061.mp3",
+      "color_natural_062.mp3",
+      "color_natural_063.mp3",
+      "color_natural_064.mp3",
+      "color_natural_065.mp3"
+    ],
+    "photo_normal": [
+      "photo_normal_098.mp3",
+      "photo_normal_099.mp3",
+      "photo_normal_100.mp3",
+      "photo_normal_101.mp3",
+      "photo_normal_102.mp3",
+      "photo_normal_103.mp3",
+      "photo_normal_104.mp3",
+      "photo_normal_105.mp3"
+    ]
+  }
+}

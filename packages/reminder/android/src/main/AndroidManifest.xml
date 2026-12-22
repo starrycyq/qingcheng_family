@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.qingcheng.family.reminder">
+
+    <!--
+    ==========================================
+    清诚提醒插件 - Android权限配置
+    ==========================================
+    分为必需权限和可选权限两类
+    -->
+
+    <!-- ==================== 必需权限 ==================== -->
+
+    <!-- 通知权限 (Android 13+ 必需) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- 震动权限 - 用于健康提醒震动反馈 -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- 精确闹钟权限 (Android 12+ 必需) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- 前台服务权限 - 用于后台提醒任务 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- 开机启动权限 - 用于重启后恢复提醒任务 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- 唤醒锁权限 - 用于唤醒设备执行提醒 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FULL_WAKE_LOCK" />
+
+    <!-- 电池优化豁免权限 - 确保后台任务不被杀死 -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- 勿扰模式和音频设置权限 - 用于提醒声音控制 -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- ==================== 可选权限 ==================== -->
+
+    <!-- 蓝牙连接权限 - 用于睡眠提醒WiFi/蓝牙断开检测 -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- 读取外部存储权限 - 用于读取自定义提醒音频文件 -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <!-- ==================== 应用配置 ==================== -->
+
+    <application>
+        <!-- 后台提醒服务 -->
+        <service
+            android:name=".ReminderForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="health|specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="health_reminder" />
+        </service>
+
+        <!-- 开机启动广播接收器 -->
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 提醒闹钟广播接收器 -->
+        <receiver
+            android:name=".ReminderAlarmReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- 后台任务调度服务 (WorkManager) -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="health|specialUse"
+            tools:replace="android:foregroundServiceType"
+            xmlns:tools="http://schemas.android.com/tools" />
+    </application>
+
+</manifest>
