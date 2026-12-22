@@ -14,8 +14,8 @@ dependencies:
   # 权限管理
   permission_handler: ^11.3.0
 
-  # 本地通知
-  flutter_local_notifications: ^17.2.3
+  # 本地通知（16.x 不要求 core library desugaring，17.x 才要求）
+  flutter_local_notifications: ^16.3.3
 
   # 后台任务
   workmanager: ^0.5.1
