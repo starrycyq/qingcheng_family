@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import 'package:flutter/material.dart';
+// 图标改用 Material Icons（phosphor_flutter 2.1.0 与 Flutter 3.44.8 的 IconData final 不兼容）
 import '../state/calendar_state.dart';
 import '../utils/calendar_theme.dart';
 
@@ -163,7 +164,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
             children: <Widget>[
               _buildIconButton(
                 theme,
-                icon: PhosphorIconsFill.arrowLeft,
+                icon: Icons.arrow_back,
                 onTap: () => Navigator.of(context).maybePop(),
               ),
               Expanded(
@@ -199,7 +200,7 @@ class _AddEventScreenState extends State<AddEventScreen> {
         width: 44,
         height: 44,
         child: Center(
-          child: PhosphorIcon(icon, size: 22, color: theme.textPrimary),
+          child: Icon(icon, size: 22, color: theme.textPrimary),
         ),
       ),
     );
@@ -415,8 +416,8 @@ class _AddEventScreenState extends State<AddEventScreen> {
               ),
             ),
             const SizedBox(width: 4),
-            PhosphorIcon(
-              PhosphorIconsFill.caretRight,
+            Icon(
+              Icons.expand_more,
               size: 16,
               color: theme.textHint,
             ),
@@ -527,8 +528,8 @@ class _AddEventScreenState extends State<AddEventScreen> {
           decoration: _inputDecoration(theme, '添加地点').copyWith(
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 12, right: 8),
-              child: PhosphorIcon(
-                PhosphorIconsFill.mapPin,
+              child: Icon(
+                Icons.location_on,
                 size: 18,
                 color: theme.textHint,
               ),
@@ -894,8 +895,8 @@ class _AddEventScreenState extends State<AddEventScreen> {
             child: DropdownButton<int>(
               value: value,
               isExpanded: true,
-              icon: PhosphorIcon(
-                PhosphorIconsFill.caretDown,
+              icon: Icon(
+                Icons.expand_less,
                 size: 18,
                 color: theme.textHint,
               ),

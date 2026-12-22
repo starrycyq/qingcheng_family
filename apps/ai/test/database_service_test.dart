@@ -65,18 +65,6 @@ void main() {
       expect(messages.first.content, 'Hello');
     });
 
-    test('should save and load AI config', () async {
-      const config = AiConfig(
-        provider: AiProviderType.deepseek,
-        apiKey: 'sk-test',
-        model: 'deepseek-chat',
-        baseUrl: 'https://api.deepseek.com',
-      );
-
-      await db.saveAiConfig(config);
-      final loaded = await db.loadActiveConfig();
-      expect(loaded, isNotNull);
-      expect(loaded!.model, 'deepseek-chat');
-    });
+    // 配置已改为文件读取（ai_config.json），不再存数据库，DB 只保留对话历史
   });
 }
