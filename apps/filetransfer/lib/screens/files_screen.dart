@@ -26,13 +26,6 @@ class FilesScreen extends StatelessWidget {
               accent.withValues(alpha: 0.06),
               theme.backgroundColor,
             ],
-            actions: [
-              IconButton(
-                icon:
-                    Icon(Icons.folder_open_rounded, color: theme.textPrimary),
-                onPressed: () => state.openReceivedInFilesApp(),
-              ),
-            ],
           ),
           Expanded(
             child: state.receivedFiles.isEmpty
@@ -116,6 +109,10 @@ class _FileCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            icon: Icon(Icons.open_in_new_rounded, color: accent, size: 20),
+            onPressed: () => state.openFile(state.receivedDir.path, name),
           ),
           IconButton(
             icon: Icon(Icons.share_rounded, color: accent, size: 20),

@@ -26,12 +26,6 @@ class SendScreen extends StatelessWidget {
               accent.withValues(alpha: 0.06),
               theme.backgroundColor,
             ],
-            actions: [
-              IconButton(
-                icon: Icon(Icons.folder_open_rounded, color: theme.textPrimary),
-                onPressed: () => state.openInFilesApp(),
-              ),
-            ],
           ),
           Expanded(
             child: state.sendFiles.isEmpty
@@ -51,27 +45,27 @@ class SendScreen extends StatelessWidget {
                     },
                   ),
           ),
-          if (state.sendFiles.isNotEmpty)
-            SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                decoration: BoxDecoration(
-                  color: theme.cardColor,
-                  border: Border(
-                    top: BorderSide(
-                      color: theme.textHint.withValues(alpha: 0.08),
-                    ),
+          SafeArea(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                border: Border(
+                  top: BorderSide(
+                    color: theme.textHint.withValues(alpha: 0.08),
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _AddButton(
-                        accent: accent,
-                        theme: theme,
-                        onTap: () => state.pickAndSendFiles(),
-                      ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _AddButton(
+                      accent: accent,
+                      theme: theme,
+                      onTap: () => state.pickAndSendFiles(),
                     ),
+                  ),
+                  if (state.sendFiles.isNotEmpty) ...[
                     const SizedBox(width: 10),
                     Expanded(
                       flex: 2,
@@ -82,9 +76,10 @@ class SendScreen extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );
@@ -150,6 +145,10 @@ class _SendCard extends StatelessWidget {
             ),
           ),
           IconButton(
+            icon: Icon(Icons.open_in_new_rounded, color: accent, size: 20),
+            onPressed: () => state.openFile(state.sendDir.path, name),
+          ),
+          IconButton(
             icon: Icon(Icons.close_rounded,
                 color: theme.errorColor.withValues(alpha: 0.5), size: 18),
             onPressed: () => state.removeSendFile(name),
@@ -179,8 +178,8 @@ class _EmptyState extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 112,
-            height: 112,
+            width: 88,
+            height: 88,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -188,11 +187,10 @@ class _EmptyState extends StatelessWidget {
                   accent.withValues(alpha: 0.03),
                 ],
               ),
-              borderRadius: BorderRadius.circular(56),
+              borderRadius: BorderRadius.circular(44),
               border: Border.all(color: accent.withValues(alpha: 0.12)),
             ),
-            child: Icon(Icons.add_circle_outline_rounded,
-                size: 56, color: accent),
+            child: Icon(Icons.upload_outlined, size: 44, color: accent),
           ),
           const SizedBox(height: 20),
           Text(

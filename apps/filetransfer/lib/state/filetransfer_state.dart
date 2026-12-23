@@ -1,11 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../server/file_server.dart';
 import '../web/web_page.dart';
@@ -29,6 +30,8 @@ class FileTransferState extends ChangeNotifier {
   List<Map<String, dynamic>> get receivedFiles => List.unmodifiable(_receivedFiles);
   List<Map<String, dynamic>> get sendFiles => List.unmodifiable(_sendFiles);
 
+  Timer? _pollTimer;
+
   Future<void> init() async {
     await _initDirs();
     _server.sendDir = _sendDir!;
@@ -38,6 +41,14 @@ class FileTransferState extends ChangeNotifier {
     _running = _server.isRunning;
     await refresh();
     notifyListeners();
+    // 轮询：每 2 秒刷新一次，检测电脑端上传的新文件
+    _pollTimer = Timer.periodic(const Duration(seconds: 2), (_) => refresh());
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _initDirs() async {
@@ -151,26 +162,36 @@ class FileTransferState extends ChangeNotifier {
     await Share.shareXFiles([XFile(f.path)]);
   }
 
-  /// 在系统文件管理器中打开目录
+  /// 在系统文件管理器中打开目录（Android intent）
   Future<void> openInFilesApp() async {
-    final uri = Uri.file(sendDir.path);
-    try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-      }
-    } catch (e) {
-      debugPrint('[filetransfer] 打开目录失败: $e');
-    }
+    await _openPathInFilesApp(sendDir.path);
   }
 
   Future<void> openReceivedInFilesApp() async {
-    final uri = Uri.file(receivedDir.path);
+    await _openPathInFilesApp(receivedDir.path);
+  }
+
+  /// 用 Android intent 打开文件管理器到指定目录
+  Future<void> _openPathInFilesApp(String path) async {
+    const platform = MethodChannel('com.qingcheng.filetransfer/files');
     try {
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri);
-      }
-    } catch (e) {
-      debugPrint('[filetransfer] 打开目录失败: $e');
+      await platform.invokeMethod('openPath', {'path': path});
+    } on PlatformException catch (e) {
+      debugPrint('[filetransfer] 打开目录失败: ${e.message}');
+      // 回退：分享路径
+      await Share.share(path, subject: '目录路径');
+    }
+  }
+
+  /// 用系统查看器打开文件（预览）
+  Future<void> openFile(String dir, String name) async {
+    final filePath = p.join(dir, name);
+    const platform = MethodChannel('com.qingcheng.filetransfer/files');
+    try {
+      await platform.invokeMethod('openFile', {'path': filePath});
+    } on PlatformException catch (e) {
+      debugPrint('[filetransfer] 打开文件失败: ${e.message}');
+      await Share.shareXFiles([XFile(filePath)]);
     }
   }
 }
