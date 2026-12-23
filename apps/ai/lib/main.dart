@@ -16,6 +16,8 @@ import 'screens/app_specific_chat_screen.dart';
 import 'screens/chat_screen.dart';
 import 'screens/capabilities_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/config_manager_screen.dart';
+import 'config/brain_http_server.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -95,6 +97,13 @@ void main() async {
     final brainState = BrainState(ai, registry);
     await brainState.initialize();
 
+    // 启动 HTTP 配置服务（agent POST 配置到此地址）
+    BrainHttpServer.onConfigPosted((config) {
+      brainState.setConfig(config);
+    });
+    BrainHttpServer.setCurrentConfig(brainState.currentConfig);
+    await BrainHttpServer.start();
+
     runApp(
       MultiProvider(
         providers: [
@@ -146,7 +155,7 @@ class MainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return QBaseAppMainScreen(
-      screens: const [ChatScreen(), CapabilitiesScreen(), SettingsScreen()],
+      screens: const [ChatScreen(), CapabilitiesScreen(), SettingsScreen(), ConfigManagerScreen()],
       navItems: const [
         QNavItem(
           label: '对话',
@@ -162,6 +171,11 @@ class MainScreen extends StatelessWidget {
           label: '设置',
           icon: Icons.settings_outlined,
           activeIcon: Icons.settings,
+        ),
+        QNavItem(
+          label: '配置',
+          icon: Icons.dns_outlined,
+          activeIcon: Icons.dns,
         ),
       ],
     );
