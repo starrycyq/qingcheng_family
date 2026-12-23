@@ -83,6 +83,7 @@ jobs:
           # 写到多个候选位置，覆盖各 app build.gradle.kts 的读取路径
           Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\android\key.properties" -Value $props
           Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\key.properties" -Value $props
+          Set-Content -Path "${{ github.workspace }}\apps\key.properties" -Value $props
           Set-Content -Path "${{ github.workspace }}\key.properties" -Value $props
 
       - name: 构建 Android APK（release）
