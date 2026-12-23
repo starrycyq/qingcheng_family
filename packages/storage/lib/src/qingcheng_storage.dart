@@ -154,6 +154,7 @@ class QingChengStorage {
       'com.qingcheng.translate',
       'com.qingcheng.worktimer',
       'com.qingcheng.zipshare',
+      'com.qingcheng.filetransfer',
     ];
     return familyApps.contains(appId);
   }

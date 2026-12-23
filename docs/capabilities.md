@@ -57,7 +57,7 @@
 | `search` | 搜索笔记 | ✅ 已实现 |
 | `write` | 创建笔记 | ✅ 已实现 |
 
-## quick_search（com.qingcheng.quick_search）
+## quick_search（com.qingcheng.quicksearch）
 
 | method | description | 实现状态 |
 |---|---|---|
@@ -70,7 +70,7 @@
 | `query` | 查询课时 | ✅ 已实现 |
 | `record` | 记录课时 | ✅ 已实现 |
 
-## snow_white（com.qingcheng.snow_white）
+## snow_white（com.qingcheng.snowwhite）
 
 | method | description | 实现状态 |
 |---|---|---|
@@ -84,7 +84,7 @@
 | `analyze` | 消费分析 | ✅ 已实现 |
 | `record_expense` | 记录消费 | ✅ 已实现 |
 
-## super_executor（com.qingcheng.super_executor）
+## super_executor（com.qingcheng.superexecutor）
 
 | method | description | 实现状态 |
 |---|---|---|
@@ -97,7 +97,7 @@
 |---|---|---|
 | `history` | 历史记录 | ✅ 已实现 |
 
-## work_timer（com.qingcheng.work_timer）
+## work_timer（com.qingcheng.worktimer）
 
 | method | description | 实现状态 |
 |---|---|---|
@@ -117,5 +117,3 @@
 ## 待修复问题
 
 无。声明与实现一致。
-
-> AI生成

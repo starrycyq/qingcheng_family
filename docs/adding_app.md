@@ -40,6 +40,8 @@ dependencies:
 
 ## 2. main.dart 标准骨架（照抄改 appId）
 
+### 能力型 app（需要跨进程调用时）
+
 ```dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -82,6 +84,31 @@ void main() async {
 }
 ```
 
+### 非能力型 app（单 app / 服务型，可省略 IPC）
+
+文件传输助手、配置管理器等**不需要跨进程调用**的 app，可以省略 CapabilityRegistry + IpcServer + IpcDiscovery，只保留 storage 初始化：
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:design/design.dart';
+import 'package:storage/storage.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await QingChengStorage.instance.init();
+  QingChengStorage.instance.setCurrentAppId('com.qingcheng.<name>');
+
+  // 不注册能力、不启动 IPC——单 app 不需要跨进程
+  runApp(ChangeNotifierProvider(
+    create: (_) => QThemeProvider(initialTheme: 'flame'),
+    child: const YourApp(),
+  ));
+}
+```
+
+> 参考范例：`apps/filetransfer/lib/main.dart`（文件传输助手，单 app 无 IPC）。
+
 ## 3. 能力实现（CapabilityHandler）
 
 ```dart
@@ -106,7 +133,7 @@ class YourCapability extends CapabilityHandler {
 
 **声明（②）与实现（③）必须一一对应**：声明了没实现 = 幽灵能力（调用返回"未注册的能力方法"）；实现了没声明 = 发现清单里看不到。跑 `dart run tools/capability_export.dart` 校验。
 
-## 4. 两个隐藏必改点（不改则跨进程/数据共享静默失败）
+## 4. 三个隐藏必改点（不改则跨进程/数据共享/签名静默失败）
 
 ### 4.1 AndroidManifest 必须带 sharedUserId
 
@@ -149,6 +176,32 @@ const familyApps = [
 
 提醒类 app 的完整范例见 `apps/health/lib/main.dart`。
 
+### 4.3 android 签名路径（复制模板时必查）
+
+从现有 app 复制 `android/app/build.gradle.kts` 时，`key.properties` 的相对路径必须指向**仓库根**：
+
+```kotlin
+// rootProject = apps/<name>/android/
+// 要指向仓库根的 key.properties，需上溯三层
+val keystorePropertiesFile = rootProject.file("../../../key.properties")
+```
+
+**常见错误**：复制模板后路径仍是 `../../key.properties`（只上溯两层到 `apps/`），release 构建时报 `SigningConfig "release" is missing required property "storeFile"`。复制后务必核对路径深度。
+
+### 4.4 设计系统组件 API
+
+设计系统组件的构造签名不在文档里，需要读源码。常用组件的源码位置：
+
+| 组件 | 源码文件 | 关键参数 |
+|---|---|---|
+| `QBaseAppMainScreen` | `packages/design/lib/src/widgets/base_app_main_screen.dart` | `screens`（页面列表）、`navItems`（`QNavItem(label, icon, activeIcon)`） |
+| `QAppHeader` | `packages/design/lib/src/widgets/q_app_header.dart` | `gradient(icon, title, subtitle)` / `compact(title)` |
+| `QTextField` | `packages/design/lib/src/widgets/q_inputs.dart` | `label`, `hint`, `onChanged`, `controller` |
+| `QListTile` | `packages/design/lib/src/widgets/q_cards.dart` | `title`, `subtitle`, `leading`, `trailing`, `onTap` |
+| `QThemeProvider` | `packages/design/lib/src/manager/q_theme_provider.dart` | `initialTheme`, `materialTheme`, `setTheme()` |
+
+> 完整组件列表见 `packages/design/README.md`。搭 UI 时先读对应源码文件确认参数，不要猜。
+
 ## 5. 主题
 
 `QThemeProvider(initialTheme: '<themeId>')`，可用主题见 `packages/design/lib/src/theme/q_themes.dart`（共 13 套）：`flame / forest / sprout / bronze / qingcheng / cheng / shike / zen / modern / warm / fresh / tech / elegant`。
@@ -187,11 +240,12 @@ brain（AI 大脑）的 AI 配置从固定用户文件 `ai_config.json` 读取�
 
 ## 8. 验证清单（均在仓库根目录执行）
 
-- [ ] `dart run tools/capability_export.dart` —— 0 幽灵能力、0 实现未声明
+- [ ] `dart run tools/capability_export.dart` —— 0 幽灵能力、0 实现未声明（非能力型 app 确认"故意不注册"即可）
 - [ ] `cd apps/<name> && dart analyze lib/main.dart` —— 无 error
 - [ ] AndroidManifest 有 sharedUserId
 - [ ] storage familyApps 列表有新 applicationId，且与 setCurrentAppId 传值一致
 - [ ] appId 三处一致
+- [ ] android build.gradle.kts 的 key.properties 路径指向仓库根（`../../../key.properties`）
 - [ ] （提醒类）reminder 包 + 权限/调度器初始化
 
 > AI生成
