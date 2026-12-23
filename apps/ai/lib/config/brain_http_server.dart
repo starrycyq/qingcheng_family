@@ -27,7 +27,7 @@ class BrainHttpServer {
     _server = await HttpServer.bind(InternetAddress.anyIPv4, _port);
     _localIp = await _detectLocalIp();
 
-    _server!.listen(_handleRequest);
+    _server!.listen((request) => _handleRequest(request));
     debugPrint('[BrainHttpServer] 启动于 http://$_localIp:$_port');
     return _localIp!;
   }
@@ -57,13 +57,13 @@ class BrainHttpServer {
   static String get address => 'http://${_localIp ?? '127.0.0.1'}:$_port';
 
   /// 处理 HTTP 请求
-  static void _handleRequest(HttpRequest request) {
+  static Future<void> _handleRequest(HttpRequest request) async {
     final path = request.uri.path;
 
     if (path == '/config' && request.method == 'GET') {
-      _handleGetConfig(request);
+      await _handleGetConfig(request);
     } else if (path == '/config' && request.method == 'POST') {
-      _handlePostConfig(request);
+      await _handlePostConfig(request);
     } else if (path == '/' || path == '/health') {
       _respond(request, 200, {'status': 'ok', 'service': 'brain-config'});
     } else {
