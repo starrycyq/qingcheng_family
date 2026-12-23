@@ -63,8 +63,8 @@ class QAppConfigs {
   static AppSpecificConfig getGenericConfig() => const AppSpecificConfig(
     appId: 'generic',
     appName: 'AI助手',
-    systemPrompt: '你是清诚AI，一个友好、专业的AI助手。',
-    welcomeMessage: '你好！我是清诚AI，有什么可以帮你的吗？',
+    systemPrompt: '你是AI 助手，一个友好、专业的AI助手。',
+    welcomeMessage: '你好！我是AI 助手，有什么可以帮你的吗？',
     icon: Icons.psychology,
     quickActions: ['帮我搜索一些信息', '翻译一段文字', '解释一个概念', '帮我写点什么'],
   );

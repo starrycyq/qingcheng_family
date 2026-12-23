@@ -80,10 +80,10 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
 
                   const SizedBox(height: 24),
 
-                  // 家族应用
+                  // 其他应用
                   _buildSectionTitle(
                     theme,
-                    '家族生态',
+                    '应用生态',
                     '${_familyApps.length} 个应用',
                   ),
                   const SizedBox(height: 8),
@@ -92,7 +92,7 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
                   else if (_familyApps.isEmpty)
                     _buildEmptyCard(
                       theme,
-                      '尚未发现其他家族应用\n安装并打开其他家族应用后\n它们会自动注册到家族生态',
+                      '尚未发现其他其他应用\n安装并打开其他其他应用后\n它们会自动注册到应用生态',
                       Icons.hub_outlined,
                     )
                   else

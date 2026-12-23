@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
+import 'package:ai_sdk/ai_sdk.dart';
 import '../config/brain_config_file.dart';
 import '../state/brain_state.dart';
 
@@ -116,13 +117,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : '尚未配置。在配置页打开后，让 agent POST 配置到 HTTP 服务地址。',
             style: TextStyle(fontSize: 13, color: theme.textSecondary, height: 1.5),
           ),
-                ? '当前配置：$_configSummary\n'
-                    '配置来自 agent 交付的 ai_config.json，改配置请编辑该文件。'
-                : '未检测到 ai_config.json。\n'
-                    '请由 agent 在构建 app 时生成配置文档并随 app 一起交付，'
-                    '或在 app documents 目录手动放置 ai_config.json。',
-            style: TextStyle(fontSize: 13, color: theme.textSecondary, height: 1.5),
-          ),
         ],
       ),
     );
@@ -206,7 +200,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'AI 大脑',
+                    'AI 助手',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -223,8 +217,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            '家族生态的中枢 AI 网关。配置由 agent 交付的 ai_config.json 提供，'
-            '为家族中所有应用提供统一的 AI 能力入口。',
+            '应用生态的中枢 AI 网关。配置由 agent 交付的 ai_config.json 提供，'
+            '为生态中所有应用提供统一的 AI 能力入口。',
             style: TextStyle(
               fontSize: 13,
               color: theme.textSecondary,

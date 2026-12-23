@@ -41,7 +41,7 @@ void main() async {
     // 提前初始化数据库，确保 IPC Handler 可以读取配置
     await DatabaseService.instance.initialize();
 
-    // IPC 服务端：注册本应用到家族，监听跨进程能力调用
+    // IPC 服务端：注册本应用到生态，监听跨进程能力调用
     final ipcServer = IpcServer(appId: 'brain');
     ipcServer.register(BrainAskIpcHandler(ai, registry));
     ipcServer.register(BrainThinkIpcHandler(ai, registry));
@@ -58,7 +58,7 @@ void main() async {
         appId: 'brain',
         packageName: 'com.qingcheng.brain',
         version: '1.0.0',
-        displayName: '清诚AI',
+        displayName: 'AI 助手',
         capabilities: [
           const AppCapability(method: 'ask', description: '向AI提问'),
           const AppCapability(method: 'think', description: 'AI深度思考'),
@@ -146,7 +146,7 @@ class QingChengAIApp extends StatelessWidget {
     }
 
     return MaterialApp(
-      title: '清诚AI',
+      title: 'AI 助手',
       debugShowCheckedModeBanner: false,
       theme: themeProvider.materialTheme,
       home: home,
@@ -430,7 +430,7 @@ class BrainAskIpcHandler extends IpcHandler {
       if (config == null || config.apiKey.isEmpty) {
         return IpcResponse.fail(
           request.id,
-          'AI大脑尚未配置API Key。请打开清诚AI，在"设置"中配置AI提供商和API Key。',
+          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
         );
       }
 
@@ -476,7 +476,7 @@ class BrainThinkIpcHandler extends IpcHandler {
       if (config == null || config.apiKey.isEmpty) {
         return IpcResponse.fail(
           request.id,
-          'AI大脑尚未配置API Key。请打开清诚AI，在"设置"中配置AI提供商和API Key。',
+          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
         );
       }
 
@@ -518,7 +518,7 @@ class BrainSummarizeIpcHandler extends IpcHandler {
       if (config == null || config.apiKey.isEmpty) {
         return IpcResponse.fail(
           request.id,
-          'AI大脑尚未配置API Key。请打开清诚AI，在"设置"中配置AI提供商和API Key。',
+          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
         );
       }
 
@@ -561,7 +561,7 @@ class BrainTranslateIpcHandler extends IpcHandler {
       if (config == null || config.apiKey.isEmpty) {
         return IpcResponse.fail(
           request.id,
-          'AI大脑尚未配置API Key。请打开清诚AI，在"设置"中配置AI提供商和API Key。',
+          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
         );
       }
 
@@ -604,7 +604,7 @@ class BrainAnalyzeIpcHandler extends IpcHandler {
       if (config == null || config.apiKey.isEmpty) {
         return IpcResponse.fail(
           request.id,
-          'AI大脑尚未配置API Key。请打开清诚AI，在"设置"中配置AI提供商和API Key。',
+          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
         );
       }
 
