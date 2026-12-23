@@ -13,25 +13,12 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _configLoaded = false;
-  bool _configExists = false;
-  String _configSummary = '';
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final exists = await BrainConfigFile.exists();
-      final state = context.read<BrainState>();
-      final config = state.currentConfig;
-      setState(() {
-        _configExists = exists;
-        _configLoaded = true;
-        if (config != null) {
-          _configSummary = '${config.provider.displayName} / ${config.model}';
-        } else {
-          _configSummary = '未检测到配置文件';
-        }
-      });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() => _configLoaded = true);
     });
   }
 
@@ -39,6 +26,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final theme = QThemeProvider.of(context);
     final themeProvider = context.watch<QThemeProvider>();
+    final state = context.watch<BrainState>();
+    final config = state.currentConfig;
 
     return Scaffold(
       appBar: AppBar(
@@ -53,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // ---- 配置状态（配置由 agent 交付的 ai_config.json 提供，UI 不再手填）----
           _buildSectionHeader(theme, 'AI 配置'),
           const SizedBox(height: 8),
-          _buildConfigStatusCard(theme),
+          _buildConfigStatusCard(theme, config),
           const SizedBox(height: 24),
 
           // ---- 主题 ----
@@ -82,11 +71,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildConfigStatusCard(QThemeData theme) {
+  Widget _buildConfigStatusCard(QThemeData theme, AiConfig? config) {
     if (!_configLoaded) {
       return const SizedBox(height: 60, child: Center(child: CircularProgressIndicator()));
     }
-    final hasConfig = _configExists;
+    final hasConfig = config != null;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -122,6 +111,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 8),
           Text(
             hasConfig
+                ? '当前配置：${config!.provider.displayName} / ${config.model}\n'
+                    '配置来自 HTTP POST，实时生效。'
+                : '尚未配置。在配置页打开后，让 agent POST 配置到 HTTP 服务地址。',
+            style: TextStyle(fontSize: 13, color: theme.textSecondary, height: 1.5),
+          ),
                 ? '当前配置：$_configSummary\n'
                     '配置来自 agent 交付的 ai_config.json，改配置请编辑该文件。'
                 : '未检测到 ai_config.json。\n'
