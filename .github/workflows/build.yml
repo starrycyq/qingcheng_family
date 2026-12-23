@@ -78,7 +78,8 @@ jobs:
         run: |
           $keystore = "${{ github.workspace }}\qingcheng_family.jks"
           [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:KEYSTORE_B64))
-          $props = "storePassword=$env:STOREPASSWORD`nkeyPassword=$env:KEYPASSWORD`nkeyAlias=$env:KEYALIAS`nstoreFile=$keystore"
+          # Java Properties 里反斜杠是转义字符，storeFile 必须用正斜杠
+          $props = "storePassword=$env:STOREPASSWORD`nkeyPassword=$env:KEYPASSWORD`nkeyAlias=$env:KEYALIAS`nstoreFile=$($keystore -replace '\\','/')"
           # 写到多个候选位置，覆盖各 app build.gradle.kts 的读取路径
           Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\android\key.properties" -Value $props
           Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\key.properties" -Value $props
