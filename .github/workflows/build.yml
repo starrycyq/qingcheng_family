@@ -88,7 +88,7 @@ jobs:
 
       - name: 构建 Android APK（release）
         working-directory: apps/${{ matrix.app }}
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
