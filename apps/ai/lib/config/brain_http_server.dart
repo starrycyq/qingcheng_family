@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:ai_sdk/ai_sdk.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Brain HTTP 配置服务
 ///
@@ -29,11 +30,13 @@ class BrainHttpServer {
     if (_server != null) return _localIp ?? '127.0.0.1';
 
     _server = await HttpServer.bind(InternetAddress.anyIPv4, _port);
-    _localIp = await _detectLocalIp();
 
+    // 先注册 handler，再检测 IP（检测可能卡住，不能阻塞 listen）
     _server!.listen((request) async {
       await _handleRequest(request);
     });
+
+    _localIp = await _detectLocalIp();
     debugPrint('[BrainHttpServer] 启动于 http://$_localIp:$_port');
     return _localIp!;
   }
@@ -63,9 +66,22 @@ class BrainHttpServer {
   static String get address => 'http://${_localIp ?? '127.0.0.1'}:$_port';
 
   /// 处理 HTTP 请求
+  static Future<void> _log(String msg) async {
+    try {
+      final dir = await getExternalStorageDirectory();
+      if (dir != null) {
+        final file = File('${dir.path}/brain_http.log');
+        final line = '${DateTime.now().toIso8601String()} $msg\n';
+        await file.writeAsString(line, mode: FileMode.append);
+      }
+    } catch (_) {}
+  }
+
   static Future<void> _handleRequest(HttpRequest request) async {
     _requestCount++;
-    debugPrint('[BrainHttpServer] 请求 #$_requestCount: ${request.method} ${request.uri.path}');
+    final logMsg = '请求 #$_requestCount: ${request.method} ${request.uri.path}';
+    debugPrint('[BrainHttpServer] $logMsg');
+    await _log(logMsg);
     try {
       final path = request.uri.path;
 
