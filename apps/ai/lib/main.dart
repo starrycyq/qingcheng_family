@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
@@ -22,9 +25,11 @@ import 'config/brain_http_server.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 桌面端初始化 sqflite FFI 数据库工厂
-  sqfliteFfiInit();
-  databaseFactory = databaseFactoryFfi;
+  // 仅桌面端初始化 sqflite FFI 数据库工厂（Android/iOS 用原生 sqflite）
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
 
   try {
     await QingChengStorage.instance.init();
