@@ -27,7 +27,9 @@ class BrainHttpServer {
     _server = await HttpServer.bind(InternetAddress.anyIPv4, _port);
     _localIp = await _detectLocalIp();
 
-    _server!.listen((request) => _handleRequest(request));
+    _server!.listen((request) async {
+      await _handleRequest(request);
+    });
     debugPrint('[BrainHttpServer] 启动于 http://$_localIp:$_port');
     return _localIp!;
   }
