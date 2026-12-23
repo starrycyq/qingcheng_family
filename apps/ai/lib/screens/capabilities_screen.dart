@@ -92,7 +92,7 @@ class _CapabilitiesScreenState extends State<CapabilitiesScreen> {
                   else if (_familyApps.isEmpty)
                     _buildEmptyCard(
                       theme,
-                      '尚未发现其他家族应用\n安装并打开清诚健康、清诚笔记等应用后\n它们会自动注册到家族生态',
+                      '尚未发现其他家族应用\n安装并打开其他家族应用后\n它们会自动注册到家族生态',
                       Icons.hub_outlined,
                     )
                   else

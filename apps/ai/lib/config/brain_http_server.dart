@@ -60,16 +60,26 @@ class BrainHttpServer {
 
   /// 处理 HTTP 请求
   static Future<void> _handleRequest(HttpRequest request) async {
-    final path = request.uri.path;
+    debugPrint('[BrainHttpServer] 请求: ${request.method} ${request.uri.path}');
+    try {
+      final path = request.uri.path;
 
-    if (path == '/config' && request.method == 'GET') {
-      await _handleGetConfig(request);
-    } else if (path == '/config' && request.method == 'POST') {
-      await _handlePostConfig(request);
-    } else if (path == '/' || path == '/health') {
-      _respond(request, 200, {'status': 'ok', 'service': 'brain-config'});
-    } else {
-      _respond(request, 404, {'error': 'not found', 'endpoints': ['GET /config', 'POST /config']});
+      if (path == '/config' && request.method == 'GET') {
+        await _handleGetConfig(request);
+      } else if (path == '/config' && request.method == 'POST') {
+        await _handlePostConfig(request);
+      } else if (path == '/' || path == '/health') {
+        _respond(request, 200, {'status': 'ok', 'service': 'brain-config'});
+      } else {
+        _respond(request, 404, {'error': 'not found', 'endpoints': ['GET /config', 'POST /config']});
+      }
+    } catch (e, st) {
+      debugPrint('[BrainHttpServer] handler 异常: $e\n$st');
+      try {
+        _respond(request, 500, {'error': 'internal: $e'});
+      } catch (_) {
+        debugPrint('[BrainHttpServer] response 发送失败');
+      }
     }
   }
 

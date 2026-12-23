@@ -55,6 +55,55 @@ app documents 目录下的 `ai_config.json`：
 2. 生成 `ai_config.json`，放入 app documents 目录（构建后随 app 交付）
 3. 配置文件**不进 git**（含 apiKey，是用户私有配置）
 
+## HTTP 服务（agent POST 配置入口）
+
+brain 启动时自动开 HTTP server（端口 8765），监听局域网。agent 在电脑上 POST 配置，用户零操作。
+
+**地址**：brain 配置页显示的 `http://<手机IP>:8765/config`
+
+**POST /config**（JSON body）：
+
+```json
+{
+  "provider": "openai",
+  "apiKey": "ms-xxxxx",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "baseUrl": "https://api-inference.modelscope.cn/v1/chat/completions",
+  "temperature": 0.7,
+  "maxTokens": 4096,
+  "systemPrompt": "可选"
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `provider` | String | 是 | AiProviderType.name（见上方 provider 表） |
+| `apiKey` | String | 是 | API token |
+| `model` | String | 是 | 模型名 |
+| `baseUrl` | String | 是 | 完整 chat completions 端点 |
+| `temperature` | double | 否 | 默认 0.7 |
+| `maxTokens` | int | 否 | 默认 4096 |
+| `systemPrompt` | String | 否 | 系统提示词 |
+
+**curl 示例**：
+
+```bash
+curl -X POST http://<手机IP>:8765/config \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "openai",
+    "apiKey": "ms-xxxxx",
+    "model": "Qwen/Qwen2.5-7B-Instruct",
+    "baseUrl": "https://api-inference.modelscope.cn/v1/chat/completions",
+    "temperature": 0.7,
+    "maxTokens": 4096
+  }'
+```
+
+**GET /config**：返回当前配置（JSON），供 agent 读取现状。
+
+**前提**：brain 在前台运行（HTTP 服务随 brain 启动），电脑和手机同局域网。
+
 ## 读取逻辑
 
 brain 启动时（`brain_state.initialize()`）：

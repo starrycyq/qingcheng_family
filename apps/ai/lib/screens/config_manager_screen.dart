@@ -61,12 +61,6 @@ class _ConfigManagerScreenState extends State<ConfigManagerScreen> {
           else _buildNoConfig(theme),
           const SizedBox(height: 24),
 
-          // ---- POST 规范 ----
-          _section(theme, 'POST 规范（agent 参考）'),
-          const SizedBox(height: 8),
-          _buildSpecCard(theme),
-          const SizedBox(height: 24),
-
           // ---- 说明 ----
           _section(theme, '使用说明'),
           const SizedBox(height: 8),
