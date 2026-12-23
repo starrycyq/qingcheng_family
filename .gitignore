@@ -112,3 +112,4 @@ dist/
 *-ui-upgrade/
 next-batch-ui-upgrade/
 .design_library/
+.temp/
