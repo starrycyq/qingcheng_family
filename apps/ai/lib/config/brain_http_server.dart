@@ -19,6 +19,10 @@ class BrainHttpServer {
   static const _port = 8765;
   static HttpServer? _server;
   static String? _localIp;
+  static int _requestCount = 0;
+
+  /// 已收到请求计数（UI 显示用）
+  static int get requestCount => _requestCount;
 
   /// 启动 HTTP server，返回本机局域网 IP（用于显示地址）
   static Future<String> start() async {
@@ -60,7 +64,8 @@ class BrainHttpServer {
 
   /// 处理 HTTP 请求
   static Future<void> _handleRequest(HttpRequest request) async {
-    debugPrint('[BrainHttpServer] 请求: ${request.method} ${request.uri.path}');
+    _requestCount++;
+    debugPrint('[BrainHttpServer] 请求 #$_requestCount: ${request.method} ${request.uri.path}');
     try {
       final path = request.uri.path;
 
