@@ -67,13 +67,18 @@ jobs:
           dart pub global activate melos 6.3.3
           melos get
 
-      - name: 生成 CI 测试签名（CI 无真实 keystore，用临时签名出可安装的 release APK）
+      - name: 还原签名（从 GitHub Secret，CI 无本地 keystore）
         working-directory: apps/${{ matrix.app }}
         shell: pwsh
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYALIAS: ${{ secrets.KEYALIAS }}
+          KEYPASSWORD: ${{ secrets.KEYPASSWORD }}
+          STOREPASSWORD: ${{ secrets.STOREPASSWORD }}
         run: |
-          $keystore = "${{ github.workspace }}\ci-test.jks"
-          & keytool -genkey -v -keystore $keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          $props = "storePassword=android`nkeyPassword=android`nkeyAlias=androiddebugkey`nstoreFile=$keystore"
+          $keystore = "${{ github.workspace }}\qingcheng_family.jks"
+          [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:KEYSTORE_B64))
+          $props = "storePassword=$env:STOREPASSWORD`nkeyPassword=$env:KEYPASSWORD`nkeyAlias=$env:KEYALIAS`nstoreFile=$keystore"
           # 写到多个候选位置，覆盖各 app build.gradle.kts 的读取路径
           Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\android\key.properties" -Value $props
           Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\key.properties" -Value $props
