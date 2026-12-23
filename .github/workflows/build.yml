@@ -5,7 +5,12 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
-  workflow_dispatch:  # 手动触发全量构建
+  workflow_dispatch:
+    inputs:
+      app:
+        description: '构建哪个 app（留空=只跑 analyze）'
+        required: false
+        default: ''
 
 jobs:
   analyze:
@@ -47,14 +52,10 @@ jobs:
           if ($fail) { exit 1 }
 
   build:
-    name: 构建 ${{ matrix.app }}
+    name: 构建 ${{ inputs.app }}
     runs-on: windows-latest
-    # 只在 master push 或手动触发时跑全量 build（feature 打磨不全量跑）
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch'
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [ai, aiya, business, calendar, filetransfer, health, myphone, notes, quick_search, shisheng, snow_white, suiyinzi, super_executor, translate, work_timer, zipshare]
+    # 只在手动触发且指定了 app 时跑
+    if: github.event_name == 'workflow_dispatch' && inputs.app != ''
     steps:
       - uses: actions/checkout@v4
 
@@ -71,7 +72,7 @@ jobs:
           melos get
 
       - name: 还原签名（从 GitHub Secret）
-        working-directory: apps/${{ matrix.app }}
+        working-directory: apps/${{ inputs.app }}
         shell: pwsh
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
@@ -82,19 +83,19 @@ jobs:
           $keystore = "${{ github.workspace }}\qingcheng_family.jks"
           [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:KEYSTORE_B64))
           $props = "storePassword=$env:STOREPASSWORD`nkeyPassword=$env:KEYPASSWORD`nkeyAlias=$env:KEYALIAS`nstoreFile=$($keystore -replace '\\','/')"
-          Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\android\key.properties" -Value $props
-          Set-Content -Path "${{ github.workspace }}\apps\${{ matrix.app }}\key.properties" -Value $props
+          Set-Content -Path "${{ github.workspace }}\apps\${{ inputs.app }}\android\key.properties" -Value $props
+          Set-Content -Path "${{ github.workspace }}\apps\${{ inputs.app }}\key.properties" -Value $props
           Set-Content -Path "${{ github.workspace }}\apps\key.properties" -Value $props
           Set-Content -Path "${{ github.workspace }}\key.properties" -Value $props
 
       - name: 构建 Android APK（release）
-        working-directory: apps/${{ matrix.app }}
+        working-directory: apps/${{ inputs.app }}
         run: flutter build apk --release --no-tree-shake-icons
 
       - name: 上传 APK 产物
         uses: actions/upload-artifact@v4
         with:
-          name: apk-${{ matrix.app }}
-          path: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/*.apk
+          name: apk-${{ inputs.app }}
+          path: apps/${{ inputs.app }}/build/app/outputs/flutter-apk/*.apk
           if-no-files-found: warn
           retention-days: 7
