@@ -45,7 +45,7 @@
     </queries>
     <provider
         android:name="com.qingcheng.ipc.IpcContentProvider"
-        android:authorities="${{applicationId}}.ipc"
+        android:authorities="com.qingcheng.myphone.ipc"
         android:exported="true"
         android:grantUriPermissions="true" />
 </manifest>
