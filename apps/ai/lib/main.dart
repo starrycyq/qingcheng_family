@@ -74,8 +74,6 @@ void main() async {
     try {
       launchParams = await QingChengStorage.instance.getLaunchParams();
     } catch (_) {}
-      // 启动参数获取失败不影响主流程
-    }
 
     final brainState = BrainState(ai, registry);
     await brainState.initialize();
@@ -427,6 +425,4 @@ class BrainAskIpcHandler extends IpcHandler {
       return IpcResponse.fail(request.id, 'AI调用失败: $e');
     }
   }
-}
-
 }
