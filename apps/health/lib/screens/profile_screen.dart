@@ -49,9 +49,9 @@ class ProfileScreen extends StatelessWidget {
                     _buildPeriodCalendar(state, theme),
                   ],
 
-                  // 5. 智能分析
+                  // 5. 智能分析（检测到 brain 才显示）
                   _buildSectionTitle('智能分析', Icons.psychology, theme),
-                  _buildAIEntry(context, theme),
+                  if (state.brainAvailable) _buildAIEntry(context, theme),
                 ]),
               ),
             ),

@@ -92,8 +92,10 @@ class TodayScreen extends StatelessWidget {
           const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
         ],
       ),
-      // AI 助手入口
-      floatingActionButton: _buildAIFAB(context, theme),
+      // AI 助手入口（检测到 brain 才显示）
+      floatingActionButton: _brainAvailable(context)
+          ? _buildAIFAB(context, theme)
+          : null,
     );
   }
 
@@ -699,6 +701,10 @@ class TodayScreen extends StatelessWidget {
   }
 
   // ==================== AI 助手 FAB ====================
+
+  bool _brainAvailable(BuildContext context) {
+    return context.select((HealthState s) => s.brainAvailable);
+  }
 
   Widget _buildAIFAB(BuildContext context, QThemeData theme) {
     return Container(

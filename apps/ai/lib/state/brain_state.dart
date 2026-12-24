@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ai_sdk/ai_sdk.dart';
 import 'package:capability/capability.dart';
+import 'package:ipc/ipc.dart';
 import 'package:flutter/foundation.dart';
 import '../config/brain_config_file.dart';
 import '../database/database_service.dart';
@@ -155,6 +156,18 @@ class BrainState extends ChangeNotifier {
     notifyListeners();
 
     try {
+      // 注入发现的应用能力到 system prompt（让 AI 知道能调用谁）
+      final discovery = IpcDiscovery(appId: 'brain', packageName: 'com.qingcheng.brain');
+      final apps = await discovery.discoverAll();
+      final capPrompt = await discovery.generateCapabilityPrompt();
+      if (capPrompt != '暂无可用能力。' && _currentConfig!.systemPrompt != null) {
+        _currentConfig = _currentConfig!.copyWith(
+          systemPrompt: '${_currentConfig!.systemPrompt}\n\n$capPrompt',
+        );
+      } else if (capPrompt != '暂无可用能力。') {
+        _currentConfig = _currentConfig!.copyWith(systemPrompt: capPrompt);
+      }
+
       String fullResponse = '';
       final stream = _ai.chatStream(_currentConfig!, history);
 

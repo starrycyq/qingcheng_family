@@ -43,7 +43,15 @@ void main() async {
     debugPrint('[health] 调度器初始化失败: $e');
   }
 
-  final healthState = HealthState();
+  final healthState =   bool _brainAvailable = false;
+  bool get brainAvailable => _brainAvailable;
+
+  void setBrainAvailable(bool v) {
+    _brainAvailable = v;
+    notifyListeners();
+  }
+
+  HealthState();
   try {
     await healthState.init();
   } catch (e) {
@@ -83,6 +91,16 @@ void main() async {
     await ipcServer.start();
   } catch (e) {
     debugPrint('[health] IPC 启动失败: $e');
+  }
+
+  // 检测 brain 是否可用（决定是否显示 AI 入口）
+  try {
+    final discovery = IpcDiscovery(appId: 'health', packageName: 'com.qingcheng.health');
+    final apps = await discovery.discoverAll();
+    healthState.setBrainAvailable(apps.any((a) => a.appId == 'brain'));
+    debugPrint('[health] brain 检测: ${apps.any((a) => a.appId == 'brain') ? '可用' : '不可用'}');
+  } catch (e) {
+    debugPrint('[health] brain 检测失败: $e');
   }
 
   runApp(

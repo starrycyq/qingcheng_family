@@ -4,6 +4,14 @@ import 'dart:convert';
 import '../models/health_models.dart';
 
 class HealthState extends ChangeNotifier {
+  bool _brainAvailable = false;
+  bool get brainAvailable => _brainAvailable;
+
+  void setBrainAvailable(bool v) {
+    _brainAvailable = v;
+    notifyListeners();
+  }
+
   HealthState();
 
   // Storage keys
