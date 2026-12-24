@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
 import 'package:storage/storage.dart';
+import 'package:reminder/reminder.dart';
 import 'state/health_state.dart';
 import 'screens/today_screen.dart';
 import 'screens/plan_screen.dart';
@@ -18,6 +19,13 @@ void main() async {
     debugPrint('[health] Storage 初始化失败: $e');
   }
   QingChengStorage.instance.setCurrentAppId('com.qingcheng.health');
+
+  // 加回 reminder 权限请求（测试是不是崩点）
+  try {
+    await ReminderPermissions.instance.requestAllPermissions();
+  } catch (e) {
+    debugPrint('[health] 权限请求失败: $e');
+  }
 
   final healthState = HealthState();
   try {
