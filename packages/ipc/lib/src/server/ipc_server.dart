@@ -189,6 +189,7 @@ class IpcServer {
         'requestId': requestId,
         'success': false,
         'error': '未注册的能力方法: $method',
+        'callerApp': callerApp,
         'createdAt': DateTime.now().millisecondsSinceEpoch,
       });
       return;
@@ -209,6 +210,7 @@ class IpcServer {
         'success': response.success,
         'data': response.data,
         'error': response.error,
+        'callerApp': callerApp,
         'createdAt': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (e) {
@@ -216,6 +218,7 @@ class IpcServer {
         'requestId': requestId,
         'success': false,
         'error': '执行失败: $e',
+        'callerApp': callerApp,
         'createdAt': DateTime.now().millisecondsSinceEpoch,
       });
     }
