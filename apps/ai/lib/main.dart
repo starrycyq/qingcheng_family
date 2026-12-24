@@ -375,8 +375,15 @@ List<AiMessage> _buildMessages(
 /// 从配置文件加载 AI 配置（agent 交付的 ai_config.json）
 Future<AiConfig?> _loadActiveConfig() async {
   try {
-    return await BrainConfigFile.load();
-  } catch (_) {
+    final config = await BrainConfigFile.load();
+    if (config == null) {
+      debugPrint('[BrainAskIpcHandler] 配置文件读取返回 null');
+    } else {
+      debugPrint('[BrainAskIpcHandler] 配置读取成功: provider=${config.provider.name} model=${config.model} apiKey长度=${config.apiKey.length}');
+    }
+    return config;
+  } catch (e) {
+    debugPrint('[BrainAskIpcHandler] 配置读取异常: $e');
     return null;
   }
 }
