@@ -85,7 +85,11 @@ class IpcContentProvider : ContentProvider() {
         val key = uri.lastPathSegment ?: return null
         val value = values?.getAsString("value") ?: return null
         val db = dbHelper?.writableDatabase ?: return null
-        db.insertWithOnConflict(TABLE, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+        val cv = ContentValues().apply {
+            put("key", key)
+            put("value", value)
+        }
+        db.insertWithOnConflict(TABLE, null, cv, SQLiteDatabase.CONFLICT_REPLACE)
         Log.i(TAG, "insert key=$key")
         return ContentUris.withAppendedId(uri, 0)
     }
