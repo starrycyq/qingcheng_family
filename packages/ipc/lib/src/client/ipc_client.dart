@@ -6,6 +6,8 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../message/ipc_exception.dart';
 import '../message/ipc_message.dart';
 import '../message/ipc_message_queue.dart';
@@ -72,6 +74,7 @@ class IpcClient {
       'params': request.params,
       'createdAt': request.createdAt,
     });
+    debugPrint('[IpcClient] 请求已写入: $targetApp.$method id=${request.id}');
 
     // 2. 指数退避轮询等待响应
     final deadline = DateTime.now().add(timeout);

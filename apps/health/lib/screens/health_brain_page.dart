@@ -107,6 +107,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
     try {
       // 通过 IPC 调用清诚AI大脑
       final healthContext = _buildHealthContext(state);
+      debugPrint('[HealthBrainPage] 调用 brain ask: $msg');
       final ipcResponse = await _ipcClient.call(
         'brain',
         'ask',
@@ -117,6 +118,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
         },
         timeout: const Duration(seconds: 30),
       );
+      debugPrint('[HealthBrainPage] IPC 返回: success=${ipcResponse.success} data=${ipcResponse.data} error=${ipcResponse.error}');
 
       if (ipcResponse.success && ipcResponse.data is Map) {
         response = ipcResponse.data['answer'] as String? ?? 'AI大脑返回了空结果';

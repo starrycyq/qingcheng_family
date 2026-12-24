@@ -121,15 +121,13 @@ class _QBrainPageState extends State<QBrainPage>
   @override
   Widget build(BuildContext context) {
     final theme = QThemeProvider.of(context);
-    final screenHeight = MediaQuery.of(context).size.height;
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    final maxHeight = screenHeight * 0.85;
 
     return GestureDetector(
       onTap: _close,
       behavior: HitTestBehavior.opaque,
-      child: Align(
-        alignment: Alignment.bottomCenter,
+      child: Container(
+        color: theme.backgroundColor,
         child: GestureDetector(
           onTap: () {}, // 阻止点击穿透
           child: Padding(
@@ -137,13 +135,9 @@ class _QBrainPageState extends State<QBrainPage>
             child: SlideTransition(
               position: _slideAnim,
               child: Container(
-                constraints: BoxConstraints(maxHeight: maxHeight),
                 decoration: BoxDecoration(
                   color: theme.backgroundColor,
-                  borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
                 ),
-              ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

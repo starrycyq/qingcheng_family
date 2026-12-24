@@ -6,6 +6,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:capability/capability.dart';
 
 import '../message/ipc_message.dart';
@@ -166,6 +167,9 @@ class IpcServer {
   /// 轮询请求队列并分发到 Handler
   Future<void> _pollAndDispatch() async {
     final requests = await _queue.pollRequests(appId);
+    if (requests.isNotEmpty) {
+      debugPrint('[IpcServer] 轮询到 ${requests.length} 个请求');
+    }
     for (final requestJson in requests) {
       await _handleRequest(requestJson);
     }
@@ -176,6 +180,7 @@ class IpcServer {
     final requestId = requestJson['id'] as String? ?? '';
     final method = requestJson['method'] as String? ?? '';
     final callerApp = requestJson['callerApp'] as String? ?? '';
+    debugPrint('[IpcServer] 处理请求: $callerApp -> $method id=$requestId');
     final params = Map<String, dynamic>.from(
       requestJson['params'] as Map? ?? {},
     );
