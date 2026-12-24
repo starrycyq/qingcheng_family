@@ -25,7 +25,7 @@ enum _BrainStatus { loading, notFound, found }
 class _SettingsScreenState extends State<SettingsScreen> {
   final _apiKeyController = TextEditingController();
   final _storage = QingChengStorage.instance;
-  final _ipc = IpcClient(appId: 'aiya');
+  final _ipc = IpcClient(appId: 'aiya', packageName: 'com.qingcheng.aiya');
 
   String? _selectedProviderId;
   String? _selectedModel;
