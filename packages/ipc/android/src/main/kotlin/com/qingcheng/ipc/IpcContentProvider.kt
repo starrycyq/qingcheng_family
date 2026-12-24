@@ -57,7 +57,7 @@ class IpcContentProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
         dbHelper = IpcDbHelper(requireNotNull(context))
-        Log.i(TAG, "ContentProvider onCreate, authority=${authority}")
+        Log.i(TAG, "ContentProvider onCreate, authority=${getAuthority()}")
         return true
     }
 
@@ -110,6 +110,4 @@ class IpcContentProvider : ContentProvider() {
     }
 
     override fun getType(uri: Uri): String? = "vnd.android.cursor.item/vnd.qingcheng.ipc"
-
-    override fun onCreateCalled(): Boolean = true
 }
