@@ -46,7 +46,7 @@ void main() async {
         appId: 'health',
         packageName: 'com.qingcheng.health',
         version: '1.0.0',
-        displayName: '清诚健康',
+        displayName: '健康',
         capabilities: [
           const AppCapability(method: 'record_water', description: '记录饮水'),
           const AppCapability(method: 'record_weight', description: '记录体重'),
