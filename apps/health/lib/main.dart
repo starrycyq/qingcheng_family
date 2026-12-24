@@ -43,15 +43,7 @@ void main() async {
     debugPrint('[health] 调度器初始化失败: $e');
   }
 
-  final healthState =   bool _brainAvailable = false;
-  bool get brainAvailable => _brainAvailable;
-
-  void setBrainAvailable(bool v) {
-    _brainAvailable = v;
-    notifyListeners();
-  }
-
-  HealthState();
+  final healthState = HealthState();
   try {
     await healthState.init();
   } catch (e) {
