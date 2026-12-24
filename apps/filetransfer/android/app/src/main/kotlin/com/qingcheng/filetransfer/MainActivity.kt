@@ -1,4 +1,5 @@
 package com.qingcheng.filetransfer
+import com.qingcheng.ipc.IpcPlugin
 
 import android.content.Intent
 import android.net.Uri
@@ -14,6 +15,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        flutterEngine.plugins.add(com.qingcheng.ipc.IpcPlugin())
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "openFile" -> {
