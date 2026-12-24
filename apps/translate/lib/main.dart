@@ -34,7 +34,7 @@ void main() async {
 
   // 4. IPC 注册
   try {
-    final discovery = IpcDiscovery(appId: 'translate');
+    final discovery = IpcDiscovery(appId: 'translate', packageName: 'com.qingcheng.translate');
     await discovery.register(
       FamilyAppInfo(
         appId: 'translate',
@@ -52,7 +52,7 @@ void main() async {
 
   // 5. 运行
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'translate');
+  final ipcServer = IpcServer(appId: 'translate', packageName: 'com.qingcheng.translate');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
   runApp(

@@ -26,7 +26,7 @@ void main() async {
   CapabilityRegistry.instance.register(SnowWhiteFilterCapability(cameraState));
 
   try {
-    final discovery = IpcDiscovery(appId: 'snow_white');
+    final discovery = IpcDiscovery(appId: 'snow_white', packageName: 'com.qingcheng.snowwhite');
     await discovery.register(
       FamilyAppInfo(
         appId: 'snow_white',
@@ -42,7 +42,7 @@ void main() async {
   } catch (_) {}
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'snow_white');
+  final ipcServer = IpcServer(appId: 'snow_white', packageName: 'com.qingcheng.snowwhite');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

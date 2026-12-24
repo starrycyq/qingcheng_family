@@ -66,7 +66,7 @@ void main() async {
 
   // 3. IPC 注册(带错误处理)
   try {
-    final discovery = IpcDiscovery(appId: 'business');
+    final discovery = IpcDiscovery(appId: 'business', packageName: 'com.preboot.preboot');
     await discovery.register(
       FamilyAppInfo(
         appId: 'business',
@@ -85,7 +85,7 @@ void main() async {
   }
 
   // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'business');
+  final ipcServer = IpcServer(appId: 'business', packageName: 'com.preboot.preboot');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

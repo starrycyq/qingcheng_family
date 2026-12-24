@@ -24,7 +24,7 @@ Future<void> main() async {
 
   // 注册到家族生态
   try {
-    final discovery = IpcDiscovery(appId: 'myphone');
+    final discovery = IpcDiscovery(appId: 'myphone', packageName: 'com.qingcheng.myphone');
     await discovery.register(
       FamilyAppInfo(
         appId: 'myphone',
@@ -43,7 +43,7 @@ Future<void> main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'myphone');
+  final ipcServer = IpcServer(appId: 'myphone', packageName: 'com.qingcheng.myphone');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

@@ -61,7 +61,7 @@ void main() async {
 
   // 注册 IPC 发现
   try {
-    final discovery = IpcDiscovery(appId: 'aiya');
+    final discovery = IpcDiscovery(appId: 'aiya', packageName: 'com.qingcheng.aiya');
     await discovery.register(
       const FamilyAppInfo(
         appId: 'aiya',
@@ -80,7 +80,7 @@ void main() async {
   }
 
   // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'aiya');
+  final ipcServer = IpcServer(appId: 'aiya', packageName: 'com.qingcheng.aiya');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

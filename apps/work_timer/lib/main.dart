@@ -22,7 +22,7 @@ Future<void> main() async {
   CapabilityRegistry.instance.register(WorkTimerQueryCapability(workState));
 
   try {
-    final discovery = IpcDiscovery(appId: 'work_timer');
+    final discovery = IpcDiscovery(appId: 'work_timer', packageName: 'com.qingcheng.worktimer');
     await discovery.register(
       FamilyAppInfo(
         appId: 'work_timer',
@@ -41,7 +41,7 @@ Future<void> main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'work_timer');
+  final ipcServer = IpcServer(appId: 'work_timer', packageName: 'com.qingcheng.worktimer');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

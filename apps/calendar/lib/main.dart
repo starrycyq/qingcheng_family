@@ -23,7 +23,7 @@ void main() async {
   CapabilityRegistry.instance.register(CalendarAddCapability());
 
   try {
-    final discovery = IpcDiscovery(appId: 'calendar');
+    final discovery = IpcDiscovery(appId: 'calendar', packageName: 'com.qingcheng.calendar');
     await discovery.register(
       FamilyAppInfo(
         appId: 'calendar',
@@ -46,7 +46,7 @@ void main() async {
   _globalCalendarState = calendarState;
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'calendar');
+  final ipcServer = IpcServer(appId: 'calendar', packageName: 'com.qingcheng.calendar');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

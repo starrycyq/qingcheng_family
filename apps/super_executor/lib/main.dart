@@ -31,7 +31,7 @@ Future<void> main() async {
     );
 
     try {
-      final discovery = IpcDiscovery(appId: 'super_executor');
+      final discovery = IpcDiscovery(appId: 'super_executor', packageName: 'com.qingcheng.superexecutor');
       await discovery.register(
         FamilyAppInfo(
           appId: 'super_executor',
@@ -54,7 +54,7 @@ Future<void> main() async {
 
   debugPrint('[SE] calling runApp()');
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'super_executor');
+  final ipcServer = IpcServer(appId: 'super_executor', packageName: 'com.qingcheng.superexecutor');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
   runApp(

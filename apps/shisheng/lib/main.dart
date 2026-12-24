@@ -37,7 +37,7 @@ void main() async {
   CapabilityRegistry.instance.register(ShishengRecordCapability(teacherState));
 
   try {
-    final discovery = IpcDiscovery(appId: 'shisheng');
+    final discovery = IpcDiscovery(appId: 'shisheng', packageName: 'com.qingcheng.shisheng');
     await discovery.register(
       FamilyAppInfo(
         appId: 'shisheng',
@@ -55,7 +55,7 @@ void main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'shisheng');
+  final ipcServer = IpcServer(appId: 'shisheng', packageName: 'com.qingcheng.shisheng');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

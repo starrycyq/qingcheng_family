@@ -223,7 +223,7 @@ class SearchState extends ChangeNotifier {
 
   /// 初始化 - 检测大脑可用性 + 加载历史
   Future<void> init() async {
-    _ipcClient = IpcClient(appId: 'quick_search');
+    _ipcClient = IpcClient(appId: 'quick_search', packageName: 'com.qingcheng.quicksearch');
 
     // 检测大脑是否可用（快速检测，不阻塞）
     await _detectBrain();

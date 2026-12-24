@@ -25,7 +25,7 @@ class _CalendarBrainPageState extends State<CalendarBrainPage> {
   @override
   void initState() {
     super.initState();
-    _ipcClient = IpcClient(appId: 'calendar');
+    _ipcClient = IpcClient(appId: 'calendar', packageName: 'com.qingcheng.calendar');
   }
 
   List<QBrainCapability> get _capabilities {

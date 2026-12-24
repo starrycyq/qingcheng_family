@@ -1,7 +1,7 @@
 name: ipc
-description: 清诚家族跨进程通信层 - 基于SharedUserId共享SharedPreferences实现应用间IPC
+description: 清诚家族跨进程通信层 - 基于 ContentProvider 实现应用间 IPC
 publish_to: none
-version: 0.1.0
+version: 0.2.0
 
 environment:
   sdk: ">=3.11.3 <4.0.0"
@@ -10,7 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  path_provider: 2.1.5
   capability:
     path: ../capability
 
@@ -20,4 +19,9 @@ dev_dependencies:
   flutter_lints: 6.0.0
 
 flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.qingcheng.ipc
+        pluginClass: IpcPlugin
   uses-material-design: true

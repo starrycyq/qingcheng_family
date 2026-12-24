@@ -18,7 +18,7 @@ void main() async {
   CapabilityRegistry.instance.register(QuickSearchCapability());
 
   try {
-    final discovery = IpcDiscovery(appId: 'quick_search');
+    final discovery = IpcDiscovery(appId: 'quick_search', packageName: 'com.qingcheng.quicksearch');
     await discovery.register(
       FamilyAppInfo(
         appId: 'quick_search',
@@ -36,7 +36,7 @@ void main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'quick_search');
+  final ipcServer = IpcServer(appId: 'quick_search', packageName: 'com.qingcheng.quicksearch');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

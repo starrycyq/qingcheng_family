@@ -34,7 +34,7 @@ Future<void> main() async {
   );
 
   try {
-    final discovery = IpcDiscovery(appId: 'zipshare');
+    final discovery = IpcDiscovery(appId: 'zipshare', packageName: 'com.qingcheng.zipshare');
     await discovery.register(
       FamilyAppInfo(
         appId: 'zipshare',
@@ -54,7 +54,7 @@ Future<void> main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'zipshare');
+  final ipcServer = IpcServer(appId: 'zipshare', packageName: 'com.qingcheng.zipshare');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

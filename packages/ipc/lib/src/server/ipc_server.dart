@@ -77,10 +77,13 @@ class CapabilityIpcBridge implements IpcHandler {
 /// await server.start();
 /// ```
 class IpcServer {
-  IpcServer({required this.appId, this.pollInterval = defaultPollInterval});
+  IpcServer({required this.appId, this.packageName = '', this.pollInterval = defaultPollInterval});
 
   /// 当前应用ID
   final String appId;
+
+  /// 当前应用 packageName（用于 ContentProvider authority）
+  final String packageName;
 
   /// 轮询间隔(可配置)
   final Duration pollInterval;
@@ -135,9 +138,16 @@ class IpcServer {
     if (_started) return;
     _started = true;
 
+    // 初始化 ContentProvider 通信（获取 packageName）
+    await _queue.init();
+    if (packageName.isNotEmpty) {
+      _queue.registerAppPackage(appId, packageName);
+    }
+
     // 注册本应用到家族
     await _queue.registerApp(appId, {
       'appId': appId,
+      'packageName': packageName,
       'methods': _handlers.keys.toList(),
       'startedAt': DateTime.now().toIso8601String(),
     });

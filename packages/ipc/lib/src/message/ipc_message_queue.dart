@@ -1,28 +1,32 @@
-/// 共享文件消息队列
+/// ContentProvider 消息队列
 ///
-/// 核心机制：所有家族应用读写同一个共享 JSON 文件（app external storage 下），
-/// 通过约定好的 key 格式实现请求/响应的消息传递。
+/// 核心机制：所有家族 app 各自声明一个 ContentProvider（authority = {packageName}.ipc），
+/// 通过 ContentResolver 跨进程读写 IPC 数据。
+/// Google 官方推荐的跨 app 数据共享方式，不依赖 sharedUserId。
 ///
-/// 解决 SharedPreferences 按 package 分文件、跨 app 读不到的问题。
-///
-/// 存储结构（单个 JSON 文件）：
+/// 存储结构（每个 app 的 ContentProvider 内部 SQLite）：
 /// - `ipc_req_{targetApp}` → JSON数组，存放发给该应用的请求
 /// - `ipc_resp_{requestId}` → JSON字符串，存放单个请求的响应
 /// - `ipc_evt_{type}` → JSON数组，存放该类型的事件
 /// - `ipc_reg_{appId}` → JSON字符串，应用注册信息
-/// - `ipc_cursor_{targetApp}` → int，该应用最后消费的请求时间戳
 library;
 
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
-/// 共享文件消息队列
+/// ContentProvider 消息队列
 class IpcMessageQueue {
   IpcMessageQueue();
 
-  static File? _file;
+  static const _channel = MethodChannel('com.qingcheng.ipc/provider');
+
+  /// 当前 app 的 packageName（初始化时获取）
+  String? _ownPackageName;
+
+  /// appId → packageName 映射（每个 app 启动时注册自己的映射）
+  static final Map<String, String> _appIdToPackage = {};
 
   /// 请求过期时间（5分钟）
   static const _requestExpiryMs = 5 * 60 * 1000;
@@ -33,43 +37,23 @@ class IpcMessageQueue {
   /// 事件过期时间（5分钟）
   static const _eventExpiryMs = 5 * 60 * 1000;
 
-  /// 共享 JSON 文件（sharedUserId 内部数据目录，所有 app 读写同一个绝对路径）
-  ///
-  /// sharedUserId="com.qingcheng.shared"，所有 app 的数据目录都是
-  /// /data/data/com.qingcheng.shared/，同 UID 可直接读写。
-  /// 不用 external storage（scoped storage 限制），不用 MANAGE_EXTERNAL_STORAGE。
-  static const _filePath = '/data/data/com.qingcheng.shared/qingcheng_ipc.json';
-
-  /// 获取共享文件
-  ///
-  /// 用公共外部存储绝对路径（/storage/emulated/0/），所有 app 同 UID 可读写。
-  /// 不用 getExternalStorageDirectory()——它返回各 app 自己的 Android/data/<package>/ 路径。
-  Future<File> _getFile() async {
-    if (_file != null) return _file!;
-    _file = File(_filePath);
-    // 确保文件存在
-    if (!_file!.existsSync()) {
-      await _file!.writeAsString('{}');
-    }
-    return _file!;
-  }
-
-  /// 读取整个 JSON map
-  Future<Map<String, dynamic>> _readAll() async {
-    final f = await _getFile();
+  /// 初始化：获取当前 app 的 packageName
+  Future<void> init() async {
     try {
-      final raw = await f.readAsString();
-      if (raw.isEmpty) return {};
-      return jsonDecode(raw) as Map<String, dynamic>;
-    } catch (_) {
-      return {};
+      _ownPackageName = await _channel.invokeMethod<String>('getPackageName');
+    } catch (e) {
+      debugPrint('[IpcMessageQueue] 获取 packageName 失败: $e');
     }
   }
 
-  /// 写回整个 JSON map
-  Future<void> _writeAll(Map<String, dynamic> data) async {
-    final f = await _getFile();
-    await f.writeAsString(jsonEncode(data), flush: true);
+  /// 注册 appId → packageName 映射（每个 app 启动时调用）
+  void registerAppPackage(String appId, String packageName) {
+    _appIdToPackage[appId] = packageName;
+  }
+
+  /// 获取目标 app 的 packageName
+  String? _targetPackage(String targetAppId) {
+    return _appIdToPackage[targetAppId];
   }
 
   // ============================================================
@@ -81,13 +65,16 @@ class IpcMessageQueue {
     String targetApp,
     Map<String, dynamic> requestJson,
   ) async {
-    final all = await _readAll();
+    final targetPkg = _targetPackage(targetApp);
+    if (targetPkg == null) {
+      debugPrint('[IpcMessageQueue] 未知目标 app: $targetApp');
+      return;
+    }
     final key = 'ipc_req_$targetApp';
-    final queue = (all[key] as List?)?.map((e) => e as Map<String, dynamic>).toList() ?? [];
+    final queue = await _readJsonListAsync(targetPkg, key);
     queue.add(requestJson);
     _cleanExpiredRequests(queue);
-    all[key] = queue;
-    await _writeAll(all);
+    await _writeJsonList(targetPkg, key, queue);
   }
 
   /// 读取并消费目标应用的请求
@@ -95,9 +82,10 @@ class IpcMessageQueue {
     String targetApp, {
     int? afterTimestamp,
   }) async {
-    final all = await _readAll();
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return [];
     final key = 'ipc_req_$targetApp';
-    final queue = (all[key] as List?)?.map((e) => e as Map<String, dynamic>).toList() ?? [];
+    final queue = await _readJsonListAsync(ownPkg, key);
     if (queue.isEmpty) return [];
 
     final consumed = queue.where((r) {
@@ -105,42 +93,58 @@ class IpcMessageQueue {
       return afterTimestamp != null ? ts > afterTimestamp : true;
     }).toList();
 
-    // 从队列移除已消费的
     final remaining = queue.where((r) {
       final ts = r['timestamp'] as int? ?? 0;
       return afterTimestamp != null && ts <= afterTimestamp;
     }).toList();
-    all[key] = remaining;
-    await _writeAll(all);
+    await _writeJsonList(ownPkg, key, remaining);
 
     return consumed;
   }
 
   /// 写入响应
   Future<void> pushResponse(Map<String, dynamic> responseJson) async {
-    final all = await _readAll();
-    final key = 'ipc_resp_${responseJson['requestId']}';
-    all[key] = responseJson;
-    await _writeAll(all);
-  }
-
-  /// 写入响应（按 requestId + response map）
-  Future<void> setResponse(String requestId, Map<String, dynamic> response) async {
-    final all = await _readAll();
-    all['ipc_resp_$requestId'] = response;
-    await _writeAll(all);
+    final requestId = responseJson['requestId'] as String;
+    // 响应写回调用方（callerApp）
+    final callerApp = responseJson['callerApp'] as String?;
+    final targetPkg = callerApp != null ? _targetPackage(callerApp) : _ownPackageName;
+    if (targetPkg == null) return;
+    final key = 'ipc_resp_$requestId';
+    await _channel.invokeMethod('writeKey', {
+      'targetPackage': targetPkg,
+      'key': key,
+      'value': jsonEncode(responseJson),
+    });
   }
 
   /// 读取响应
   Future<Map<String, dynamic>?> pollResponse(String requestId) async {
-    final all = await _readAll();
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return null;
     final key = 'ipc_resp_$requestId';
-    final raw = all[key];
+    final raw = await _channel.invokeMethod<String>('readKey', {
+      'targetPackage': ownPkg,
+      'key': key,
+    });
     if (raw == null) return null;
     // 读取后删除
-    all.remove(key);
-    await _writeAll(all);
-    return Map<String, dynamic>.from(raw as Map);
+    await _channel.invokeMethod('deleteKey', {
+      'targetPackage': ownPkg,
+      'key': key,
+    });
+    return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+  }
+
+  /// 写入响应（按 requestId + response map）
+  Future<void> setResponse(String requestId, Map<String, dynamic> response) async {
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return;
+    final key = 'ipc_resp_$requestId';
+    await _channel.invokeMethod('writeKey', {
+      'targetPackage': ownPkg,
+      'key': key,
+      'value': jsonEncode(response),
+    });
   }
 
   // ============================================================
@@ -149,13 +153,13 @@ class IpcMessageQueue {
 
   /// 推送事件
   Future<void> pushEvent(String type, Map<String, dynamic> eventJson) async {
-    final all = await _readAll();
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return;
     final key = 'ipc_evt_$type';
-    final queue = (all[key] as List?)?.map((e) => e as Map<String, dynamic>).toList() ?? [];
+    final queue = await _readJsonListAsync(ownPkg, key);
     queue.add(eventJson);
     _cleanExpiredEvents(queue);
-    all[key] = queue;
-    await _writeAll(all);
+    await _writeJsonList(ownPkg, key, queue);
   }
 
   /// 轮询事件
@@ -163,9 +167,10 @@ class IpcMessageQueue {
     String type, {
     int? afterTimestamp,
   }) async {
-    final all = await _readAll();
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return [];
     final key = 'ipc_evt_$type';
-    final queue = (all[key] as List?)?.map((e) => e as Map<String, dynamic>).toList() ?? [];
+    final queue = await _readJsonListAsync(ownPkg, key);
     if (queue.isEmpty) return [];
 
     final consumed = queue.where((e) {
@@ -177,8 +182,7 @@ class IpcMessageQueue {
       final ts = e['timestamp_ms'] as int? ?? 0;
       return afterTimestamp != null && ts <= afterTimestamp;
     }).toList();
-    all[key] = remaining;
-    await _writeAll(all);
+    await _writeJsonList(ownPkg, key, remaining);
 
     return consumed;
   }
@@ -187,48 +191,81 @@ class IpcMessageQueue {
   // 应用注册
   // ============================================================
 
-  /// 生成唯一请求 ID
-  static String generateId() {
-    final ts = DateTime.now().millisecondsSinceEpoch;
-    final r = Random();
-    return '${ts}_${r.nextInt(999999)}';
-  }
-
-  /// 读取并消费响应（读后删除）
-  Future<Map<String, dynamic>?> consumeResponse(String requestId) async {
-    return pollResponse(requestId);
-  }
-
-  /// 注册应用信息
+  /// 注册应用信息（写入自己的 ContentProvider）
   Future<void> registerApp(String appId, Map<String, dynamic> appInfo) async {
-    final all = await _readAll();
-    all['ipc_reg_$appId'] = appInfo;
-    await _writeAll(all);
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return;
+    final key = 'ipc_reg_$appId';
+    await _channel.invokeMethod('writeKey', {
+      'targetPackage': ownPkg,
+      'key': key,
+      'value': jsonEncode(appInfo),
+    });
   }
 
   /// 注销应用
   Future<void> unregisterApp(String appId) async {
-    final all = await _readAll();
-    all.remove('ipc_reg_$appId');
-    await _writeAll(all);
+    final ownPkg = _ownPackageName;
+    if (ownPkg == null) return;
+    await _channel.invokeMethod('deleteKey', {
+      'targetPackage': ownPkg,
+      'key': 'ipc_reg_$appId',
+    });
   }
 
-  /// 获取所有已注册应用
+  /// 获取所有已注册应用（查询所有已知 app 的 ContentProvider）
   Future<Map<String, Map<String, dynamic>>> getAllRegistrations() async {
-    final all = await _readAll();
     final result = <String, Map<String, dynamic>>{};
-    for (final key in all.keys) {
-      if (!key.startsWith('ipc_reg_')) continue;
-      final appId = key.substring(8);
-      final raw = all[key];
-      if (raw == null) continue;
-      try {
-        result[appId] = Map<String, dynamic>.from(raw as Map);
-      } catch (e) {
-        debugPrint('[IpcMessageQueue] 跳过损坏的注册数据 $appId: $e');
+    for (final entry in _appIdToPackage.entries) {
+      final appId = entry.key;
+      final pkg = entry.value;
+      final key = 'ipc_reg_$appId';
+      final raw = await _channel.invokeMethod<String>('readKey', {
+        'targetPackage': pkg,
+        'key': key,
+      });
+      if (raw != null) {
+        try {
+          result[appId] = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+        } catch (e) {
+          debugPrint('[IpcMessageQueue] 跳过损坏的注册数据 $appId: $e');
+        }
       }
     }
     return result;
+  }
+
+  // ============================================================
+  // 内部读写
+  // ============================================================
+
+  Future<List<Map<String, dynamic>>> _readJsonListAsync(
+    String targetPackage,
+    String key,
+  ) async {
+    final raw = await _channel.invokeMethod<String>('readKey', {
+      'targetPackage': targetPackage,
+      'key': key,
+    });
+    if (raw == null) return [];
+    try {
+      final list = jsonDecode(raw) as List;
+      return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<void> _writeJsonList(
+    String targetPackage,
+    String key,
+    List<Map<String, dynamic>> list,
+  ) async {
+    await _channel.invokeMethod('writeKey', {
+      'targetPackage': targetPackage,
+      'key': key,
+      'value': jsonEncode(list),
+    });
   }
 
   // ============================================================
@@ -243,5 +280,17 @@ class IpcMessageQueue {
   void _cleanExpiredEvents(List<Map<String, dynamic>> queue) {
     final now = DateTime.now().millisecondsSinceEpoch;
     queue.removeWhere((e) => now - (e['timestamp_ms'] as int? ?? 0) > _eventExpiryMs);
+  }
+
+  /// 生成唯一请求 ID
+  static String generateId() {
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final r = Random();
+    return '${ts}_${r.nextInt(999999)}';
+  }
+
+  /// 读取并消费响应（读后删除）
+  Future<Map<String, dynamic>?> consumeResponse(String requestId) async {
+    return pollResponse(requestId);
   }
 }

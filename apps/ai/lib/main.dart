@@ -42,7 +42,7 @@ void main() async {
     await DatabaseService.instance.initialize();
 
     // IPC 服务端：注册本应用到生态，监听跨进程能力调用
-    final ipcServer = IpcServer(appId: 'brain');
+    final ipcServer = IpcServer(appId: 'brain', packageName: 'com.qingcheng.brain');
     ipcServer.register(BrainAskIpcHandler(ai, registry));
     ipcServer.register(BrainThinkIpcHandler(ai, registry));
     ipcServer.register(BrainSummarizeIpcHandler(ai, registry));
@@ -52,7 +52,7 @@ void main() async {
     await ipcServer.start();
 
     // 应用发现：注册应用元信息
-    final discovery = IpcDiscovery(appId: 'brain');
+    final discovery = IpcDiscovery(appId: 'brain', packageName: 'com.qingcheng.brain');
     await discovery.register(
       FamilyAppInfo(
         appId: 'brain',
@@ -641,7 +641,7 @@ class BrainListCapabilitiesIpcHandler extends IpcHandler {
   @override
   Future<IpcResponse> handle(IpcRequest request) async {
     try {
-      final discovery = IpcDiscovery(appId: 'brain');
+      final discovery = IpcDiscovery(appId: 'brain', packageName: 'com.qingcheng.brain');
       final apps = await discovery.discoverAll();
 
       final capabilities = <Map<String, dynamic>>[];

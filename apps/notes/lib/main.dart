@@ -24,7 +24,7 @@ void main() async {
 
   // 注册到家族生态
   try {
-    final discovery = IpcDiscovery(appId: 'notes');
+    final discovery = IpcDiscovery(appId: 'notes', packageName: 'com.qingcheng.notes');
     await discovery.register(
       FamilyAppInfo(
         appId: 'notes',
@@ -42,7 +42,7 @@ void main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'notes');
+  final ipcServer = IpcServer(appId: 'notes', packageName: 'com.qingcheng.notes');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

@@ -23,7 +23,7 @@ void main() async {
   CapabilityRegistry.instance.register(SuiyinziAnalyzeCapability(expenseState));
 
   try {
-    final discovery = IpcDiscovery(appId: 'suiyinzi');
+    final discovery = IpcDiscovery(appId: 'suiyinzi', packageName: 'com.qingcheng.suiyinzi');
     await discovery.register(
       FamilyAppInfo(
         appId: 'suiyinzi',
@@ -42,7 +42,7 @@ void main() async {
   }
 
     // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'suiyinzi');
+  final ipcServer = IpcServer(appId: 'suiyinzi', packageName: 'com.qingcheng.suiyinzi');
   ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
   await ipcServer.start();
 

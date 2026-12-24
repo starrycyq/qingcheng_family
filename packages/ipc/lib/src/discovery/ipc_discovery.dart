@@ -91,13 +91,18 @@ class FamilyAppInfo {
 /// final apps = await discovery.discoverAll();
 /// ```
 class IpcDiscovery {
-  IpcDiscovery({required this.appId});
+  IpcDiscovery({required this.appId, this.packageName = ''});
 
   final String appId;
+  final String packageName;
   final _queue = IpcMessageQueue();
 
   /// 注册本应用到家族
   Future<void> register(FamilyAppInfo info) async {
+    await _queue.init();
+    if (packageName.isNotEmpty) {
+      _queue.registerAppPackage(info.appId, packageName);
+    }
     await _queue.registerApp(info.appId, info.toJson());
   }
 

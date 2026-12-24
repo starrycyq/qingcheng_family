@@ -23,7 +23,7 @@ class _NotesBrainPageState extends State<NotesBrainPage> {
   @override
   void initState() {
     super.initState();
-    _ipcClient = IpcClient(appId: 'notes');
+    _ipcClient = IpcClient(appId: 'notes', packageName: 'com.qingcheng.notes');
   }
 
   List<QBrainCapability> get _capabilities {

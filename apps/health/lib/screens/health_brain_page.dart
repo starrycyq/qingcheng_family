@@ -23,7 +23,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
   @override
   void initState() {
     super.initState();
-    _ipcClient = IpcClient(appId: 'health');
+    _ipcClient = IpcClient(appId: 'health', packageName: 'com.qingcheng.health');
   }
 
   List<QBrainCapability> get _capabilities {

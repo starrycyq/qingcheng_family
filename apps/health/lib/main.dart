@@ -58,7 +58,7 @@ void main() async {
 
   // IPC 注册（让 brain 能发现 health）
   try {
-    final discovery = IpcDiscovery(appId: 'health');
+    final discovery = IpcDiscovery(appId: 'health', packageName: 'com.qingcheng.health');
     await discovery.register(
       FamilyAppInfo(
         appId: 'health',
@@ -78,7 +78,7 @@ void main() async {
 
   // 启动 IPC 服务端
   try {
-    final ipcServer = IpcServer(appId: 'health');
+    final ipcServer = IpcServer(appId: 'health', packageName: 'com.qingcheng.health');
     ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
     await ipcServer.start();
   } catch (e) {

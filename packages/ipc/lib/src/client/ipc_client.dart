@@ -24,10 +24,13 @@ import '../message/ipc_message_queue.dart';
 /// final response = await client.call('quicksearch', 'search', params: {'query': '天气'});
 /// ```
 class IpcClient {
-  IpcClient({required this.appId});
+  IpcClient({required this.appId, required this.packageName});
 
   /// 当前应用ID
   final String appId;
+
+  /// 当前应用 packageName
+  final String packageName;
 
   final _queue = IpcMessageQueue();
 
@@ -48,6 +51,10 @@ class IpcClient {
     Map<String, dynamic> params = const {},
     Duration timeout = const Duration(seconds: 30),
   }) async {
+    // 初始化 ContentProvider 通信
+    await _queue.init();
+    _queue.registerAppPackage(appId, packageName);
+
     final request = IpcRequest(
       id: IpcMessageQueue.generateId(),
       targetApp: targetApp,
