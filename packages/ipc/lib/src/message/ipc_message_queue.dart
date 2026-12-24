@@ -151,7 +151,7 @@ class IpcMessageQueue {
       'targetPackage': ownPkg,
       'key': key,
     });
-    return Map<String, dynamic>.from(jsonDecode(raw) as Map);
+    return Map<String, dynamic>.from(jsonDecode(raw as String) as Map);
   }
 
   /// 写入响应（按 requestId + response map）
@@ -268,7 +268,7 @@ class IpcMessageQueue {
     });
     if (raw == null) return [];
     try {
-      final list = jsonDecode(raw) as List;
+      final list = jsonDecode(raw as String) as List;
       return list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } catch (e) {
       return [];
