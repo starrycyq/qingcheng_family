@@ -17,7 +17,6 @@ import 'config/brain_config_file.dart';
 import 'database/database_service.dart';
 import 'screens/app_specific_chat_screen.dart';
 import 'screens/chat_screen.dart';
-import 'screens/capabilities_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/config_manager_screen.dart';
 import 'config/brain_http_server.dart';
@@ -44,11 +43,6 @@ void main() async {
     // IPC 服务端：注册本应用到生态，监听跨进程能力调用
     final ipcServer = IpcServer(appId: 'brain', packageName: 'com.qingcheng.brain');
     ipcServer.register(BrainAskIpcHandler(ai, registry));
-    ipcServer.register(BrainThinkIpcHandler(ai, registry));
-    ipcServer.register(BrainSummarizeIpcHandler(ai, registry));
-    ipcServer.register(BrainTranslateIpcHandler(ai, registry));
-    ipcServer.register(BrainAnalyzeIpcHandler(ai, registry));
-    ipcServer.register(BrainListCapabilitiesIpcHandler(registry));
     await ipcServer.start();
 
     // 应用发现：注册应用元信息
@@ -61,14 +55,6 @@ void main() async {
         displayName: 'AI 助手',
         capabilities: [
           const AppCapability(method: 'ask', description: '向AI提问'),
-          const AppCapability(method: 'think', description: 'AI深度思考'),
-          const AppCapability(method: 'summarize', description: 'AI总结内容'),
-          const AppCapability(method: 'translate', description: 'AI翻译'),
-          const AppCapability(method: 'analyze', description: 'AI分析数据'),
-          const AppCapability(
-            method: 'list_capabilities',
-            description: '列出所有能力',
-          ),
         ],
       ),
     );
@@ -79,23 +65,15 @@ void main() async {
 
     // 进程内能力注册（同进程 AI 编排使用）
     registry.register(BrainAskCapability());
-    registry.register(BrainThinkCapability());
-    registry.register(BrainSummarizeCapability());
-    registry.register(BrainTranslateCapability());
-    registry.register(BrainAnalyzeCapability());
-    registry.register(BrainListCapabilitiesCapability());
 
     // 把进程内能力桥接为跨进程能力（手写 IpcHandler 已注册同名 method，桥接层自动跳过）
     ipcServer.registerCapabilityHandlers(registry);
 
-    // 通过应用发现获取启动参数
+    // 启动参数
     Map<String, dynamic>? launchParams;
     try {
-      await discovery.discoverAll();
-      // 启动参数可通过 openAppWithParams 中的 app_launch_intent key 获取
-      // 此处保留从 storage 读取的兼容逻辑
       launchParams = await QingChengStorage.instance.getLaunchParams();
-    } catch (_) {
+    } catch (_) {}
       // 启动参数获取失败不影响主流程
     }
 
@@ -160,17 +138,12 @@ class MainScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return QBaseAppMainScreen(
-      screens: const [ChatScreen(), CapabilitiesScreen(), SettingsScreen(), ConfigManagerScreen()],
+      screens: const [ChatScreen(), SettingsScreen(), ConfigManagerScreen()],
       navItems: const [
         QNavItem(
           label: '对话',
           icon: Icons.chat_bubble_outline,
           activeIcon: Icons.chat_bubble,
-        ),
-        QNavItem(
-          label: '能力',
-          icon: Icons.apps_outlined,
-          activeIcon: Icons.apps,
         ),
         QNavItem(
           label: '设置',
@@ -456,212 +429,4 @@ class BrainAskIpcHandler extends IpcHandler {
   }
 }
 
-class BrainThinkIpcHandler extends IpcHandler {
-  BrainThinkIpcHandler(this.ai, this.registry);
-  final QingChengAI ai;
-  final CapabilityRegistry registry;
-
-  @override
-  String get method => 'think';
-
-  @override
-  Future<IpcResponse> handle(IpcRequest request) async {
-    try {
-      final topic = request.params['topic'] as String? ?? '';
-      if (topic.isEmpty) {
-        return IpcResponse.fail(request.id, '思考主题不能为空');
-      }
-
-      final config = await _loadActiveConfig();
-      if (config == null || config.apiKey.isEmpty) {
-        return IpcResponse.fail(
-          request.id,
-          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
-        );
-      }
-
-      const systemPrompt =
-          '你是一个深度思考助手。请对用户提出的主题进行深入分析和多角度思考，'
-          '给出结构化的分析结果。思考过程应包括：问题定义、关键因素、不同视角、潜在结论。';
-
-      final messages = _buildMessages('请对以下主题进行深度思考：$topic', systemPrompt);
-      final result = await ai.chat(config, messages);
-
-      return IpcResponse.ok(request.id, {
-        'answer': result.content,
-        'provider': result.provider.displayName,
-        'model': result.model,
-      });
-    } catch (e) {
-      return IpcResponse.fail(request.id, 'AI思考失败: $e');
-    }
-  }
-}
-
-class BrainSummarizeIpcHandler extends IpcHandler {
-  BrainSummarizeIpcHandler(this.ai, this.registry);
-  final QingChengAI ai;
-  final CapabilityRegistry registry;
-
-  @override
-  String get method => 'summarize';
-
-  @override
-  Future<IpcResponse> handle(IpcRequest request) async {
-    try {
-      final content = request.params['content'] as String? ?? '';
-      if (content.isEmpty) {
-        return IpcResponse.fail(request.id, '待总结内容不能为空');
-      }
-
-      final config = await _loadActiveConfig();
-      if (config == null || config.apiKey.isEmpty) {
-        return IpcResponse.fail(
-          request.id,
-          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
-        );
-      }
-
-      final maxLength = request.params['max_length'] as int? ?? 200;
-      final systemPrompt =
-          '你是一个专业的内容总结助手。请用简洁的语言总结以下内容，'
-          '控制在$maxLength字以内，抓住核心要点。';
-
-      final messages = _buildMessages('请总结以下内容：\n\n$content', systemPrompt);
-      final result = await ai.chat(config, messages);
-
-      return IpcResponse.ok(request.id, {
-        'summary': result.content,
-        'original_length': content.length,
-        'provider': result.provider.displayName,
-      });
-    } catch (e) {
-      return IpcResponse.fail(request.id, 'AI总结失败: $e');
-    }
-  }
-}
-
-class BrainTranslateIpcHandler extends IpcHandler {
-  BrainTranslateIpcHandler(this.ai, this.registry);
-  final QingChengAI ai;
-  final CapabilityRegistry registry;
-
-  @override
-  String get method => 'translate';
-
-  @override
-  Future<IpcResponse> handle(IpcRequest request) async {
-    try {
-      final text = request.params['text'] as String? ?? '';
-      if (text.isEmpty) {
-        return IpcResponse.fail(request.id, '待翻译文本不能为空');
-      }
-
-      final config = await _loadActiveConfig();
-      if (config == null || config.apiKey.isEmpty) {
-        return IpcResponse.fail(
-          request.id,
-          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
-        );
-      }
-
-      final targetLang = request.params['target_lang'] as String? ?? '中文';
-      final systemPrompt =
-          '你是一个专业翻译助手。请将用户提供的文本翻译成$targetLang，'
-          '只输出翻译结果，不要添加任何解释。';
-
-      final messages = _buildMessages('请翻译以下文本：\n\n$text', systemPrompt);
-      final result = await ai.chat(config, messages);
-
-      return IpcResponse.ok(request.id, {
-        'translation': result.content,
-        'target_lang': targetLang,
-        'provider': result.provider.displayName,
-      });
-    } catch (e) {
-      return IpcResponse.fail(request.id, 'AI翻译失败: $e');
-    }
-  }
-}
-
-class BrainAnalyzeIpcHandler extends IpcHandler {
-  BrainAnalyzeIpcHandler(this.ai, this.registry);
-  final QingChengAI ai;
-  final CapabilityRegistry registry;
-
-  @override
-  String get method => 'analyze';
-
-  @override
-  Future<IpcResponse> handle(IpcRequest request) async {
-    try {
-      final data = request.params['data'];
-      if (data == null) {
-        return IpcResponse.fail(request.id, '分析数据不能为空');
-      }
-
-      final config = await _loadActiveConfig();
-      if (config == null || config.apiKey.isEmpty) {
-        return IpcResponse.fail(
-          request.id,
-          'AI大脑尚未配置API Key。请打开AI 助手，在"设置"中配置AI提供商和API Key。',
-        );
-      }
-
-      final analysisType = request.params['analysis_type'] as String? ?? '通用分析';
-
-      final systemPrompt =
-          '你是一个数据分析助手。请对用户提供的数据进行$analysisType，'
-          '给出清晰的分析结论和可操作的建议。';
-
-      final messages = _buildMessages(
-        '请分析以下数据：\n\n${data.toString()}',
-        systemPrompt,
-      );
-      final result = await ai.chat(config, messages);
-
-      return IpcResponse.ok(request.id, {
-        'analysis': result.content,
-        'data_type': data.runtimeType.toString(),
-        'provider': result.provider.displayName,
-      });
-    } catch (e) {
-      return IpcResponse.fail(request.id, 'AI分析失败: $e');
-    }
-  }
-}
-
-class BrainListCapabilitiesIpcHandler extends IpcHandler {
-  BrainListCapabilitiesIpcHandler(this.registry);
-  final CapabilityRegistry registry;
-
-  @override
-  String get method => 'list_capabilities';
-
-  @override
-  Future<IpcResponse> handle(IpcRequest request) async {
-    try {
-      final discovery = IpcDiscovery(appId: 'brain', packageName: 'com.qingcheng.brain');
-      final apps = await discovery.discoverAll();
-
-      final capabilities = <Map<String, dynamic>>[];
-      for (final app in apps) {
-        for (final cap in app.capabilities) {
-          capabilities.add({
-            'app_id': app.appId,
-            'app_name': app.displayLabel,
-            'method': cap.method,
-            'description': cap.description,
-          });
-        }
-      }
-
-      return IpcResponse.ok(request.id, {
-        'capabilities': capabilities,
-        'app_count': apps.length,
-      });
-    } catch (e) {
-      return IpcResponse.fail(request.id, '获取能力列表失败: $e');
-    }
-  }
 }

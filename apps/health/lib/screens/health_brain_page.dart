@@ -73,22 +73,26 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<HealthState>();
+    final theme = QThemeProvider.of(context);
 
-    return QBrainPage(
-      appTitle: '清诚健康',
-      onClose: () => widget.onClose?.call(),
-      capabilities: _capabilities,
-      chatMessages: _messages,
-      onSendMessage: (msg) => _handleMessage(msg, state),
-      suggestedActions: const [
-        '帮我记录250ml饮水',
-        '今天喝水情况如何',
-        '帮我记录体重65kg',
-        '吃药提醒有哪些',
-        '经期什么时候来',
-      ],
-      chatPlaceholder: '问健康助手...',
-      isThinking: _isThinking,
+    return Scaffold(
+      backgroundColor: theme.backgroundColor,
+      body: QBrainPage(
+        appTitle: '清诚健康',
+        onClose: () => widget.onClose?.call(),
+        capabilities: _capabilities,
+        chatMessages: _messages,
+        onSendMessage: (msg) => _handleMessage(msg, state),
+        suggestedActions: const [
+          '帮我记录250ml饮水',
+          '今天喝水情况如何',
+          '帮我记录体重65kg',
+          '吃药提醒有哪些',
+          '经期什么时候来',
+        ],
+        chatPlaceholder: '问健康助手...',
+        isThinking: _isThinking,
+      ),
     );
   }
 
@@ -116,6 +120,8 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
 
       if (ipcResponse.success && ipcResponse.data is Map) {
         response = ipcResponse.data['answer'] as String? ?? 'AI大脑返回了空结果';
+        // 解析 AI 回复中的 [health:xxx] 能力标记，本进程执行
+        response = await _executeLocalCapabilities(response, state);
       } else {
         response = ipcResponse.error ?? 'AI大脑调用失败，请确保已配置API Key。';
       }
@@ -130,6 +136,30 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
     });
 
     return response;
+  }
+
+  /// 解析 AI 回复中的 [health:xxx] 能力标记，本进程执行
+  Future<String> _executeLocalCapabilities(String response, HealthState state) async {
+    final ids = CapabilityIdentifier.parseAll(response);
+    if (ids.isEmpty) return response;
+
+    final registry = CapabilityRegistry.instance;
+    final buffer = StringBuffer(response);
+
+    for (final id in ids) {
+      if (id.app != 'health') continue;
+      try {
+        final result = await registry.invokeCapability(
+          CapabilityIdentifier(app: 'health', action: id.action, description: ''),
+          {},
+        );
+        buffer.writeln('\n[${id.action}] 结果: ${result.data ?? result.error ?? '已执行'}');
+      } catch (e) {
+        buffer.writeln('\n[${id.action}] 执行失败: $e');
+      }
+    }
+
+    return buffer.toString();
   }
 
   /// 构建健康数据上下文，传给AI分析
