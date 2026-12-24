@@ -87,6 +87,7 @@ class IpcPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         return try {
             val resolver = context!!.contentResolver
             val uri = uriForKey(targetPackage, key)
+            android.util.Log.d("IpcPlugin", "writeKey($targetPackage, $key) = ${value.take(80)}")
             val values = ContentValues().apply { put("value", value) }
             resolver.insert(uri, values) != null
         } catch (e: Exception) {

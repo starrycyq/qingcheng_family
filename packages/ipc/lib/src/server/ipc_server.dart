@@ -167,9 +167,7 @@ class IpcServer {
   /// 轮询请求队列并分发到 Handler
   Future<void> _pollAndDispatch() async {
     final requests = await _queue.pollRequests(appId);
-    if (requests.isNotEmpty) {
-      debugPrint('[IpcServer] 轮询到 ${requests.length} 个请求');
-    }
+    debugPrint('[IpcServer] 轮询结果: ${requests.length} 个请求');
     for (final requestJson in requests) {
       await _handleRequest(requestJson);
     }
