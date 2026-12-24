@@ -141,7 +141,7 @@ class IpcMessageQueue {
     final ownPkg = _ownPackageName;
     if (ownPkg == null) return null;
     final key = 'ipc_resp_$requestId';
-    final raw = await _channel.invokeMethod<String>('readKey', {
+    final raw = await _channel.invokeMethod('readKey', {
       'targetPackage': ownPkg,
       'key': key,
     });
@@ -239,13 +239,13 @@ class IpcMessageQueue {
       final appId = entry.key;
       final pkg = entry.value;
       final key = 'ipc_reg_$appId';
-      final raw = await _channel.invokeMethod<String>('readKey', {
+      final raw = await _channel.invokeMethod('readKey', {
         'targetPackage': pkg,
         'key': key,
       });
       if (raw != null) {
         try {
-          result[appId] = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+          result[appId] = Map<String, dynamic>.from(jsonDecode(raw as String) as Map);
         } catch (e) {
           debugPrint('[IpcMessageQueue] 跳过损坏的注册数据 $appId: $e');
         }
@@ -262,7 +262,7 @@ class IpcMessageQueue {
     String targetPackage,
     String key,
   ) async {
-    final raw = await _channel.invokeMethod<String>('readKey', {
+    final raw = await _channel.invokeMethod('readKey', {
       'targetPackage': targetPackage,
       'key': key,
     });

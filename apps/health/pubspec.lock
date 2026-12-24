@@ -236,7 +236,7 @@ packages:
       path: "../../packages/ipc"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.2.0"
   jni:
     dependency: transitive
     description:
@@ -736,7 +736,7 @@ packages:
     source: hosted
     version: "1.1.1"
   workmanager:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: workmanager
       sha256: "459dd3bb53158f6ebc23c3246af4d1406011477edf0890bdc6e27d63e2b1c4dc"

@@ -99,9 +99,12 @@ class IpcPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
         return try {
             val resolver = context!!.contentResolver
             val uri = uriForKey(targetPackage, key)
-            resolver.query(uri, arrayOf("value"), null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
+            val cursor = resolver.query(uri, arrayOf("value"), null, null, null)
+            val result = cursor?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
             }
+            android.util.Log.d("IpcPlugin", "readKey($targetPackage, $key) = ${result?.take(100)}")
+            result
         } catch (e: Exception) {
             android.util.Log.e("IpcPlugin", "readKey failed: ${e.message}")
             null
