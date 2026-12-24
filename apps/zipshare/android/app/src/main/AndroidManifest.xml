@@ -31,6 +31,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+    <provider
+        android:name="com.qingcheng.ipc.IpcContentProvider"
+        android:authorities="com.qingcheng.zipshare.ipc"
+        android:exported="true"
+        android:grantUriPermissions="true" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
@@ -43,9 +48,5 @@
             <data android:mimeType="text/plain"/>
         </intent>
     </queries>
-    <provider
-        android:name="com.qingcheng.ipc.IpcContentProvider"
-        android:authorities="com.qingcheng.zipshare.ipc"
-        android:exported="true"
-        android:grantUriPermissions="true" />
+
 </manifest>

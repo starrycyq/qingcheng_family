@@ -80,6 +80,11 @@
             android:exported="false"
             android:foregroundServiceType="health">
         </service>
+    <provider
+        android:name="com.qingcheng.ipc.IpcContentProvider"
+        android:authorities="com.qingcheng.health.ipc"
+        android:exported="true"
+        android:grantUriPermissions="true" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
@@ -92,9 +97,5 @@
             <data android:mimeType="text/plain"/>
         </intent>
     </queries>
-    <provider
-        android:name="com.qingcheng.ipc.IpcContentProvider"
-        android:authorities="com.qingcheng.health.ipc"
-        android:exported="true"
-        android:grantUriPermissions="true" />
+
 </manifest>
