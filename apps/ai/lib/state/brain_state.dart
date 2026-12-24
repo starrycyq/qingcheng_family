@@ -46,8 +46,11 @@ class BrainState extends ChangeNotifier {
     _refreshSessions();
   }
 
-  void setConfig(AiConfig config) {
+  Future<void> setConfig(AiConfig config) async {
     _currentConfig = config;
+    _savedConfigs[config.provider.displayName] = config;
+    // 持久化到文件（重启后不丢）
+    await BrainConfigFile.save(config);
     notifyListeners();
   }
 
