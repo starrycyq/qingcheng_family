@@ -72,7 +72,7 @@ class IpcContentProvider : ContentProvider() {
         val db = dbHelper?.readableDatabase ?: return null
         return db.query(
             TABLE,
-            arrayOf("key", "value"),
+            projection ?: arrayOf("key", "value"),
             "key = ?",
             arrayOf(key),
             null,
