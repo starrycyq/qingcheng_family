@@ -17,7 +17,6 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 
 /// 共享文件消息队列
 class IpcMessageQueue {
@@ -34,19 +33,20 @@ class IpcMessageQueue {
   /// 事件过期时间（5分钟）
   static const _eventExpiryMs = 5 * 60 * 1000;
 
-  /// 共享 JSON 文件（所有 app 读写同一个文件）
-  static const _fileName = 'qingcheng_ipc.json';
+  /// 共享 JSON 文件（sharedUserId 内部数据目录，所有 app 读写同一个绝对路径）
+  ///
+  /// sharedUserId="com.qingcheng.shared"，所有 app 的数据目录都是
+  /// /data/data/com.qingcheng.shared/，同 UID 可直接读写。
+  /// 不用 external storage（scoped storage 限制），不用 MANAGE_EXTERNAL_STORAGE。
+  static const _filePath = '/data/data/com.qingcheng.shared/qingcheng_ipc.json';
 
   /// 获取共享文件
   ///
-  /// 用 getExternalStorageDirectory()（公共外部存储），所有 app 同 UID 可读写。
+  /// 用公共外部存储绝对路径（/storage/emulated/0/），所有 app 同 UID 可读写。
+  /// 不用 getExternalStorageDirectory()——它返回各 app 自己的 Android/data/<package>/ 路径。
   Future<File> _getFile() async {
     if (_file != null) return _file!;
-    final dir = await getExternalStorageDirectory();
-    if (dir == null) {
-      throw StateError('无法获取 external storage 目录');
-    }
-    _file = File('${dir.path}/$_fileName');
+    _file = File(_filePath);
     // 确保文件存在
     if (!_file!.existsSync()) {
       await _file!.writeAsString('{}');
