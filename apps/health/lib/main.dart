@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
+import 'package:capability/capability.dart';
 import 'package:storage/storage.dart';
+import 'package:ipc/ipc.dart';
 import 'package:reminder/reminder.dart';
 import 'state/health_state.dart';
 import 'screens/today_screen.dart';
@@ -34,11 +36,53 @@ void main() async {
     debugPrint('[health] 通知初始化失败: $e');
   }
 
+  // 加回后台调度器初始化（测试崩点）
+  try {
+    await BackgroundScheduler.instance.initialize();
+  } catch (e) {
+    debugPrint('[health] 调度器初始化失败: $e');
+  }
+
   final healthState = HealthState();
   try {
     await healthState.init();
   } catch (e) {
     debugPrint('[health] State 初始化失败: $e');
+  }
+
+  // 能力注册
+  final registry = CapabilityRegistry.instance;
+  registry.register(HealthWaterCapability(healthState));
+  registry.register(HealthWeightCapability(healthState));
+  registry.register(HealthAnalyzeCapability(healthState));
+
+  // IPC 注册（让 brain 能发现 health）
+  try {
+    final discovery = IpcDiscovery(appId: 'health');
+    await discovery.register(
+      FamilyAppInfo(
+        appId: 'health',
+        packageName: 'com.qingcheng.health',
+        version: '1.0.0',
+        displayName: '健康',
+        capabilities: [
+          const AppCapability(method: 'record_water', description: '记录饮水'),
+          const AppCapability(method: 'record_weight', description: '记录体重'),
+          const AppCapability(method: 'analyze', description: '健康数据分析'),
+        ],
+      ),
+    );
+  } catch (e) {
+    debugPrint('[health] 注册到生态失败: $e');
+  }
+
+  // 启动 IPC 服务端
+  try {
+    final ipcServer = IpcServer(appId: 'health');
+    ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
+    await ipcServer.start();
+  } catch (e) {
+    debugPrint('[health] IPC 启动失败: $e');
   }
 
   runApp(
@@ -71,5 +115,88 @@ class QingChengHealthApp extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class HealthWaterCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthWaterCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'record_water',
+    description: '记录饮水',
+  );
+  @override
+  String get description => '记录饮水';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    final ml = (params['ml'] as num?)?.toInt() ?? 250;
+    await state.addWater(ml);
+    return CapabilityResult.success({
+      'recorded': ml,
+      'todayWater': state.todayWater,
+      'waterGoal': state.waterGoal,
+      'waterProgress': state.waterProgress,
+      'message': '已记录 ${ml}ml 饮水',
+    });
+  }
+}
+
+class HealthWeightCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthWeightCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'record_weight',
+    description: '记录体重',
+  );
+  @override
+  String get description => '记录体重';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    final kg = (params['kg'] as num?)?.toDouble() ?? 0;
+    if (kg <= 0) return const CapabilityResult.error('体重不能为0');
+    await state.recordWeight(kg);
+    return CapabilityResult.success({
+      'recorded': kg,
+      'currentWeight': state.currentWeight,
+      'message': '已记录体重 ${kg}kg',
+    });
+  }
+}
+
+class HealthAnalyzeCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthAnalyzeCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'analyze',
+    description: '健康数据分析',
+  );
+  @override
+  String get description => '健康数据分析';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    return CapabilityResult.success({
+      'todayWater': state.todayWater,
+      'waterGoal': state.waterGoal,
+      'waterProgress': state.waterProgress,
+      'currentWeight': state.currentWeight,
+      'weightRecords': state.weightRecords.length,
+      'medicineCount': state.medicineReminders.length,
+      'message': '健康数据分析完成',
+    });
   }
 }
