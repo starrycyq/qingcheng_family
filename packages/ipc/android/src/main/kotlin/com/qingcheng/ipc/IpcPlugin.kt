@@ -51,11 +51,6 @@ class IpcPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 val ok = deleteKey(targetPackage, key)
                 result.success(ok)
             }
-            "readAllKeys" -> {
-                val targetPackage = call.argument<String>("targetPackage")!!
-                val keys = readAllKeys(targetPackage)
-                result.success(keys)
-            }
             "getPackageName" -> {
                 result.success(context!!.packageName)
             }
@@ -120,22 +115,6 @@ class IpcPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
             resolver.delete(uri, null, null) > 0
         } catch (e: Exception) {
             false
-        }
-    }
-
-    private fun readAllKeys(targetPackage: String): Map<String, String> {
-        val result = mutableMapOf<String, String>()
-        return try {
-            val resolver = context!!.contentResolver
-            val uri = Uri.parse("content://$targetPackage.ipc/ipc/")
-            resolver.query(uri, arrayOf("key", "value"), null, null, null)?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    result[cursor.getString(0)] = cursor.getString(1)
-                }
-            }
-            result
-        } catch (e: Exception) {
-            result
         }
     }
 }
