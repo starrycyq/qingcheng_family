@@ -25,8 +25,27 @@ class IpcMessageQueue {
   /// 当前 app 的 packageName（初始化时获取）
   String? _ownPackageName;
 
-  /// appId → packageName 映射（每个 app 启动时注册自己的映射）
-  static final Map<String, String> _appIdToPackage = {};
+  /// 全局 appId → packageName 映射（所有家族 app，写死在 ipc 包里）
+  ///
+  /// brain 等 app 启动时不需要逐个注册，IpcDiscovery.discoverAll() 直接遍历这个表
+  /// 查每个 app 的 ContentProvider。
+  static final Map<String, String> _appIdToPackage = {
+    'brain': 'com.qingcheng.brain',
+    'aiya': 'com.qingcheng.aiya',
+    'business': 'com.preboot.preboot',
+    'calendar': 'com.qingcheng.calendar',
+    'health': 'com.qingcheng.health',
+    'myphone': 'com.qingcheng.myphone',
+    'notes': 'com.qingcheng.notes',
+    'quick_search': 'com.qingcheng.quicksearch',
+    'shisheng': 'com.qingcheng.shisheng',
+    'snow_white': 'com.qingcheng.snowwhite',
+    'suiyinzi': 'com.qingcheng.suiyinzi',
+    'super_executor': 'com.qingcheng.superexecutor',
+    'translate': 'com.qingcheng.translate',
+    'work_timer': 'com.qingcheng.worktimer',
+    'zipshare': 'com.qingcheng.zipshare',
+  };
 
   /// 请求过期时间（5分钟）
   static const _requestExpiryMs = 5 * 60 * 1000;
