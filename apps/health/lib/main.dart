@@ -27,6 +27,13 @@ void main() async {
     debugPrint('[health] 权限请求失败: $e');
   }
 
+  // 加回本地通知初始化（测试崩点）
+  try {
+    await LocalNotifications.instance.initialize();
+  } catch (e) {
+    debugPrint('[health] 通知初始化失败: $e');
+  }
+
   final healthState = HealthState();
   try {
     await healthState.init();
