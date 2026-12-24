@@ -57,7 +57,7 @@ class IpcContentProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
         dbHelper = IpcDbHelper(requireNotNull(context))
-        Log.i(TAG, "ContentProvider onCreate, authority=${getAuthority()}")
+        Log.i(TAG, "ContentProvider onCreate")
         return true
     }
 
