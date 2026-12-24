@@ -15,37 +15,45 @@ void main() async {
   // 1. Flutter绑定初始化
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 2. Storage 初始化
-  await QingChengStorage.instance.init();
+  // 2. Storage 初始化（超时跳过，不阻塞启动）
+  try {
+    await QingChengStorage.instance.init()
+        .timeout(const Duration(seconds: 5), onTimeout: () {});
+  } catch (e) {
+    debugPrint('[health] Storage 初始化失败/超时: $e');
+  }
   QingChengStorage.instance.setCurrentAppId('com.qingcheng.health');
 
-  // 3. 请求提醒系统权限（失败不阻塞启动）
+  // 3. 请求提醒系统权限（超时跳过，不阻塞启动）
   try {
-    await ReminderPermissions.instance.requestAllPermissions();
+    await ReminderPermissions.instance.requestAllPermissions()
+        .timeout(const Duration(seconds: 5), onTimeout: () {});
   } catch (e) {
-    debugPrint('[health] 权限请求失败: $e');
+    debugPrint('[health] 权限请求失败/超时: $e');
   }
 
-  // 4. 初始化本地通知（失败不阻塞启动）
+  // 4. 初始化本地通知（超时跳过）
   try {
-    await LocalNotifications.instance.initialize();
+    await LocalNotifications.instance.initialize()
+        .timeout(const Duration(seconds: 5), onTimeout: () {});
   } catch (e) {
-    debugPrint('[health] 通知初始化失败: $e');
+    debugPrint('[health] 通知初始化失败/超时: $e');
   }
 
-  // 5. 初始化后台调度器（失败不阻塞启动）
+  // 5. 初始化后台调度器（超时跳过）
   try {
-    await BackgroundScheduler.instance.initialize();
+    await BackgroundScheduler.instance.initialize()
+        .timeout(const Duration(seconds: 5), onTimeout: () {});
   } catch (e) {
-    debugPrint('[health] 调度器初始化失败: $e');
+    debugPrint('[health] 调度器初始化失败/超时: $e');
   }
 
-  // 6. State 初始化（失败不阻塞启动）
+  // 6. State 初始化（超时跳过）
   final healthState = HealthState();
   try {
-    await healthState.init();
+    await healthState.init().timeout(const Duration(seconds: 5), onTimeout: () {});
   } catch (e) {
-    debugPrint('[health] State 初始化失败: $e');
+    debugPrint('[health] State 初始化失败/超时: $e');
   }
 
   // 7. Capability 注册
