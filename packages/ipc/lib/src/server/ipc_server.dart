@@ -143,14 +143,7 @@ class IpcServer {
     if (packageName.isNotEmpty) {
       _queue.registerAppPackage(appId, packageName);
     }
-
-    // 注册本应用到家族
-    await _queue.registerApp(appId, {
-      'appId': appId,
-      'packageName': packageName,
-      'methods': _handlers.keys.toList(),
-      'startedAt': DateTime.now().toIso8601String(),
-    });
+    // 注册由 IpcDiscovery.register() 负责，这里不重复写
 
     // 启动轮询
     _pollTimer = Timer.periodic(pollInterval, (_) => _pollAndDispatch());
