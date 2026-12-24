@@ -293,7 +293,7 @@ class IpcMessageQueue {
 
   void _cleanExpiredRequests(List<Map<String, dynamic>> queue) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    queue.removeWhere((r) => now - (r['timestamp'] as int? ?? 0) > _requestExpiryMs);
+    queue.removeWhere((r) => now - (r['createdAt'] as int? ?? 0) > _requestExpiryMs);
   }
 
   void _cleanExpiredEvents(List<Map<String, dynamic>> queue) {
