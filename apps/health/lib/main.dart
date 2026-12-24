@@ -18,7 +18,7 @@ void main() async {
   // 2. Storage 初始化（超时跳过，不阻塞启动）
   try {
     await QingChengStorage.instance.init()
-        .timeout(const Duration(seconds: 5), onTimeout: () {});
+        ;
   } catch (e) {
     debugPrint('[health] Storage 初始化失败/超时: $e');
   }
@@ -27,7 +27,7 @@ void main() async {
   // 3. 请求提醒系统权限（超时跳过，不阻塞启动）
   try {
     await ReminderPermissions.instance.requestAllPermissions()
-        .timeout(const Duration(seconds: 5), onTimeout: () {});
+        ;
   } catch (e) {
     debugPrint('[health] 权限请求失败/超时: $e');
   }
@@ -35,7 +35,7 @@ void main() async {
   // 4. 初始化本地通知（超时跳过）
   try {
     await LocalNotifications.instance.initialize()
-        .timeout(const Duration(seconds: 5), onTimeout: () {});
+        ;
   } catch (e) {
     debugPrint('[health] 通知初始化失败/超时: $e');
   }
@@ -43,7 +43,7 @@ void main() async {
   // 5. 初始化后台调度器（超时跳过）
   try {
     await BackgroundScheduler.instance.initialize()
-        .timeout(const Duration(seconds: 5), onTimeout: () {});
+        ;
   } catch (e) {
     debugPrint('[health] 调度器初始化失败/超时: $e');
   }
@@ -51,7 +51,7 @@ void main() async {
   // 6. State 初始化（超时跳过）
   final healthState = HealthState();
   try {
-    await healthState.init().timeout(const Duration(seconds: 5), onTimeout: () {});
+    await healthState.init();
   } catch (e) {
     debugPrint('[health] State 初始化失败/超时: $e');
   }
