@@ -19,18 +19,34 @@ void main() async {
   await QingChengStorage.instance.init();
   QingChengStorage.instance.setCurrentAppId('com.qingcheng.health');
 
-  // 3. 请求提醒系统权限
-  await ReminderPermissions.instance.requestAllPermissions();
+  // 3. 请求提醒系统权限（失败不阻塞启动）
+  try {
+    await ReminderPermissions.instance.requestAllPermissions();
+  } catch (e) {
+    debugPrint('[health] 权限请求失败: $e');
+  }
 
-  // 4. 初始化本地通知
-  await LocalNotifications.instance.initialize();
+  // 4. 初始化本地通知（失败不阻塞启动）
+  try {
+    await LocalNotifications.instance.initialize();
+  } catch (e) {
+    debugPrint('[health] 通知初始化失败: $e');
+  }
 
-  // 5. 初始化后台调度器
-  await BackgroundScheduler.instance.initialize();
+  // 5. 初始化后台调度器（失败不阻塞启动）
+  try {
+    await BackgroundScheduler.instance.initialize();
+  } catch (e) {
+    debugPrint('[health] 调度器初始化失败: $e');
+  }
 
-  // 6. State 初始化
+  // 6. State 初始化（失败不阻塞启动）
   final healthState = HealthState();
-  await healthState.init();
+  try {
+    await healthState.init();
+  } catch (e) {
+    debugPrint('[health] State 初始化失败: $e');
+  }
 
   // 7. Capability 注册
   final registry = CapabilityRegistry.instance;
@@ -59,13 +75,22 @@ void main() async {
     // 注册失败不影响应用独立运行
   }
 
-  // 9. 检查权限状态，决定显示权限页面还是主页面
-  final hasPermissions = await ReminderPermissions.instance.hasAllRequiredPermissions();
+  // 9. 检查权限状态，决定显示权限页面还是主页面（失败默认进主页面）
+  bool hasPermissions = false;
+  try {
+    hasPermissions = await ReminderPermissions.instance.hasAllRequiredPermissions();
+  } catch (e) {
+    debugPrint('[health] 权限检查失败: $e');
+  }
 
-    // 启动 IPC 服务端，把进程内能力桥接为跨进程能力
-  final ipcServer = IpcServer(appId: 'health');
-  ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
-  await ipcServer.start();
+  // 启动 IPC 服务端（失败不阻塞启动）
+  try {
+    final ipcServer = IpcServer(appId: 'health');
+    ipcServer.registerCapabilityHandlers(CapabilityRegistry.instance);
+    await ipcServer.start();
+  } catch (e) {
+    debugPrint('[health] IPC 启动失败: $e');
+  }
 
   runApp(
     MultiProvider(
