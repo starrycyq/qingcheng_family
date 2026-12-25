@@ -314,7 +314,7 @@ Write-Output "OK"
           .replaceAll(')', '{)}');
       await _runPowerShell('''
 Add-Type -AssemblyName System.Windows.Forms
-[System.Windows.Forms.SendKeys]::SendWait($args[0])
+[System.Windows.Forms.SendKeys]::SendWait(\$args[0])
 Write-Output "OK"
 ''', args: [sendKeysText]);
     } else if (Platform.isAndroid) {
@@ -376,8 +376,8 @@ Write-Output "OK"
       // Windows: 使用 SAPI 语音（文本走参数传递，避免脚本拼接注入）
       await _runPowerShell('''
 Add-Type -AssemblyName System.Speech
-$speech = New-Object System.Speech.Synthesis.SpeechSynthesizer
-$speech.Speak($args[0])
+\$speech = New-Object System.Speech.Synthesis.SpeechSynthesizer
+\$speech.Speak(\$args[0])
 Write-Output "OK"
 ''', args: [text]);
     } else if (Platform.isAndroid) {
@@ -398,25 +398,6 @@ Write-Output "OK"
         '-Command',
         script,
         ...?args,
-      ], runInShell: true);
-      return (result.stdout as String).trim();
-    } catch (e) {
-      debugPrint('[Engine] PowerShell error: $e');
-      return '';
-    }
-  }
-}
-  }
-
-  /// 执行 PowerShell 命令
-  Future<String> _runPowerShell(String script) async {
-    try {
-      final result = await Process.run('powershell.exe', [
-        '-NoProfile',
-        '-ExecutionPolicy',
-        'Bypass',
-        '-Command',
-        script,
       ], runInShell: true);
       return (result.stdout as String).trim();
     } catch (e) {
