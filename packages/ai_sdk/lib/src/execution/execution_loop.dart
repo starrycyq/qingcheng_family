@@ -112,17 +112,19 @@ class ExecutionLoop {
 
       if (newCapabilities.isEmpty) break;
 
+      // AI 本轮回复每轮只追加一次，避免 N 个能力导致全文重复 N 份
+      messages.add(
+        AiMessage(
+          role: AiRole.assistant,
+          content: lastResponse,
+          timestamp: DateTime.now(),
+        ),
+      );
+
       for (final cap in newCapabilities) {
         executedCapabilities.add(cap);
         try {
           final capResult = await _onCapabilityCall(cap);
-          messages.add(
-            AiMessage(
-              role: AiRole.assistant,
-              content: lastResponse,
-              timestamp: DateTime.now(),
-            ),
-          );
           messages.add(
             AiMessage(
               role: AiRole.user,

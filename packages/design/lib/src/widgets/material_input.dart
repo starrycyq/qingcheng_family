@@ -155,7 +155,7 @@ class _MaterialTextFieldState extends State<MaterialTextField> {
             (widget.error != null
                     ? QColors.error
                     : QThemeProvider.of(context).primaryColor)
-                .withOpacity(0.15),
+                .withValues(alpha: 0.15),
         offset: const Offset(0, 2),
         blurRadius: 8,
       ),
@@ -163,10 +163,10 @@ class _MaterialTextFieldState extends State<MaterialTextField> {
   }
 
   Color _getBorderColor() {
-    if (!widget.enabled) return QColors.mediumGray.withOpacity(0.3);
+    if (!widget.enabled) return QColors.mediumGray.withValues(alpha: 0.3);
     if (widget.error != null) return QColors.error;
     if (_isFocused) return QThemeProvider.of(context).primaryColor;
-    return QColors.mediumGray.withOpacity(0.3);
+    return QColors.mediumGray.withValues(alpha: 0.3);
   }
 
   double _getBorderWidth() {
@@ -440,8 +440,8 @@ class _MaterialSearchFieldState extends State<MaterialSearchField> {
               child: InkWell(
                 onTap: _handleClear,
                 borderRadius: BorderRadius.circular(20),
-                splashColor: theme.primaryColor.withOpacity(0.12),
-                highlightColor: theme.primaryColor.withOpacity(0.08),
+                splashColor: theme.primaryColor.withValues(alpha: 0.12),
+                highlightColor: theme.primaryColor.withValues(alpha: 0.08),
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Icon(Icons.close, color: theme.textHint, size: 20),
@@ -549,7 +549,7 @@ class _MaterialNumberFieldState extends State<MaterialNumberField> {
           decoration: BoxDecoration(
             color: theme.surfaceColor,
             borderRadius: borderRadius,
-            border: Border.all(color: theme.primaryColor.withOpacity(0.3)),
+            border: Border.all(color: theme.primaryColor.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -613,8 +613,8 @@ class _MaterialNumberFieldState extends State<MaterialNumberField> {
       margin: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: enabled
-            ? theme.primaryColor.withOpacity(0.1)
-            : theme.textHint.withOpacity(0.05),
+            ? theme.primaryColor.withValues(alpha: 0.1)
+            : theme.textHint.withValues(alpha: 0.05),
         borderRadius: borderRadius,
       ),
       child: Material(
@@ -623,8 +623,8 @@ class _MaterialNumberFieldState extends State<MaterialNumberField> {
         child: InkWell(
           onTap: enabled ? onTap : null,
           borderRadius: borderRadius,
-          splashColor: theme.primaryColor.withOpacity(0.2),
-          highlightColor: theme.primaryColor.withOpacity(0.1),
+          splashColor: theme.primaryColor.withValues(alpha: 0.2),
+          highlightColor: theme.primaryColor.withValues(alpha: 0.1),
           child: Center(
             child: Icon(
               icon,
@@ -700,7 +700,7 @@ class _MaterialSelectFieldState<T> extends State<MaterialSelectField<T>> {
                   height: 4,
                   margin: const EdgeInsets.only(top: 12),
                   decoration: BoxDecoration(
-                    color: theme.textHint.withOpacity(0.3),
+                    color: theme.textHint.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -733,7 +733,7 @@ class _MaterialSelectFieldState<T> extends State<MaterialSelectField<T>> {
                           }
                           Navigator.pop(context, option.value);
                         },
-                        splashColor: theme.primaryColor.withOpacity(0.12),
+                        splashColor: theme.primaryColor.withValues(alpha: 0.12),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 20,
@@ -822,7 +822,7 @@ class _MaterialSelectFieldState<T> extends State<MaterialSelectField<T>> {
             border: Border.all(
               color: _isFocused
                   ? theme.primaryColor
-                  : QColors.mediumGray.withOpacity(0.3),
+                  : QColors.mediumGray.withValues(alpha: 0.3),
               width: _isFocused ? 2 : 1,
             ),
           ),
@@ -832,8 +832,8 @@ class _MaterialSelectFieldState<T> extends State<MaterialSelectField<T>> {
             child: InkWell(
               onTap: _handleTap,
               borderRadius: borderRadius,
-              splashColor: theme.primaryColor.withOpacity(0.12),
-              highlightColor: theme.primaryColor.withOpacity(0.08),
+              splashColor: theme.primaryColor.withValues(alpha: 0.12),
+              highlightColor: theme.primaryColor.withValues(alpha: 0.08),
               onHighlightChanged: (highlighted) {
                 setState(() => _isFocused = highlighted);
               },
@@ -978,13 +978,13 @@ class _MaterialTextAreaState extends State<MaterialTextArea> {
                   ? theme.errorColor
                   : _isFocused
                   ? theme.primaryColor
-                  : QColors.mediumGray.withOpacity(0.3),
+                  : QColors.mediumGray.withValues(alpha: 0.3),
               width: _isFocused || hasError ? 2 : 1,
             ),
             boxShadow: _isFocused
                 ? [
                     BoxShadow(
-                      color: theme.primaryColor.withOpacity(0.1),
+                      color: theme.primaryColor.withValues(alpha: 0.1),
                       offset: const Offset(0, 2),
                       blurRadius: 8,
                     ),

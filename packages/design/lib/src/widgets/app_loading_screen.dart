@@ -77,7 +77,7 @@ class QAppLoadingScreen extends StatelessWidget {
               message,
               style: TextStyle(
                 fontSize: 14,
-                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
+                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
@@ -88,7 +88,7 @@ class QAppLoadingScreen extends StatelessWidget {
               Icon(
                 Icons.family_restroom,
                 size: 64,
-                color: loadingColor.withOpacity(0.3),
+                color: loadingColor.withValues(alpha: 0.3),
               ),
             ],
           ],
@@ -170,7 +170,7 @@ class QAppLoadingProgressScreen extends StatelessWidget {
               message,
               style: TextStyle(
                 fontSize: 14,
-                color: theme.textTheme.bodyMedium?.color?.withOpacity(0.7),
+                color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),

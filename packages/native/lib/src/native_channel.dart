@@ -7,9 +7,6 @@ class NativeChannel {
   static const String _channelName = 'com.qingcheng.native';
   static const MethodChannel _channel = MethodChannel(_channelName);
 
-  /// 是否在原生平台（Android/iOS）
-  static bool get isNativePlatform => true;
-
   /// 调用原生方法，桌面端返回 null
   static Future<T?> invoke<T>(String method, [Map<String, dynamic>? args]) async {
     try {

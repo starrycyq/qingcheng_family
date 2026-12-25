@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/core.dart';
 import '../manager/q_theme_provider.dart';
 import '../theme/theme.dart';
+import 'q_badge.dart';
 
 /// 清诚渐变按钮 - 品牌标志性组件
 class QGradientButton extends StatefulWidget {
@@ -154,27 +155,7 @@ class _QIconButtonState extends State<QIconButton> {
               Positioned(
                 right: -4,
                 top: -4,
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: QColors.error,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: QColors.pureWhite, width: 1.5),
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 16,
-                    minHeight: 16,
-                  ),
-                  child: Text(
-                    widget.badgeCount > 99 ? '99+' : '${widget.badgeCount}',
-                    style: const TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      color: QColors.pureWhite,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
+                child: QBadge(count: widget.badgeCount),
               ),
           ],
         ),

@@ -55,7 +55,7 @@ void main() {
         isTrue,
       );
       expect(
-        storage.canAccess('com.worktimer', 'some_key', DataScope.shared),
+        storage.canAccess('com.qingcheng.worktimer', 'some_key', DataScope.shared),
         isTrue,
       );
       expect(
@@ -63,7 +63,7 @@ void main() {
         isTrue,
       );
       expect(
-        storage.canAccess('com.qingcheng.snowwhitemirror', 'some_key', DataScope.shared),
+        storage.canAccess('com.qingcheng.snowwhite', 'some_key', DataScope.shared),
         isTrue,
       );
       expect(

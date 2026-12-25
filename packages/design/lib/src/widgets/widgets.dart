@@ -6,6 +6,7 @@ export 'q_brain_chat.dart';
 export 'q_brain_floating.dart';
 export 'q_brain_loading.dart';
 export 'q_brain_page.dart';
+export 'q_badge.dart';
 export 'q_buttons.dart';
 export 'q_cards.dart';
 export 'q_empty_state.dart';

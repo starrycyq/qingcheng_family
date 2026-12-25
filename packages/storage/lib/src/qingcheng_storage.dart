@@ -3,6 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'dart:io';
 import 'dart:math';
 import 'dart:convert';
@@ -20,7 +21,6 @@ class QingChengStorage {
   static QingChengStorage get instance => _instance ??= QingChengStorage._();
 
   SharedPreferences? _prefs;
-  dynamic _secureStorage; // 使用动态类型适配不同平台
   Box<dynamic>? _familyBox;
   Directory? _familyDir;
   bool _initialized = false;
@@ -40,12 +40,27 @@ class QingChengStorage {
 
       String? key = encryptionKey;
       if (key == null) {
-        // 使用SharedPreferences存储密钥(跨平台兼容)
+        // 优先从安全存储读取（Android Keystore / iOS Keychain），
+        // 避免加密密钥明文落在 SharedPreferences XML 中。
+        try {
+          key = await FlutterSecureStorage().read(key: _hiveKeyName);
+        } catch (e) {
+          debugPrint('[QingChengStorage] 安全存储不可用，回退 SharedPreferences: $e');
+          key = null;
+        }
+      }
+      if (key == null) {
         key = _prefs?.getString(_hiveKeyName);
       }
       if (key == null) {
         key = _generateKey();
-        await _prefs?.setString(_hiveKeyName, key);
+        try {
+          await FlutterSecureStorage().write(key: _hiveKeyName, value: key);
+        } catch (e) {
+          // 安全存储不可用（桌面/测试环境）时回退 SharedPreferences，保证可用
+          debugPrint('[QingChengStorage] 安全存储写入失败，回退 SharedPreferences: $e');
+          await _prefs?.setString(_hiveKeyName, key);
+        }
       }
 
       _familyBox = await Hive.openBox(
@@ -105,7 +120,11 @@ class QingChengStorage {
       _familyBox?.get('api_key_$provider') as String?;
 
   Future<void> setApiKey(String provider, String key) async {
-    await _familyBox?.put('api_key_$provider', key);
+    if (_familyBox == null) {
+      debugPrint('[QingChengStorage] setApiKey 被忽略：Hive 未初始化（密钥可能已丢失）');
+      return;
+    }
+    await _familyBox!.put('api_key_$provider', key);
   }
 
   T? getFamilyData<T>(String key) => _familyBox?.get(key) as T?;

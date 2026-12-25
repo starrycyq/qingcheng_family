@@ -28,7 +28,7 @@ Future<void> main() async {
   CapabilityRegistry.instance.register(
     ZipshareCompressCapability(zipshareState),
   );
-  CapabilityRegistry.instance.register(ZipshareShareCapability(zipshareState));
+  CapabilityRegistry.instance.register(ZipshareListCapability(zipshareState));
   CapabilityRegistry.instance.register(
     ZipshareExtractCapability(zipshareState),
   );
@@ -133,9 +133,9 @@ class ZipshareCompressCapability extends CapabilityHandler {
   }
 }
 
-class ZipshareShareCapability extends CapabilityHandler {
+class ZipshareListCapability extends CapabilityHandler {
   final ZipshareState state;
-  ZipshareShareCapability(this.state);
+  ZipshareListCapability(this.state);
 
   @override
   String get app => 'zipshare';

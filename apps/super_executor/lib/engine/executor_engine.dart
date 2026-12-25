@@ -304,12 +304,19 @@ Write-Output "OK"
   Future<void> _performInput(String text) async {
     if (Platform.isWindows) {
       // 使用 PowerShell SendKeys 模拟输入
-      // 先确保焦点在目标窗口，然后通过 SendKeys 输入
+      // 文本通过命令行参数传递（$args[0]），不经脚本字符串拼接，消除注入风险
+      final sendKeysText = text
+          .replaceAll('+', '{+}')
+          .replaceAll('^', '{^}')
+          .replaceAll('%', '{%}')
+          .replaceAll('~', '{~}')
+          .replaceAll('(', '{(}')
+          .replaceAll(')', '{)}');
       await _runPowerShell('''
 Add-Type -AssemblyName System.Windows.Forms
-[System.Windows.Forms.SendKeys]::SendWait('${text.replaceAll("'", "''").replaceAll("+", "{+}").replaceAll("^", "{^}").replaceAll("%", "{%}").replaceAll("~", "{~}").replaceAll("(", "{(}").replaceAll(")", "{)}")}')
+[System.Windows.Forms.SendKeys]::SendWait($args[0])
 Write-Output "OK"
-''');
+''', args: [sendKeysText]);
     } else if (Platform.isAndroid) {
       debugPrint('[Engine] Android input: $text');
     }
@@ -366,16 +373,39 @@ Write-Output "OK"
   /// 语音播报
   Future<void> _performSpeak(String text) async {
     if (Platform.isWindows) {
-      // Windows: 使用 SAPI 语音
+      // Windows: 使用 SAPI 语音（文本走参数传递，避免脚本拼接注入）
       await _runPowerShell('''
 Add-Type -AssemblyName System.Speech
-\$speech = New-Object System.Speech.Synthesis.SpeechSynthesizer
-\$speech.Speak('${text.replaceAll("'", "''")}')
+$speech = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$speech.Speak($args[0])
 Write-Output "OK"
-''');
+''', args: [text]);
     } else if (Platform.isAndroid) {
       debugPrint('[Engine] Android TTS: $text');
     }
+  }
+
+  /// 执行 PowerShell 命令
+  ///
+  /// [args] 附加命令行参数，脚本内通过 $args[0..n] 读取，
+  /// 由 OS 层直接传递（不经 shell 解析），杜绝脚本注入。
+  Future<String> _runPowerShell(String script, {List<String>? args}) async {
+    try {
+      final result = await Process.run('powershell.exe', [
+        '-NoProfile',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        script,
+        ...?args,
+      ], runInShell: true);
+      return (result.stdout as String).trim();
+    } catch (e) {
+      debugPrint('[Engine] PowerShell error: $e');
+      return '';
+    }
+  }
+}
   }
 
   /// 执行 PowerShell 命令

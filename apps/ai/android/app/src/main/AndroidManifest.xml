@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:sharedUserId="com.qingcheng.shared">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="com.qingcheng.permission.IPC" android:protectionLevel="signature" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="AI 助手"
@@ -30,7 +30,7 @@
             android:name="flutterEmbedding"
             android:value="2" />
     <provider
-        android:name="com.qingcheng.ipc.IpcContentProvider"
+        android:name="com.qingcheng.ipc.IpcContentProvider" android:permission="com.qingcheng.permission.IPC"
         android:authorities="com.qingcheng.brain.ipc"
         android:exported="true"
         android:grantUriPermissions="true" />

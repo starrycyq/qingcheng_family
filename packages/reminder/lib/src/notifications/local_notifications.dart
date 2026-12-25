@@ -1,12 +1,10 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import '../models/reminder_config.dart';
 import '../models/reminder_type.dart';
-import '../permissions/reminder_permissions.dart';
 
 /// 本地通知管理器
 ///
@@ -427,24 +425,6 @@ class LocalNotifications {
         return Importance.high;
       case ReminderPriority.MAX:
         return Importance.max;
-    }
-  }
-
-  /// 将重复类型转换为通知重复间隔
-  RepeatInterval _getRepeatInterval(ReminderRepeatType repeatType) {
-    switch (repeatType) {
-      case ReminderRepeatType.NONE:
-        return RepeatInterval.everyMinute; // 不会使用
-      case ReminderRepeatType.DAILY:
-        return RepeatInterval.daily;
-      case ReminderRepeatType.WEEKLY:
-        return RepeatInterval.weekly;
-      case ReminderRepeatType.MONTHLY:
-        // 不支持月重复，使用日重复代替
-        return RepeatInterval.daily;
-      case ReminderRepeatType.CUSTOM_INTERVAL:
-        // 自定义间隔通过定时通知实现
-        return RepeatInterval.everyMinute;
     }
   }
 }

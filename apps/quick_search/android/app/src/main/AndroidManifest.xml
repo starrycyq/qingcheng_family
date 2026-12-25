@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:sharedUserId="com.qingcheng.shared">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="com.qingcheng.permission.IPC" android:protectionLevel="signature" />
     <application
         android:label="qingcheng_quick_search"
         android:name="${applicationName}"
@@ -32,7 +32,7 @@
             android:name="flutterEmbedding"
             android:value="2" />
     <provider
-        android:name="com.qingcheng.ipc.IpcContentProvider"
+        android:name="com.qingcheng.ipc.IpcContentProvider" android:permission="com.qingcheng.permission.IPC"
         android:authorities="com.qingcheng.quicksearch.ipc"
         android:exported="true"
         android:grantUriPermissions="true" />

@@ -2,3 +2,17 @@ include: package:flutter_lints/flutter.yaml
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
+
+analyzer:
+  errors:
+    # workmanager 0.10.x 的 initialize 签名仍为 isInDebugMode，暂不可用新 API
+    deprecated_member_use: ignore
+    # dart:typed_data 与 flutter/foundation 重复提供 Uint8List 等类型
+    unnecessary_import: ignore
+
+linter:
+  rules:
+    # 枚举大写常量（DAILY/WEEKLY/MONTHLY...）是 Flutter 生态常见命名，保持现状
+    constant_identifier_names: false
+    camel_case_types: false
+    unnecessary_library_name: false

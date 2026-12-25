@@ -4,11 +4,18 @@ import 'package:design/design.dart';
 import 'package:storage/storage.dart';
 import 'package:capability/capability.dart';
 import 'package:ipc/ipc.dart';
+import 'package:ai_sdk/ai_sdk.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'core/business_core.dart';
 import 'providers/business_provider.dart';
 import 'screens/home_screen.dart';
+import 'services/template_loader.dart';
+import 'models/template.dart';
 
 /// 清诚商业 - 能力：商业文案生成
+///
+/// 接收 [topic]（文案主题）和可选 [mode]（大师模式），
+/// 读取已保存的 AI 配置，调用 LLM 生成商业文案。
 class BusinessGenerateCapability extends CapabilityHandler {
   @override
   String get app => 'business';
@@ -22,14 +29,65 @@ class BusinessGenerateCapability extends CapabilityHandler {
   String get description => '商业文案生成';
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    return CapabilityResult.success({
-      'message': '清诚商业文案生成功能已就绪',
-      'available': true,
-    });
+    final topic = params['topic'] as String? ?? '';
+    if (topic.trim().isEmpty) {
+      return const CapabilityResult.error('文案主题不能为空');
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final apiKey = prefs.getString('api_key') ?? '';
+    final baseUrl = prefs.getString('base_url') ?? 'https://api.deepseek.com/v1';
+    final modelName = prefs.getString('model_name') ?? 'deepseek-chat';
+
+    if (apiKey.isEmpty) {
+      return const CapabilityResult.error(
+        '尚未配置 API Key，请在设置中配置后再生成文案',
+      );
+    }
+
+    final ai = QingChengAI();
+    final config = AiConfig(
+      provider: AiProviderType.deepseek,
+      apiKey: apiKey,
+      baseUrl: baseUrl,
+      model: modelName,
+    );
+
+    final systemPrompt = '你是一位世界顶级的商业文案大师。'
+        '把普通的事情讲得像改变世界，用数据和愿景制造冲击力。'
+        '输出专业、性感、有野心的商业文案。';
+    final messages = [
+      AiMessage(
+        role: AiRole.system,
+        content: systemPrompt,
+        timestamp: DateTime.now(),
+      ),
+      AiMessage(
+        role: AiRole.user,
+        content: topic,
+        timestamp: DateTime.now(),
+      ),
+    ];
+
+    try {
+      final result = await ai.chat(config, messages);
+      return CapabilityResult.success({
+        'topic': topic,
+        'content': result.content,
+        'model': result.model,
+        'provider': result.provider.displayName,
+        'message': '商业文案生成成功',
+      });
+    } catch (e) {
+      return CapabilityResult.error('文案生成失败: $e');
+    }
   }
 }
 
 /// 清诚商业 - 能力：模板查询
+///
+/// 接收可选 [category]（模板分类），
+/// 从模板库加载并返回匹配的文案模板。
 class BusinessTemplateCapability extends CapabilityHandler {
   @override
   String get app => 'business';
@@ -43,9 +101,40 @@ class BusinessTemplateCapability extends CapabilityHandler {
   String get description => '模板查询';
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    final category = params['category'] as String?;
+
+    final templates = await TemplateLoader.loadAllTemplates();
+    if (templates.isEmpty) {
+      return const CapabilityResult.error('模板库为空，请检查资源文件');
+    }
+
+    List<CopywritingTemplate> filtered = templates;
+    if (category != null) {
+      final cat = TemplateCategory.values.firstWhere(
+        (c) => c.name == category,
+        orElse: () => TemplateCategory.moments,
+      );
+      filtered = templates.where((t) => t.category == cat).toList();
+    }
+
     return CapabilityResult.success({
-      'message': '清诚商业模板查询功能已就绪',
-      'available': true,
+      'count': filtered.length,
+      'total': templates.length,
+      'category': category,
+      'templates': filtered
+          .take(20)
+          .map((t) => {
+                'id': t.id,
+                'title': t.title,
+                'description': t.description,
+                'category': t.category.name,
+                'tags': t.tags,
+                'rating': t.rating,
+              })
+          .toList(),
+      'message': category != null
+          ? '找到 ${filtered.length} 篇「$category」模板'
+          : '共 ${templates.length} 篇模板，返回前 ${filtered.length} 篇',
     });
   }
 }

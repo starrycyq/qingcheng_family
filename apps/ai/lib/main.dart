@@ -63,11 +63,9 @@ void main() async {
     await engineBridge.initialize(asHost: true, appId: 'com.qingcheng.brain');
     await engineBridge.registerAsHost();
 
-    // 进程内能力注册（同进程 AI 编排使用）
-    registry.register(BrainAskCapability());
-
-    // 把进程内能力桥接为跨进程能力（手写 IpcHandler 已注册同名 method，桥接层自动跳过）
-    ipcServer.registerCapabilityHandlers(registry);
+    // brain 只做一件事：提供 AI 接口（IPC handler 'ask'）
+    // 旧架构的 think/summarize/translate/analyze 等编排能力已移除——
+    // AI 自身就会做这些事，不应由 brain 作为能力暴露。
 
     // 启动参数
     Map<String, dynamic>? launchParams;
@@ -198,148 +196,6 @@ class ErrorApp extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-// ==================== 进程内能力处理器 ====================
-
-class BrainAskCapability implements CapabilityHandler {
-  @override
-  String get app => 'brain';
-
-  @override
-  CapabilityIdentifier get identifier => const CapabilityIdentifier(
-    app: 'brain',
-    action: 'ask',
-    description: '向AI提问',
-  );
-
-  @override
-  String get description => '向AI提问';
-
-  @override
-  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final question = params['question'] as String? ?? '';
-    if (question.isEmpty) {
-      return const CapabilityResult.error('问题不能为空');
-    }
-    return CapabilityResult.success({'question': question, 'status': 'ready'});
-  }
-}
-
-class BrainThinkCapability implements CapabilityHandler {
-  @override
-  String get app => 'brain';
-
-  @override
-  CapabilityIdentifier get identifier => const CapabilityIdentifier(
-    app: 'brain',
-    action: 'think',
-    description: 'AI深度思考',
-  );
-
-  @override
-  String get description => 'AI深度思考';
-
-  @override
-  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final topic = params['topic'] as String? ?? '';
-    return CapabilityResult.success({'topic': topic, 'mode': 'deep_think'});
-  }
-}
-
-class BrainSummarizeCapability implements CapabilityHandler {
-  @override
-  String get app => 'brain';
-
-  @override
-  CapabilityIdentifier get identifier => const CapabilityIdentifier(
-    app: 'brain',
-    action: 'summarize',
-    description: 'AI总结内容',
-  );
-
-  @override
-  String get description => 'AI总结内容';
-
-  @override
-  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final content = params['content'] as String? ?? '';
-    return CapabilityResult.success({
-      'content_length': content.length,
-      'status': 'summarizing',
-    });
-  }
-}
-
-class BrainTranslateCapability implements CapabilityHandler {
-  @override
-  String get app => 'brain';
-
-  @override
-  CapabilityIdentifier get identifier => const CapabilityIdentifier(
-    app: 'brain',
-    action: 'translate',
-    description: 'AI翻译',
-  );
-
-  @override
-  String get description => 'AI翻译';
-
-  @override
-  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final text = params['text'] as String? ?? '';
-    final targetLang = params['target_lang'] as String? ?? 'zh';
-    return CapabilityResult.success({'text': text, 'target_lang': targetLang});
-  }
-}
-
-class BrainAnalyzeCapability implements CapabilityHandler {
-  @override
-  String get app => 'brain';
-
-  @override
-  CapabilityIdentifier get identifier => const CapabilityIdentifier(
-    app: 'brain',
-    action: 'analyze',
-    description: 'AI分析数据',
-  );
-
-  @override
-  String get description => 'AI分析数据';
-
-  @override
-  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final data = params['data'];
-    return CapabilityResult.success({
-      'data_type': data.runtimeType.toString(),
-      'status': 'analyzing',
-    });
-  }
-}
-
-class BrainListCapabilitiesCapability implements CapabilityHandler {
-  @override
-  String get app => 'brain';
-
-  @override
-  CapabilityIdentifier get identifier => const CapabilityIdentifier(
-    app: 'brain',
-    action: 'list_capabilities',
-    description: '列出所有能力',
-  );
-
-  @override
-  String get description => '列出所有能力';
-
-  @override
-  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final all = CapabilityRegistry.instance.allIdentifiers;
-    return CapabilityResult.success({
-      'capabilities': all
-          .map((i) => {'app': i.app, 'action': i.action, 'desc': i.description})
-          .toList(),
-    });
   }
 }
 

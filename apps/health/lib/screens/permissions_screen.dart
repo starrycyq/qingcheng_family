@@ -176,18 +176,6 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                       theme: theme,
                     ),
 
-                    const SizedBox(height: 16),
-
-                    _buildPermissionItem(
-                      icon: Icons.battery_saver,
-                      title: '忽略电池优化',
-                      description: '确保后台提醒任务正常运行',
-                      status: _permissionsStatus['ignoreBatteryOptimization'],
-                      color: theme.infoColor,
-                      theme: theme,
-                      isOptional: true,
-                    ),
-
                     const Spacer(),
 
                     // 授权按钮

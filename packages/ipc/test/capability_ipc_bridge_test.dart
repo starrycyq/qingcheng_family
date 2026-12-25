@@ -14,7 +14,6 @@ class _TestCapability extends CapabilityHandler {
   @override
   final String app;
 
-  @override
   final String action;
 
   @override

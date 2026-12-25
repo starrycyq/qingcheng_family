@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:storage/storage.dart';
 import '../models/reminder_config.dart';
 import '../models/reminder_type.dart';
 import '../notifications/local_notifications.dart';
@@ -72,8 +73,8 @@ class ReminderService {
         await requestAllPermissions();
       }
 
-      // 加载默认配置
-      _loadDefaultConfigs();
+      // 加载配置（优先恢复已保存配置）
+      await _loadDefaultConfigs();
 
       _initialized = true;
       debugPrint('提醒服务初始化成功');
@@ -85,9 +86,37 @@ class ReminderService {
   }
 
   /// 加载默认配置
-  void _loadDefaultConfigs() {
+  ///
+  /// 优先从家族存储恢复上次保存的配置（重启后不回退默认值），
+  /// 缺失的类型才用默认值补齐。
+  Future<void> _loadDefaultConfigs() async {
     for (final type in ReminderType.values) {
-      _configCache[type] = ReminderConfig.defaultFor(type);
+      final raw = QingChengStorage.instance.getFamilyData<String>(
+        'reminder_config_${type.id}',
+      );
+      if (raw != null) {
+        try {
+          _configCache[type] =
+              ReminderConfig.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        } catch (e) {
+          debugPrint('[ReminderService] 恢复配置失败 ${type.id}: $e');
+          _configCache[type] = ReminderConfig.defaultFor(type);
+        }
+      } else {
+        _configCache[type] = ReminderConfig.defaultFor(type);
+      }
+    }
+  }
+
+  /// 持久化配置到家族存储
+  Future<void> _persistConfig(ReminderConfig config) async {
+    try {
+      await QingChengStorage.instance.setFamilyData(
+        'reminder_config_${config.type.id}',
+        jsonEncode(config.toJson()),
+      );
+    } catch (e) {
+      debugPrint('[ReminderService] 配置持久化失败: $e');
     }
   }
 
@@ -113,6 +142,7 @@ class ReminderService {
   /// [config] 新的配置
   Future<bool> updateConfig(ReminderConfig config) async {
     _configCache[config.type] = config;
+    await _persistConfig(config);
 
     // 如果已启用，更新后台任务
     if (config.enabled) {
@@ -130,11 +160,11 @@ class ReminderService {
   /// [config] 提醒配置（可选，使用默认配置）
   /// 返回是否设置成功
   Future<bool> medicineReminder({ReminderConfig? config}) async {
-    final reminderConfig = config ?? _createDefaultConfig(ReminderType.MEDICINE);
+    var reminderConfig = config ?? _createDefaultConfig(ReminderType.MEDICINE);
     
     if (reminderConfig.type != ReminderType.MEDICINE) {
       debugPrint('警告: 配置类型不匹配，已自动修正为MEDICINE');
-      reminderConfig.copyWith(type: ReminderType.MEDICINE);
+      reminderConfig = reminderConfig.copyWith(type: ReminderType.MEDICINE);
     }
 
     return await _setupReminder(reminderConfig);
@@ -247,6 +277,7 @@ class ReminderService {
 
     // 保存配置
     _configCache[config.type] = config;
+    await _persistConfig(config);
 
     // 注册后台任务
     if (config.enabled) {

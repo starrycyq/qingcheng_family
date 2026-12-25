@@ -7,6 +7,11 @@ class EngineBridge {
     'com.qingcheng.engine_bridge',
   );
 
+  /// 原生 → Dart 的事件回调通道（onPageReady / onPageClosed / onHostChanged）
+  static const MethodChannel _callbackChannel = MethodChannel(
+    'com.qingcheng.engine_bridge_callback',
+  );
+
   static final EngineBridge _instance = EngineBridge._internal();
   factory EngineBridge() => _instance;
   EngineBridge._internal();
@@ -21,6 +26,10 @@ class EngineBridge {
 
   Future<void> initialize({bool asHost = false, String? appId}) async {
     if (_isInitialized) return;
+
+    // 注册原生 → Dart 事件回调，否则 pageReady/pageClosed/hostChanged
+    // 事件永远不会到达 Dart 侧（事件通道是断的）
+    _callbackChannel.setMethodCallHandler(handleMethodCall);
 
     try {
       final result = await _channel.invokeMethod<Map<dynamic, dynamic>>(
@@ -122,7 +131,7 @@ class EngineBridge {
   static final StreamController<EngineBridgeEvent> _eventChannelController =
       StreamController<EngineBridgeEvent>.broadcast();
 
-  static void handleMethodCall(MethodCall call) {
+  static Future<void> handleMethodCall(MethodCall call) async {
     switch (call.method) {
       case 'onPageReady':
         _eventChannelController.add(

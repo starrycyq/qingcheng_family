@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:design/design.dart';
 import 'package:ai_sdk/ai_sdk.dart';
-import '../config/brain_config_file.dart';
 import '../state/brain_state.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -112,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 8),
           Text(
             hasConfig
-                ? '当前配置：${config!.provider.displayName} / ${config.model}\n'
+                ? '当前配置：${config.provider.displayName} / ${config.model}\n'
                     '配置来自 HTTP POST，实时生效。'
                 : '尚未配置。在配置页打开后，让 agent POST 配置到 HTTP 服务地址。',
             style: TextStyle(fontSize: 13, color: theme.textSecondary, height: 1.5),

@@ -7,9 +7,7 @@ import '../state/health_state.dart';
 
 /// 健康AI大脑面板 - 通过 IPC 调用清诚AI大脑
 class HealthBrainPage extends StatefulWidget {
-  const HealthBrainPage({super.key, this.onClose});
-
-  final VoidCallback? onClose;
+  const HealthBrainPage({super.key});
 
   @override
   State<HealthBrainPage> createState() => _HealthBrainPageState();
@@ -79,7 +77,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
       backgroundColor: theme.backgroundColor,
       body: QBrainPage(
         appTitle: '清诚健康',
-        onClose: () => widget.onClose?.call(),
+        onClose: () => Navigator.of(context).pop(),
         capabilities: _capabilities,
         chatMessages: _messages,
         onSendMessage: (msg) => _handleMessage(msg, state),

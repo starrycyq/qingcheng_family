@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
 import '../models/reminder_config.dart';
@@ -43,7 +42,16 @@ class BackgroundScheduler {
     if (inputData != null && inputData.containsKey('config')) {
       final configJson = jsonDecode(inputData['config'] as String) as Map<String, dynamic>;
       final config = ReminderConfig.fromJson(configJson);
-      
+
+      // 每月提醒：每日任务触发时校验日期，避免"每月"变成"每天"
+      if (config.repeatType == ReminderRepeatType.MONTHLY) {
+        final dayOfMonth = config.dayOfMonth ?? DateTime.now().day;
+        if (DateTime.now().day != dayOfMonth) {
+          debugPrint('[BackgroundScheduler] 每月提醒今日(${DateTime.now().day})非目标日($dayOfMonth)，跳过');
+          return;
+        }
+      }
+
       // 发送通知
       await LocalNotifications.instance.showNotification(
         id: config.type.index + 1,
@@ -64,7 +72,7 @@ class BackgroundScheduler {
       try {
         // 调用任务回调
         if (_taskCallback != null) {
-          _taskCallback!(task, inputData);
+          await _taskCallback!(task, inputData);
         } else {
           await _defaultTaskCallback(task, inputData);
         }

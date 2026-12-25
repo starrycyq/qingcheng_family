@@ -389,13 +389,15 @@ class HealthState extends ChangeNotifier {
 
   // ========== 便捷方法 ==========
   Future<void> toggleMedicineEnabled(String id, bool enabled) async {
-    final medicine = _medicineReminders.firstWhere((m) => m.id == id);
-    await updateMedicine(medicine.copyWith(enabled: enabled));
+    final matches = _medicineReminders.where((m) => m.id == id);
+    if (matches.isEmpty) return;
+    await updateMedicine(matches.first.copyWith(enabled: enabled));
   }
 
   Future<void> toggleAlarmEnabled(String id, bool enabled) async {
-    final alarm = _customAlarms.firstWhere((a) => a.id == id);
-    await updateCustomAlarm(alarm.copyWith(enabled: enabled));
+    final matches = _customAlarms.where((a) => a.id == id);
+    if (matches.isEmpty) return;
+    await updateCustomAlarm(matches.first.copyWith(enabled: enabled));
   }
 
   // ========== 运动计划 ==========

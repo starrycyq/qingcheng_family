@@ -166,10 +166,16 @@ class IpcServer {
 
   /// 轮询请求队列并分发到 Handler
   Future<void> _pollAndDispatch() async {
-    final requests = await _queue.pollRequests(appId);
-    debugPrint('[IpcServer] 轮询结果: ${requests.length} 个请求');
-    for (final requestJson in requests) {
-      await _handleRequest(requestJson);
+    try {
+      final requests = await _queue.pollRequests(appId);
+      debugPrint('[IpcServer] 轮询结果: ${requests.length} 个请求');
+      for (final requestJson in requests) {
+        await _handleRequest(requestJson);
+      }
+    } catch (e, st) {
+      // Timer.periodic 回调中的异常会成为 uncaught async error，
+      // 这里兜底，保证轮询持续运行且该轮请求不丢失。
+      debugPrint('[IpcServer] 轮询异常: $e\n$st');
     }
   }
 

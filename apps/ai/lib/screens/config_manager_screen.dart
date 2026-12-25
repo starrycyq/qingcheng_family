@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:design/design.dart';
 import 'package:ai_sdk/ai_sdk.dart';
 import '../config/brain_http_server.dart';
-import '../config/brain_http_server.dart';
 import '../state/brain_state.dart';
 
 /// 配置管理页面
@@ -19,16 +18,15 @@ class ConfigManagerScreen extends StatefulWidget {
 
 class _ConfigManagerScreenState extends State<ConfigManagerScreen> {
   String _httpAddress = '';
-  bool _loaded = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final ip = await BrainHttpServer.start();
+      await BrainHttpServer.start();
+      if (!mounted) return;
       setState(() {
         _httpAddress = BrainHttpServer.address;
-        _loaded = true;
       });
     });
   }
@@ -60,6 +58,12 @@ class _ConfigManagerScreenState extends State<ConfigManagerScreen> {
           const SizedBox(height: 8),
           if (config != null) _buildConfigCard(theme, config)
           else _buildNoConfig(theme),
+          const SizedBox(height: 24),
+
+          // ---- POST 规范 ----
+          _section(theme, 'POST /config 规范'),
+          const SizedBox(height: 8),
+          _buildSpecCard(theme),
           const SizedBox(height: 24),
 
           // ---- 说明 ----

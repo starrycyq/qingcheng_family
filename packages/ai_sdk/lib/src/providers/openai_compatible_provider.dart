@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:logging/logging.dart';
 import 'ai_provider.dart';
+import 'retry_interceptor.dart';
 
 final _logger = Logger('OpenAICompatibleProvider');
 
@@ -18,7 +19,7 @@ class OpenAICompatibleProvider implements AiProvider {
         receiveTimeout: const Duration(seconds: 120),
       ),
     );
-    _addRetryInterceptor(_dio);
+    RetryInterceptor.add(_dio, name);
   }
 
   @override
@@ -29,46 +30,6 @@ class OpenAICompatibleProvider implements AiProvider {
 
   late final Dio _dio;
   CancelToken? _cancelToken;
-
-  static const _maxRetries = 2;
-  static const _retryBaseDelayMs = 500;
-
-  void _addRetryInterceptor(Dio dio) {
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onError: (error, handler) async {
-          final retryCount =
-              error.requestOptions.extra['_retryCount'] as int? ?? 0;
-          if (retryCount >= _maxRetries || !_shouldRetry(error)) {
-            return handler.next(error);
-          }
-          final delay = _retryBaseDelayMs * (1 << retryCount);
-          _logger.info(
-            '${name} 请求重试 ${retryCount + 1}/$_maxRetries，等待 ${delay}ms',
-          );
-          await Future<void>.delayed(Duration(milliseconds: delay));
-          error.requestOptions.extra['_retryCount'] = retryCount + 1;
-          try {
-            final response = await dio.fetch<dynamic>(error.requestOptions);
-            return handler.resolve(response);
-          } catch (e) {
-            return handler.next(error);
-          }
-        },
-      ),
-    );
-  }
-
-  bool _shouldRetry(DioException error) {
-    if (error.type == DioExceptionType.cancel) return false;
-    // 只重试服务端错误和网络错误
-    if (error.response?.statusCode != null) {
-      return error.response!.statusCode! >= 500;
-    }
-    return error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout;
-  }
 
   String _resolveUrl(AiConfig config) =>
       config.baseUrl.isNotEmpty ? config.baseUrl : _defaultBaseUrl(type);

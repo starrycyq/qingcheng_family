@@ -4,6 +4,7 @@ import '../config/animation_config.dart';
 import '../core/core.dart';
 import '../manager/q_theme_provider.dart';
 import '../theme/theme.dart';
+import 'q_badge.dart';
 
 /// Material Design 按钮组件
 ///
@@ -126,27 +127,27 @@ class _MaterialButtonState extends State<MaterialButton> {
       case ButtonType.primary:
         bgGradient = widget.gradient ?? theme.gradient;
         textColor = QColors.pureWhite;
-        rippleColor = QColors.pureWhite.withOpacity(0.3);
+        rippleColor = QColors.pureWhite.withValues(alpha: 0.3);
         break;
       case ButtonType.secondary:
-        backgroundColor = widget.color ?? theme.primaryColor.withOpacity(0.1);
+        backgroundColor = widget.color ?? theme.primaryColor.withValues(alpha: 0.1);
         textColor = widget.color ?? theme.primaryColor;
-        rippleColor = theme.primaryColor.withOpacity(0.2);
-        border = Border.all(color: theme.primaryColor.withOpacity(0.3));
+        rippleColor = theme.primaryColor.withValues(alpha: 0.2);
+        border = Border.all(color: theme.primaryColor.withValues(alpha: 0.3));
         break;
       case ButtonType.outlined:
         textColor = theme.primaryColor;
-        rippleColor = theme.primaryColor.withOpacity(0.12);
+        rippleColor = theme.primaryColor.withValues(alpha: 0.12);
         border = Border.all(color: theme.primaryColor, width: 1.5);
         break;
       case ButtonType.text:
         textColor = theme.primaryColor;
-        rippleColor = theme.primaryColor.withOpacity(0.12);
+        rippleColor = theme.primaryColor.withValues(alpha: 0.12);
         break;
       case ButtonType.destructive:
         backgroundColor = theme.errorColor;
         textColor = QColors.pureWhite;
-        rippleColor = QColors.pureWhite.withOpacity(0.3);
+        rippleColor = QColors.pureWhite.withValues(alpha: 0.3);
         break;
     }
 
@@ -321,8 +322,8 @@ class _MaterialIconButtonState extends State<MaterialIconButton> {
   Widget build(BuildContext context) {
     final theme = QThemeProvider.of(context);
     final color = widget.color ?? theme.primaryColor;
-    final bgColor = widget.backgroundColor ?? color.withOpacity(0.1);
-    final rippleColor = color.withOpacity(0.2);
+    final bgColor = widget.backgroundColor ?? color.withValues(alpha: 0.1);
+    final rippleColor = color.withValues(alpha: 0.2);
 
     return GestureDetector(
       onTapDown: widget.onPressed != null
@@ -352,7 +353,7 @@ class _MaterialIconButtonState extends State<MaterialIconButton> {
               onTap: _handleTap,
               borderRadius: _getBorderRadius(),
               splashColor: rippleColor,
-              highlightColor: rippleColor.withOpacity(0.5),
+              highlightColor: rippleColor.withValues(alpha: 0.5),
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -367,32 +368,7 @@ class _MaterialIconButtonState extends State<MaterialIconButton> {
                     Positioned(
                       right: -4,
                       top: -4,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: theme.errorColor,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: QColors.pureWhite,
-                            width: 1.5,
-                          ),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: Text(
-                          widget.badgeCount > 99
-                              ? '99+'
-                              : '${widget.badgeCount}',
-                          style: const TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: QColors.pureWhite,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                      child: QBadge(count: widget.badgeCount),
                     ),
                 ],
               ),
@@ -472,7 +448,7 @@ class _MaterialTextButtonState extends State<MaterialTextButton> {
     final color = widget.isDestructive
         ? theme.errorColor
         : (widget.color ?? theme.primaryColor);
-    final rippleColor = color.withOpacity(0.12);
+    final rippleColor = color.withValues(alpha: 0.12);
 
     return GestureDetector(
       onTapDown: widget.onPressed != null
@@ -498,7 +474,7 @@ class _MaterialTextButtonState extends State<MaterialTextButton> {
             onTap: _handleTap,
             borderRadius: BorderRadius.circular(8),
             splashColor: rippleColor,
-            highlightColor: rippleColor.withOpacity(0.5),
+            highlightColor: rippleColor.withValues(alpha: 0.5),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -596,9 +572,9 @@ class _MaterialFABState extends State<MaterialFAB> {
     final iconSize = _getIconSize();
     final bgColor = widget.backgroundColor ?? theme.primaryColor;
     final iconColor = widget.iconColor ?? QColors.pureWhite;
-    final rippleColor = iconColor.withOpacity(0.3);
+    final rippleColor = iconColor.withValues(alpha: 0.3);
 
-    Widget fabContent = GestureDetector(
+    final fabContent = GestureDetector(
       onTapDown: widget.onPressed != null
           ? (_) => setState(() => _isPressed = true)
           : null,
@@ -716,7 +692,7 @@ class _MaterialSegmentedButtonState extends State<MaterialSegmentedButton> {
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.textHint.withOpacity(0.2)),
+        border: Border.all(color: theme.textHint.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -740,7 +716,7 @@ class _MaterialSegmentedButtonState extends State<MaterialSegmentedButton> {
                 child: InkWell(
                   onTap: () => _handleTap(index),
                   borderRadius: BorderRadius.circular(10),
-                  splashColor: theme.primaryColor.withOpacity(0.2),
+                  splashColor: theme.primaryColor.withValues(alpha: 0.2),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,

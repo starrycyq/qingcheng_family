@@ -412,8 +412,21 @@ class QThemes {
     elegant,
   ];
 
-  static List<QThemeData> bySeries(String series) =>
-      all.where((t) => t.id == _seriesId(series)).toList();
-
-  static String _seriesId(String series) => series;
+  /// 按系列筛选主题
+  ///
+  /// [series] 系列标识：'seriesA'（原生）/ 'seriesB'（禅意）/ 'seriesC'（现代）
+  /// 四色品牌主题不属于任何系列，传入品牌 id 时返回对应单主题。
+  static List<QThemeData> bySeries(String series) {
+    const seriesThemeIds = {
+      'seriesA': ['qingcheng', 'cheng', 'shike'],
+      'seriesB': ['zen', 'modern', 'warm'],
+      'seriesC': ['fresh', 'tech', 'elegant'],
+    };
+    final ids = seriesThemeIds[series];
+    if (ids != null) {
+      return all.where((t) => ids.contains(t.id)).toList();
+    }
+    // 兼容直接传主题 id（如 bySeries('flame')）
+    return all.where((t) => t.id == series).toList();
+  }
 }

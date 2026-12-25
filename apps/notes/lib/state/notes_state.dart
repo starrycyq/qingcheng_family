@@ -147,7 +147,8 @@ class Note {
 
 class NotesState extends ChangeNotifier {
   static NotesState? _instance;
-  static NotesState get instance => _instance!;
+  static NotesState get instance => _instance ??
+      (throw StateError('NotesState 未初始化，请先调用 init()'));
 
   static const _storageKey = 'notes_list';
   static const _sortModeKey = 'notes_sort_mode';

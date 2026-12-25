@@ -103,12 +103,19 @@ await server.start();
 
 ### 原理
 
-利用 Android 的 **SharedUserId** 机制，所有家族应用共享同一个 `shared_preferences` 文件，通过约定的 key 格式实现请求/响应消息传递。
+每个家族应用声明一个 `IpcContentProvider`（authority = `{packageName}.ipc`，内部 SQLite 存储），
+通过 `ContentResolver` 跨进程读写 IPC 数据。
+
+> 早期方案曾基于 SharedUserId 共享 SharedPreferences，因谷歌对该用法有下架风险已废弃；
+> 现方案为每应用独立 ContentProvider，安全性更高。
+
+Provider 通过自定义 signature 级权限 `com.qingcheng.permission.IPC` 保护，
+仅同一签名（家族）的应用可读写，第三方应用无法访问 IPC 队列。
 
 存储 key 格式：
 - `ipc_req_{targetApp}` — 目标应用请求队列（JSON 数组）
-- `ipc_resp_{requestId}` — 单次请求响应
-- `ipc_evt_{type}` — 事件消息队列
+- `ipc_resp_{requestId}` — 单次请求响应（路由回**调用方**的 Provider）
+- `ipc_evt_{type}` — 事件消息队列（emit 时广播写入所有家族应用）
 - `ipc_reg_{appId}` — 应用注册信息
 
 ### 通信流程
@@ -118,10 +125,10 @@ App A (client)                    App B (server)
     │                                  │
     │  IpcClient.call('health', 'record_water', {ml: 250})
     │                                  │
-    ├── pushRequest → ipc_req_health ──┤
+    ├── pushRequest → A的Provider ────┤
     │                                  ├── pollRequests() 轮询发现
     │                                  ├── IpcHandler.handle()
-    │                                  ├── setResponse → ipc_resp_{id}
+    │                                  ├── setResponse → A的Provider（按 callerApp 路由）
     │                                  │
     │  ← consumeResponse(id) ─────────┤
     │                                  │
@@ -132,6 +139,7 @@ App A (client)                    App B (server)
 
 - 请求/响应均有**过期时间**（请求 5 分钟，响应 10 分钟），定期清理
 - 消费操作使用**写回空列表**替代删除 key，最小化并发窗口
+- 响应按 `callerApp` 路由回调用方 Provider，事件广播写入所有家族应用
 - `callChain` 支持链式调用，前一步结果可注入下一步
 - 超时自动抛出 `IpcTimeoutException`
 
@@ -236,8 +244,8 @@ void main() async {
 
 | 决策 | 选择 | 原因 |
 |------|------|------|
-| 进程管理 | SharedUserId 多 App | 用户按需安装，应用间独立但可协作 |
-| IPC 媒介 | SharedPreferences | 不依赖原生代码，纯 Dart 可测试 |
+| 进程间共享 | 每应用独立 ContentProvider + signature 权限 | SharedUserId 有谷歌下架风险；ContentProvider + 签名权限更安全 |
+| IPC 媒介 | ContentProvider (SQLite) | 不依赖 sharedUserId，跨应用安全可控 |
 | 能力标识符 | `[app:action]` 字符串 | 可解析、可嵌入 AI prompt |
 | 去中心化注册 | 每 App 独立声明 | 避免中心文件冲突，App 完全解耦 |
 | Monorepo | Melos | 共享包引用方便，统一版本管理 |

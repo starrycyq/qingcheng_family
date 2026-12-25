@@ -105,6 +105,9 @@ class BrainHttpServer {
   }
 
   /// GET /config → 返回当前配置
+  ///
+  /// 局域网监听接口，apiKey 必须脱敏返回，防止同网设备窃取密钥。
+  /// POST /config 的响应保留明文（agent 本机可信，且需要确认写入结果）。
   static Future<void> _handleGetConfig(HttpRequest request) async {
     // 从 brain_state 拿当前配置
     final config = _currentConfig;
@@ -112,7 +115,7 @@ class BrainHttpServer {
       _respond(request, 404, {'error': 'no config'});
       return;
     }
-    _respond(request, 200, _configToJson(config));
+    _respond(request, 200, _configToJson(config, maskApiKey: true));
   }
 
   /// POST /config → 接收新配置
@@ -148,10 +151,15 @@ class BrainHttpServer {
     _onConfigPosted = callback;
   }
 
-  static Map<String, dynamic> _configToJson(AiConfig config) {
+  static Map<String, dynamic> _configToJson(AiConfig config,
+      {bool maskApiKey = true}) {
+    final apiKey = config.apiKey;
     return {
       'provider': config.provider.name,
-      'apiKey': config.apiKey,
+      // 对外接口一律脱敏：key 长度 + 前缀，便于确认已配置而不泄露全文
+      'apiKey': maskApiKey && apiKey.isNotEmpty
+          ? '${apiKey.substring(0, apiKey.length > 8 ? 8 : apiKey.length)}...（${apiKey.length} 字符）'
+          : apiKey,
       'model': config.model,
       'baseUrl': config.baseUrl,
       'temperature': config.temperature,

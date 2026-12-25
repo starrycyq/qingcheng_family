@@ -9,7 +9,6 @@ import 'state/health_state.dart';
 import 'screens/today_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/profile_screen.dart';
-import 'screens/permissions_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

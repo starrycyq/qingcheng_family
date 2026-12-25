@@ -43,8 +43,11 @@ class IpcEventBus {
   static const _pollInterval = Duration(seconds: 1);
 
   /// 发布事件到所有家族应用
+  ///
+  /// 事件必须广播写入每个家族应用的 ContentProvider：订阅方各自轮询
+  /// 自己的 Provider，只写本应用会导致跨进程事件永远收不到。
   Future<void> emit(IpcEvent event) async {
-    await _queue.pushEvent(event.type, {
+    await _queue.broadcastEvent(event.type, {
       'type': event.type,
       'sourceApp': event.sourceApp,
       'data': event.data,

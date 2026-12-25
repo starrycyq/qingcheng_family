@@ -19,8 +19,8 @@ Future<void> main() async {
   await QingChengStorage.instance.init();
   QingChengStorage.instance.setCurrentAppId('com.qingcheng.myphone');
 
-  CapabilityRegistry.instance.register(MyphoneCallCapability());
-  CapabilityRegistry.instance.register(MyphoneSmsCapability());
+  CapabilityRegistry.instance.register(MyphoneShortcutCapability());
+  CapabilityRegistry.instance.register(MyphoneSystemCapability());
 
   // 注册到家族生态
   try {
@@ -115,7 +115,7 @@ class MainScreen extends StatelessWidget {
 }
 
 /// 能力注册 - 快捷入口能力
-class MyphoneCallCapability extends CapabilityHandler {
+class MyphoneShortcutCapability extends CapabilityHandler {
   @override
   String get app => 'myphone';
   @override
@@ -181,7 +181,7 @@ class MyphoneCallCapability extends CapabilityHandler {
 }
 
 /// 能力注册 - 系统信息能力
-class MyphoneSmsCapability extends CapabilityHandler {
+class MyphoneSystemCapability extends CapabilityHandler {
   @override
   String get app => 'myphone';
   @override

@@ -123,7 +123,8 @@ class DiscoverItem {
 /// 快搜全局状态 - 有大脑/无脑双路径
 class SearchState extends ChangeNotifier {
   static SearchState? _instance;
-  static SearchState get instance => _instance!;
+  static SearchState get instance => _instance ??
+      (throw StateError('SearchState 未初始化，请先调用 init()'));
 
   SearchState() {
     _instance = this;

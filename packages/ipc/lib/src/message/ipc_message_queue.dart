@@ -50,7 +50,9 @@ class IpcMessageQueue {
   /// 请求过期时间（5分钟）
   static const _requestExpiryMs = 5 * 60 * 1000;
 
-  /// 响应过期时间（10分钟）
+  /// 响应过期时间（10分钟）—— 响应为读后即删，过期清理由请求队列间接保障
+  // 保留常量供未来扩展清理逻辑
+  // ignore: unused_field
   static const _responseExpiryMs = 10 * 60 * 1000;
 
   /// 事件过期时间（5分钟）
@@ -108,12 +110,12 @@ class IpcMessageQueue {
     if (queue.isEmpty) return [];
 
     final consumed = queue.where((r) {
-      final ts = r['timestamp'] as int? ?? 0;
+      final ts = r['createdAt'] as int? ?? r['timestamp'] as int? ?? 0;
       return afterTimestamp != null ? ts > afterTimestamp : true;
     }).toList();
 
     final remaining = queue.where((r) {
-      final ts = r['timestamp'] as int? ?? 0;
+      final ts = r['createdAt'] as int? ?? r['timestamp'] as int? ?? 0;
       return afterTimestamp != null && ts <= afterTimestamp;
     }).toList();
     await _writeJsonList(ownPkg, key, remaining);
@@ -155,12 +157,19 @@ class IpcMessageQueue {
   }
 
   /// 写入响应（按 requestId + response map）
+  ///
+  /// 响应必须路由回**调用方**的 ContentProvider（而非本应用），
+  /// 否则调用方轮询自己的 Provider 永远读不到，导致跨进程调用必然超时。
   Future<void> setResponse(String requestId, Map<String, dynamic> response) async {
-    final ownPkg = _ownPackageName;
-    if (ownPkg == null) return;
+    final callerApp = response['callerApp'] as String?;
+    final targetPkg = callerApp != null ? _targetPackage(callerApp) : _ownPackageName;
+    if (targetPkg == null) {
+      debugPrint('[IpcMessageQueue] setResponse 无法路由响应: callerApp=$callerApp');
+      return;
+    }
     final key = 'ipc_resp_$requestId';
     await _channel.invokeMethod('writeKey', {
-      'targetPackage': ownPkg,
+      'targetPackage': targetPkg,
       'key': key,
       'value': jsonEncode(response),
     });
@@ -170,7 +179,7 @@ class IpcMessageQueue {
   // 事件
   // ============================================================
 
-  /// 推送事件
+  /// 推送事件（写入本应用 Provider，仅供本应用消费）
   Future<void> pushEvent(String type, Map<String, dynamic> eventJson) async {
     final ownPkg = _ownPackageName;
     if (ownPkg == null) return;
@@ -179,6 +188,27 @@ class IpcMessageQueue {
     queue.add(eventJson);
     _cleanExpiredEvents(queue);
     await _writeJsonList(ownPkg, key, queue);
+  }
+
+  /// 广播事件到所有家族应用
+  ///
+  /// 事件订阅方各自轮询自己的 ContentProvider，
+  /// 因此 emit 方必须把事件写入**每个**家族应用的 Provider，
+  /// 否则订阅方读自己的 Provider 永远收不到事件。
+  /// 未安装应用的写入会失败并静默跳过（try/catch）。
+  Future<void> broadcastEvent(String type, Map<String, dynamic> eventJson) async {
+    for (final entry in _appIdToPackage.entries) {
+      final pkg = entry.value;
+      final key = 'ipc_evt_$type';
+      try {
+        final queue = await _readJsonListAsync(pkg, key);
+        queue.add(eventJson);
+        _cleanExpiredEvents(queue);
+        await _writeJsonList(pkg, key, queue);
+      } catch (e) {
+        debugPrint('[IpcMessageQueue] 广播事件到 $pkg 失败: $e');
+      }
+    }
   }
 
   /// 轮询事件
@@ -301,11 +331,11 @@ class IpcMessageQueue {
     queue.removeWhere((e) => now - (e['timestamp_ms'] as int? ?? 0) > _eventExpiryMs);
   }
 
-  /// 生成唯一请求 ID
+  /// 生成唯一请求 ID（带 req_ 前缀，便于日志与 key 识别）
   static String generateId() {
     final ts = DateTime.now().millisecondsSinceEpoch;
     final r = Random();
-    return '${ts}_${r.nextInt(999999)}';
+    return 'req_${ts}_${r.nextInt(999999)}';
   }
 
   /// 读取并消费响应（读后删除）

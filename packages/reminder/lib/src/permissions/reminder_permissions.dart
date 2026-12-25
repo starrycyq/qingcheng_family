@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:permission_handler/permission_handler.dart' as perm_handler;
 
 /// 提醒权限管理器
 ///
@@ -243,8 +242,8 @@ class ReminderPermissions {
   /// 用于引导用户手动授权
   Future<bool> openAppSettings() async {
     try {
-      // 使用 perm_handler 前缀调用全局函数，避免递归调用自身
-      return await perm_handler.openAppSettings();
+      // permission_handler 全局函数直接调用
+      return await openAppSettings();
     } catch (e) {
       debugPrint('打开应用设置失败: $e');
       return false;
@@ -271,8 +270,6 @@ class ReminderPermissions {
         return '永久拒绝';
       case PermissionStatus.provisional:
         return '临时授权';
-      default:
-        return '未知';
     }
   }
 

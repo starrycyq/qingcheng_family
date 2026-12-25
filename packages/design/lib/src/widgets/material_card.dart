@@ -78,7 +78,7 @@ class _MaterialCardState extends State<MaterialCard> {
     final bgColor = widget.backgroundColor ?? theme.cardColor;
     final borderRadius = BorderRadius.circular(widget.borderRadius);
     final rippleColor =
-        widget.rippleColor ?? theme.primaryColor.withOpacity(0.12);
+        widget.rippleColor ?? theme.primaryColor.withValues(alpha: 0.12);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -116,7 +116,7 @@ class _MaterialCardState extends State<MaterialCard> {
                     onLongPress: widget.onLongPress,
                     borderRadius: borderRadius,
                     splashColor: rippleColor,
-                    highlightColor: rippleColor.withOpacity(0.5),
+                    highlightColor: rippleColor.withValues(alpha: 0.5),
                     child: Padding(
                       padding: widget.padding ?? const EdgeInsets.all(16),
                       child: widget.child,
@@ -189,7 +189,7 @@ class MaterialTitleCard extends StatelessWidget {
   Widget _buildHeader(QThemeData theme) {
     final textColor = useGradient ? QColors.pureWhite : theme.textPrimary;
     final subTextColor = useGradient
-        ? QColors.pureWhite.withOpacity(0.8)
+        ? QColors.pureWhite.withValues(alpha: 0.8)
         : theme.textSecondary;
 
     return Padding(
@@ -202,7 +202,7 @@ class MaterialTitleCard extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 gradient: useGradient ? null : theme.gradient,
-                color: useGradient ? QColors.pureWhite.withOpacity(0.2) : null,
+                color: useGradient ? QColors.pureWhite.withValues(alpha: 0.2) : null,
                 borderRadius: QRadii.smRadius,
               ),
               child: Icon(
@@ -276,10 +276,10 @@ class _MaterialResultCardState extends State<MaterialResultCard> {
   Widget build(BuildContext context) {
     final theme = QThemeProvider.of(context);
     final bgColor =
-        widget.backgroundColor ?? theme.successColor.withOpacity(0.05);
+        widget.backgroundColor ?? theme.successColor.withValues(alpha: 0.05);
     final hasGradient = widget.gradient != null;
 
-    Widget card = MaterialCard(
+    final card = MaterialCard(
       isResultCard: true,
       enableShadowAnimation: true,
       backgroundColor: hasGradient ? null : bgColor,
@@ -346,7 +346,7 @@ class MaterialStatCard extends StatelessWidget {
                   if (icon != null) ...[
                     Icon(
                       icon,
-                      color: QColors.pureWhite.withOpacity(0.9),
+                      color: QColors.pureWhite.withValues(alpha: 0.9),
                       size: 20,
                     ),
                     const SizedBox(width: 8),
@@ -354,7 +354,7 @@ class MaterialStatCard extends StatelessWidget {
                   Text(
                     label,
                     style: QTextStyles.labelMedium.copyWith(
-                      color: QColors.pureWhite.withOpacity(0.9),
+                      color: QColors.pureWhite.withValues(alpha: 0.9),
                     ),
                   ),
                 ],
@@ -366,7 +366,7 @@ class MaterialStatCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: QColors.pureWhite.withOpacity(0.2),
+                    color: QColors.pureWhite.withValues(alpha: 0.2),
                     borderRadius: QRadii.smRadius,
                   ),
                   child: Row(
@@ -406,7 +406,7 @@ class MaterialStatCard extends StatelessWidget {
                 Text(
                   unit!,
                   style: QTextStyles.labelLarge.copyWith(
-                    color: QColors.pureWhite.withOpacity(0.8),
+                    color: QColors.pureWhite.withValues(alpha: 0.8),
                   ),
                 ),
               ],
@@ -418,7 +418,7 @@ class MaterialStatCard extends StatelessWidget {
               borderRadius: QRadii.fullRadius,
               child: LinearProgressIndicator(
                 value: progress!.clamp(0.0, 1.0),
-                backgroundColor: QColors.pureWhite.withOpacity(0.2),
+                backgroundColor: QColors.pureWhite.withValues(alpha: 0.2),
                 valueColor: const AlwaysStoppedAnimation(QColors.pureWhite),
                 minHeight: 6,
               ),
@@ -427,7 +427,7 @@ class MaterialStatCard extends StatelessWidget {
             Text(
               '${(progress! * 100).toInt()}%',
               style: QTextStyles.labelSmall.copyWith(
-                color: QColors.pureWhite.withOpacity(0.8),
+                color: QColors.pureWhite.withValues(alpha: 0.8),
               ),
             ),
           ],
@@ -476,8 +476,8 @@ class MaterialListItem extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             onLongPress: onLongPress,
-            splashColor: theme.primaryColor.withOpacity(0.12),
-            highlightColor: theme.primaryColor.withOpacity(0.08),
+            splashColor: theme.primaryColor.withValues(alpha: 0.12),
+            highlightColor: theme.primaryColor.withValues(alpha: 0.08),
             child: Padding(
               padding:
                   padding ??
@@ -489,7 +489,7 @@ class MaterialListItem extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: iconColor.withOpacity(0.1),
+                        color: iconColor.withValues(alpha: 0.1),
                         borderRadius: QRadii.mdRadius,
                       ),
                       child: Icon(leadingIcon, color: iconColor, size: 22),
@@ -532,7 +532,7 @@ class MaterialListItem extends StatelessWidget {
             height: 1,
             indent: leadingIcon != null ? 74 : 16,
             endIndent: 16,
-            color: theme.textHint.withOpacity(0.15),
+            color: theme.textHint.withValues(alpha: 0.15),
           ),
       ],
     );
@@ -622,8 +622,8 @@ class _MaterialExpandableCardState extends State<MaterialExpandableCard>
         children: [
           InkWell(
             onTap: _toggleExpanded,
-            splashColor: theme.primaryColor.withOpacity(0.12),
-            highlightColor: theme.primaryColor.withOpacity(0.08),
+            splashColor: theme.primaryColor.withValues(alpha: 0.12),
+            highlightColor: theme.primaryColor.withValues(alpha: 0.08),
             child: Row(
               children: [
                 if (widget.leadingIcon != null) ...[
@@ -682,7 +682,7 @@ class _MaterialExpandableCardState extends State<MaterialExpandableCard>
             opacity: _expandAnimation,
             child: SizeTransition(
               sizeFactor: _expandAnimation,
-              axisAlignment: 0.0,
+              alignment: Alignment.center,
               child: Padding(
                 padding: widget.padding ?? const EdgeInsets.only(top: 12),
                 child: widget.expandedContent,
