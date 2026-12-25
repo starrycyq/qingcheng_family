@@ -49,6 +49,9 @@ void main() async {
     debugPrint('[health] State 初始化失败: $e');
   }
 
+  // brain 是家族核心组件，默认 AI 入口可用（未装 brain 时点击走本地降级）
+  healthState.setBrainAvailable(true);
+
   // 能力注册
   final registry = CapabilityRegistry.instance;
   registry.register(HealthWaterCapability(healthState));
