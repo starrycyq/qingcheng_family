@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <permission android:name="com.qingcheng.permission.IPC" android:protectionLevel="signature" />
+    <uses-permission android:name="com.qingcheng.permission.IPC"/
 
     <!-- 相机权限（camera 插件要求手动声明） -->
     <uses-permission android:name="android.permission.CAMERA"/>

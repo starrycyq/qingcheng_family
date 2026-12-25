@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <permission android:name="com.qingcheng.permission.IPC" android:protectionLevel="signature" />
+    <uses-permission android:name="com.qingcheng.permission.IPC"/
 
     <!-- 提醒系统所需权限 -->
     <!-- 通知权限 (Android 13+) -->
