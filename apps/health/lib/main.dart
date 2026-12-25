@@ -50,7 +50,6 @@ void main() async {
   }
 
   // brain 是家族核心组件，默认 AI 入口可用（未装 brain 时点击走本地降级）
-  healthState.setBrainAvailable(true);
 
   // 能力注册
   final registry = CapabilityRegistry.instance;
@@ -87,15 +86,8 @@ void main() async {
     debugPrint('[health] IPC 启动失败: $e');
   }
 
-  // 检测 brain 是否可用（决定是否显示 AI 入口）
-  try {
-    final discovery = IpcDiscovery(appId: 'health', packageName: 'com.qingcheng.health');
-    final apps = await discovery.discoverAll();
-    healthState.setBrainAvailable(apps.any((a) => a.appId == 'brain'));
-    debugPrint('[health] brain 检测: ${apps.any((a) => a.appId == 'brain') ? '可用' : '不可用'}');
-  } catch (e) {
-    debugPrint('[health] brain 检测失败: $e');
-  }
+  // brain 是家族核心组件，默认 AI 入口可用（未装 brain 时点击走本地降级）
+  healthState.setBrainAvailable(true);
 
   runApp(
     MultiProvider(
