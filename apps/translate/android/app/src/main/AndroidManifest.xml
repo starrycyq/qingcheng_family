@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <permission android:name="com.qingcheng.permission.IPC" android:protectionLevel="signature" />
-    <uses-permission android:name="com.qingcheng.permission.IPC"/
+    <uses-permission android:name="com.qingcheng.permission.IPC"/>
     <application
         android:label="qingcheng_translate"
         android:name="${applicationName}"
