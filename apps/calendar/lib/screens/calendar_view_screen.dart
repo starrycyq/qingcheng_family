@@ -78,9 +78,7 @@ class _CalendarViewScreenState extends State<CalendarViewScreen>
           bottomNavigationBar: _buildBottomNav(theme),
         ),
         if (_showBrainPage)
-          CalendarBrainPage(
-            onClose: () => setState(() => _showBrainPage = false),
-          ),
+          CalendarBrainPage(),
       ],
     );
   }

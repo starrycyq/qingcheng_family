@@ -78,9 +78,7 @@ class _NotesListScreenState extends State<NotesListScreen> {
           floatingActionButton: _buildFloatingButtons(state, theme),
         ),
         if (_showBrainPage)
-          NotesBrainPage(
-            onClose: () => setState(() => _showBrainPage = false),
-          ),
+          NotesBrainPage(),
       ],
     );
   }

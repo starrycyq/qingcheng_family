@@ -180,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         if (_showBrainPage)
-          NotesBrainPage(onClose: () => setState(() => _showBrainPage = false)),
+          NotesBrainPage(),
       ],
     );
   }
