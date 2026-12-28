@@ -52,6 +52,10 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
     } catch (e) {
       debugPrint('[HealthBrainPage] 加载历史失败: $e');
     }
+    // 异步加载完成后必须触发重建，否则 widget 先以空列表渲染，加载完也不刷新
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   /// 保存历史消息到 SharedPreferences
