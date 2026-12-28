@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 import 'package:design/design.dart';
 import 'package:capability/capability.dart';
 import 'package:ipc/ipc.dart';
@@ -26,7 +27,9 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
 
   final List<QBrainChatMessage> _messages = [];
   bool _isThinking = false;
+  bool _isListening = false;
   late final IpcClient _ipcClient;
+  final SpeechToText _speech = SpeechToText();
 
   @override
   void initState() {
@@ -160,6 +163,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
         ],
         chatPlaceholder: '问健康助手...',
         isThinking: _isThinking,
+        onVoiceInput: _startVoiceInput,
       ),
     );
   }
@@ -209,6 +213,39 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
     return response;
   }
 
+  /// 语音输入
+  Future<void> _startVoiceInput() async {
+    if (_isListening) {
+      await _speech.stop();
+      setState(() => _isListening = false);
+      return;
+    }
+    try {
+      final hasPermission = await _speech.initialize();
+      if (!hasPermission) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('需要麦克风权限才能语音输入')),
+          );
+        }
+        return;
+      }
+      setState(() => _isListening = true);
+      final result = await _speech.listen(
+          localeId: 'zh_CN',
+          listenMode: ListenMode.dictation);
+      final words = _speech.lastRecognizedWords;
+      if (result && words.isNotEmpty) {
+        final state = context.read<HealthState>();
+        await _handleMessage(words, state);
+      }
+    } catch (e) {
+      debugPrint('[HealthBrainPage] 语音输入失败: $e');
+    } finally {
+      if (mounted) setState(() => _isListening = false);
+    }
+  }
+
   /// 解析 AI 回复中的 [health:xxx] 能力标记，本进程执行
   ///
   /// 执行后剥离标签和结果日志，不显示给用户
@@ -225,11 +262,12 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
         final params = <String, dynamic>{};
         final tagMatch = RegExp(r'\[health:(\w+)(?::(\w+))?\]').firstMatch(response);
         if (tagMatch != null && tagMatch.group(1) == id.action) {
-          if (tagMatch.group(2) != null) {
+          final param = tagMatch.group(2);
+          if (param != null) {
             if (id.action == 'record_water') {
-              params['ml'] = int.tryParse(tagMatch.group(2)!) ?? 250;
+              params['ml'] = int.tryParse(param) ?? 250;
             } else if (id.action == 'record_weight') {
-              params['kg'] = double.tryParse(tagMatch.group(2)!) ?? 0;
+              params['kg'] = double.tryParse(param) ?? 0;
             }
           }
         }
@@ -251,7 +289,11 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
 
   /// 长期记忆：从 HealthState 提取用户画像，注入 context
   Map<String, dynamic> _buildHealthContext(HealthState state) {
+    final now = DateTime.now();
     final context = <String, dynamic>{
+      'current_date': '${now.year}年${now.month}月${now.day}日',
+      'current_time': '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
+      'weekday': '星期${['一','二','三','四','五','六','日'][now.weekday - 1]}',
       'today_water_ml': state.todayWater,
       'water_goal_ml': state.waterGoal,
       'water_progress': '${(state.waterProgress * 100).toInt()}%',

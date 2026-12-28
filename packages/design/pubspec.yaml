@@ -14,7 +14,6 @@ dependencies:
   provider: 6.1.5+1
   ipc:
     path: ../ipc
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

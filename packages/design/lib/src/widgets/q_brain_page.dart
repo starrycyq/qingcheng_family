@@ -60,6 +60,7 @@ class QBrainPage extends StatefulWidget {
     this.chatPlaceholder = '问AI助手...',
     this.isThinking = false,
     this.onCapabilityTap,
+    this.onVoiceInput,
   });
 
   /// 应用标题
@@ -88,6 +89,9 @@ class QBrainPage extends StatefulWidget {
 
   /// 能力标签点击回调
   final void Function(QBrainCapability capability)? onCapabilityTap;
+
+  /// 语音输入回调
+  final VoidCallback? onVoiceInput;
 
   @override
   State<QBrainPage> createState() => _QBrainPageState();
@@ -170,12 +174,13 @@ class _QBrainPageState extends State<QBrainPage>
                       ),
                     // 对话区
                     Flexible(
-                      child: QBrainChat(
-                        messages: widget.chatMessages,
-                        onSendMessage: widget.onSendMessage,
-                        suggestedActions: widget.suggestedActions,
-                        placeholder: widget.chatPlaceholder,
-                      ),
+              child: QBrainChat(
+                messages: widget.chatMessages,
+                onSendMessage: widget.onSendMessage,
+                suggestedActions: widget.suggestedActions,
+                placeholder: widget.chatPlaceholder,
+                onVoiceInput: widget.onVoiceInput,
+              ),
                     ),
                   ],
                 ),

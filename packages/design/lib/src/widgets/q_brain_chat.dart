@@ -39,6 +39,7 @@ class QBrainChat extends StatefulWidget {
     required this.onSendMessage,
     this.suggestedActions = const [],
     this.placeholder = '问AI助手...',
+    this.onVoiceInput,
   });
 
   /// 消息列表
@@ -52,6 +53,9 @@ class QBrainChat extends StatefulWidget {
 
   /// 输入框占位文本
   final String placeholder;
+
+  /// 语音输入回调（可选）
+  final VoidCallback? onVoiceInput;
 
   @override
   State<QBrainChat> createState() => _QBrainChatState();
@@ -292,6 +296,20 @@ class _QBrainChatState extends State<QBrainChat> {
             ),
           ),
           SizedBox(width: QSpacing.xs),
+          // 语音输入按钮
+          if (widget.onVoiceInput != null)
+            Container(
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                borderRadius: QRadii.mdRadius,
+                border: Border.all(color: theme.textHint.withValues(alpha: 0.15)),
+              ),
+              child: IconButton(
+                icon: Icon(Icons.mic, color: theme.primaryColor, size: 20),
+                onPressed: widget.onVoiceInput,
+              ),
+            ),
+          if (widget.onVoiceInput != null) SizedBox(width: QSpacing.xs),
           Container(
             decoration: BoxDecoration(
               gradient: theme.gradient,

@@ -56,6 +56,8 @@ void main() async {
   registry.register(HealthWaterCapability(healthState));
   registry.register(HealthWeightCapability(healthState));
   registry.register(HealthAnalyzeCapability(healthState));
+  registry.register(HealthMedicineCapability(healthState));
+  registry.register(HealthPeriodCapability(healthState));
 
   // IPC 注册（让 brain 能发现 health）
   try {
@@ -70,6 +72,8 @@ void main() async {
           const AppCapability(method: 'record_water', description: '记录饮水'),
           const AppCapability(method: 'record_weight', description: '记录体重'),
           const AppCapability(method: 'analyze', description: '健康数据分析'),
+          const AppCapability(method: 'record_medicine', description: '记录吃药'),
+          const AppCapability(method: 'record_period', description: '记录经期'),
         ],
       ),
     );
@@ -201,6 +205,59 @@ class HealthAnalyzeCapability extends CapabilityHandler {
       'weightRecords': state.weightRecords.length,
       'medicineCount': state.medicineReminders.length,
       'message': '健康数据分析完成',
+    });
+  }
+}
+
+/// 记录吃药打卡
+class HealthMedicineCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthMedicineCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'record_medicine',
+    description: '记录吃药',
+  );
+  @override
+  String get description => '记录吃药';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    final medicineId = params['medicineId'] as String?;
+    if (medicineId != null) {
+      await state.markMedicineTaken(medicineId, DateTime.now().toIso8601String());
+    }
+    return CapabilityResult.success({
+      'message': '已记录吃药打卡',
+      'totalReminders': state.medicineReminders.length,
+    });
+  }
+}
+
+/// 记录经期
+class HealthPeriodCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthPeriodCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'record_period',
+    description: '记录经期',
+  );
+  @override
+  String get description => '记录经期';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    await state.recordPeriodStart();
+    return CapabilityResult.success({
+      'message': '已记录经期开始',
+      'nextPeriod': state.periodReminder.predictNextPeriod(),
     });
   }
 }

@@ -74,16 +74,18 @@ class TodayScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                // 每日贴士
-                _CollapsibleCard(
-                  title: '每日贴士',
-                  icon: Icons.lightbulb,
-                  iconColor: theme.infoColor,
-                  defaultExpanded: false,
-                  summary: _getDailyTipPreview(),
-                  theme: theme,
-                  child: _buildDailyTipContent(theme),
-                ),
+                // 每日贴士（仅 brain 可用时显示，由 AI 生成定制化内容）
+                if (_brainAvailable(context)) ...[
+                  _CollapsibleCard(
+                    title: '每日贴士',
+                    icon: Icons.lightbulb,
+                    iconColor: theme.infoColor,
+                    defaultExpanded: false,
+                    summary: _getDailyTipPreview(),
+                    theme: theme,
+                    child: _buildDailyTipContent(theme),
+                  ),
+                ],
               ]),
             ),
           ),
