@@ -146,6 +146,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
         capabilities: _capabilities,
         chatMessages: _messages,
         onSendMessage: (msg) => _handleMessage(msg, state),
+        onCapabilityTap: (cap) => _handleMessage(cap.name, state),
         suggestedActions: const [
           '帮我记录250ml饮水',
           '今天喝水情况如何',
@@ -205,27 +206,28 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
   }
 
   /// 解析 AI 回复中的 [health:xxx] 能力标记，本进程执行
+  ///
+  /// 执行后剥离标签和结果日志，不显示给用户
   Future<String> _executeLocalCapabilities(String response, HealthState state) async {
     final ids = CapabilityIdentifier.parseAll(response);
     if (ids.isEmpty) return response;
 
     final registry = CapabilityRegistry.instance;
-    final buffer = StringBuffer(response);
 
     for (final id in ids) {
       if (id.app != 'health') continue;
       try {
-        final result = await registry.invokeCapability(
+        await registry.invokeCapability(
           CapabilityIdentifier(app: 'health', action: id.action, description: ''),
           {},
         );
-        buffer.writeln('\n[${id.action}] 结果: ${result.data ?? result.error ?? '已执行'}');
       } catch (e) {
-        buffer.writeln('\n[${id.action}] 执行失败: $e');
+        debugPrint('[HealthBrainPage] 能力执行失败 ${id.action}: $e');
       }
     }
 
-    return buffer.toString();
+    // 剥离 [health:xxx] 标签和 [action] 结果日志
+    return response.replaceAll(RegExp(r'\[health:\w+\]'), '').replaceAll(RegExp(r'\[\w+\] 结果:.*'), '').trim();
   }
 
   /// 长期记忆：从 HealthState 提取用户画像，注入 context

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/core.dart';
 import '../manager/q_theme_provider.dart';
@@ -194,6 +195,22 @@ class _QBrainChatState extends State<QBrainChat> {
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: isUser ? QColors.pureWhite : theme.primaryColor,
+                  ),
+                ),
+              ),
+            if (!msg.isStreaming)
+              Padding(
+                padding: const EdgeInsets.only(top: QSpacing.xxs),
+                child: GestureDetector(
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: msg.content));
+                  },
+                  child: Icon(
+                    isUser ? Icons.copy : Icons.copy,
+                    size: 12,
+                    color: isUser
+                        ? QColors.pureWhite.withValues(alpha: 0.6)
+                        : theme.textHint,
                   ),
                 ),
               ),

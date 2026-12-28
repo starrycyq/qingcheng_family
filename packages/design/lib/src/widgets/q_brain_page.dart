@@ -59,6 +59,7 @@ class QBrainPage extends StatefulWidget {
     this.suggestedActions = const [],
     this.chatPlaceholder = '问AI助手...',
     this.isThinking = false,
+    this.onCapabilityTap,
   });
 
   /// 应用标题
@@ -84,6 +85,9 @@ class QBrainPage extends StatefulWidget {
 
   /// AI是否正在思考
   final bool isThinking;
+
+  /// 能力标签点击回调
+  final void Function(QBrainCapability capability)? onCapabilityTap;
 
   @override
   State<QBrainPage> createState() => _QBrainPageState();
@@ -260,7 +264,11 @@ class _QBrainPageState extends State<QBrainPage>
   }
 
   Widget _buildCapabilityChip(QBrainCapability cap, QThemeData theme) {
-    return Container(
+    return GestureDetector(
+      onTap: widget.onCapabilityTap != null
+          ? () => widget.onCapabilityTap!(cap)
+          : null,
+      child: Container(
       padding: EdgeInsets.symmetric(
         horizontal: QSpacing.sm,
         vertical: QSpacing.xxs,
@@ -285,6 +293,7 @@ class _QBrainPageState extends State<QBrainPage>
             ),
           ),
         ],
+      ),
       ),
     );
   }
