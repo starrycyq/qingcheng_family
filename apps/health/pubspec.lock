@@ -33,6 +33,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "2.1.2"
+  brain_core:
+    dependency: "direct main"
+    description:
+      path: "../../packages/brain_core"
+      relative: true
+    source: path
+    version: "1.0.0"
   capability:
     dependency: "direct main"
     description:
@@ -476,6 +483,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "2.3.0"
+  permission:
+    dependency: "direct main"
+    description:
+      path: "../../packages/permission"
+      relative: true
+    source: path
+    version: "1.0.0"
   permission_handler:
     dependency: "direct main"
     description:
@@ -584,6 +598,13 @@ packages:
     dependency: "direct main"
     description:
       path: "../../packages/reminder"
+      relative: true
+    source: path
+    version: "1.0.0"
+  reminder_engine:
+    dependency: "direct main"
+    description:
+      path: "../../packages/reminder_engine"
       relative: true
     source: path
     version: "1.0.0"

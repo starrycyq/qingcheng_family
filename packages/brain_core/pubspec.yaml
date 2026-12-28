@@ -1,0 +1,30 @@
+name: brain_core
+description: 清诚家族 BrainPage 全流程装配 - IPC连接/system prompt/context/历史持久化/能力解析执行
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  shared_preferences: 2.5.5
+  design:
+    path: ../design
+  capability:
+    path: ../capability
+  ipc:
+    path: ../ipc
+  storage:
+    path: ../storage
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true

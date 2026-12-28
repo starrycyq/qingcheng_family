@@ -13,6 +13,18 @@
     <!-- 震动权限 -->
     <uses-permission android:name="android.permission.VIBRATE"/>
 
+    <!-- 麦克风权限（语音输入） -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
+    <!-- 护眼提醒：WiFi 断连 -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+
+    <!-- 护眼提醒：屏幕调暗 -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+
+    <!-- 勿扰模式 -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY"/>
+
     <!-- 前台服务权限 (用于久坐提醒等持续提醒) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH"/>

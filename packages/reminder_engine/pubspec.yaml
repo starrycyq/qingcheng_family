@@ -1,0 +1,23 @@
+name: reminder_engine
+description: 清诚家族统一提醒引擎 - 震动/WiFi断连/屏幕调暗/勿扰模式/前台服务，permission 的上层能力封装
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  permission:
+    path: ../permission
+  flutter_local_notifications: ^17.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true

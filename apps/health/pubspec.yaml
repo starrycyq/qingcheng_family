@@ -21,6 +21,12 @@ dependencies:
     path: ../../packages/ipc
   reminder:
     path: ../../packages/reminder
+  permission:
+    path: ../../packages/permission
+  reminder_engine:
+    path: ../../packages/reminder_engine
+  brain_core:
+    path: ../../packages/brain_core
   workmanager: ^0.10.10
   permission_handler: ^11.3.0
   uuid: 4.5.3
