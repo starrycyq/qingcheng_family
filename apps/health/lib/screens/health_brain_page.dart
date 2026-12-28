@@ -1,11 +1,18 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:design/design.dart';
 import 'package:capability/capability.dart';
 import 'package:ipc/ipc.dart';
 import '../state/health_state.dart';
 
 /// 健康AI大脑面板 - 通过 IPC 调用清诚AI大脑
+///
+/// 单会话记忆分层：
+/// - 短期：最近 ~20 条消息直接传给 AI
+/// - 中期：超过 20 条时旧消息压缩为摘要，替换旧消息
+/// - 长期：从 HealthState 提取用户画像，注入 context
 class HealthBrainPage extends StatefulWidget {
   const HealthBrainPage({super.key});
 
@@ -14,6 +21,9 @@ class HealthBrainPage extends StatefulWidget {
 }
 
 class _HealthBrainPageState extends State<HealthBrainPage> {
+  static const _storageKey = 'health_brain_messages';
+  static const _maxRecentMessages = 20;
+
   final List<QBrainChatMessage> _messages = [];
   bool _isThinking = false;
   late final IpcClient _ipcClient;
@@ -22,6 +32,61 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
   void initState() {
     super.initState();
     _ipcClient = IpcClient(appId: 'health', packageName: 'com.qingcheng.health');
+    _loadHistory();
+  }
+
+  /// 从 SharedPreferences 加载历史消息
+  Future<void> _loadHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final json = prefs.getString(_storageKey);
+      if (json != null) {
+        final list = jsonDecode(json) as List<dynamic>;
+        _messages.addAll(
+          list.map((e) => QBrainChatMessage(
+            content: e['content'] as String,
+            isUser: e['isUser'] as bool,
+          )),
+        );
+      }
+    } catch (e) {
+      debugPrint('[HealthBrainPage] 加载历史失败: $e');
+    }
+  }
+
+  /// 保存历史消息到 SharedPreferences
+  Future<void> _saveHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final json = jsonEncode(_messages.map((m) => {
+        'content': m.content,
+        'isUser': m.isUser,
+      }).toList());
+      await prefs.setString(_storageKey, json);
+    } catch (e) {
+      debugPrint('[HealthBrainPage] 保存历史失败: $e');
+    }
+  }
+
+  /// 中期记忆压缩：超过阈值时把旧消息压缩为摘要
+  void _compressIfNeeded() {
+    if (_messages.length <= _maxRecentMessages) return;
+
+    // 取前 1/3 的旧消息压缩为摘要，保留后 2/3 作为短期记忆
+    final compressCount = _maxRecentMessages ~/ 3;
+    final oldMessages = _messages.take(compressCount).toList();
+    final recentMessages = _messages.skip(compressCount).toList();
+
+    final buffer = StringBuffer('【之前的对话摘要】\n');
+    for (final m in oldMessages) {
+      buffer.write('${m.isUser ? "用户" : "AI"}：${m.content}\n');
+    }
+    buffer.write('\n（以上为压缩的历史记录，以下为最近对话）\n');
+
+    _messages
+      ..clear()
+      ..add(QBrainChatMessage(content: buffer.toString(), isUser: false))
+      ..addAll(recentMessages);
   }
 
   List<QBrainCapability> get _capabilities {
@@ -103,7 +168,6 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
 
     String response;
     try {
-      // 通过 IPC 调用清诚AI大脑
       final healthContext = _buildHealthContext(state);
       debugPrint('[HealthBrainPage] 调用 brain ask: $msg');
       final ipcResponse = await _ipcClient.call(
@@ -120,19 +184,21 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
 
       if (ipcResponse.success && ipcResponse.data is Map) {
         response = ipcResponse.data['answer'] as String? ?? 'AI大脑返回了空结果';
-        // 解析 AI 回复中的 [health:xxx] 能力标记，本进程执行
         response = await _executeLocalCapabilities(response, state);
       } else {
         response = ipcResponse.error ?? 'AI大脑调用失败，请确保已配置API Key。';
       }
     } catch (e) {
-      // IPC 调用失败时的本地降级处理
       response = await _localFallback(msg, state);
     }
 
     setState(() {
       _isThinking = false;
       _messages.add(QBrainChatMessage(content: response, isUser: false));
+      // 中期记忆压缩
+      _compressIfNeeded();
+      // 持久化
+      _saveHistory();
     });
 
     return response;
@@ -162,7 +228,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
     return buffer.toString();
   }
 
-  /// 构建健康数据上下文，传给AI分析
+  /// 长期记忆：从 HealthState 提取用户画像，注入 context
   Map<String, dynamic> _buildHealthContext(HealthState state) {
     final context = <String, dynamic>{
       'today_water_ml': state.todayWater,
@@ -191,7 +257,6 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
   Future<String> _localFallback(String msg, HealthState state) async {
     await Future.delayed(const Duration(milliseconds: 300));
 
-    // 简单的本地指令处理（IPC失败时降级使用）
     if (msg.contains('记录饮水') ||
         (msg.contains('喝水') && RegExp(r'\d+').hasMatch(msg))) {
       return _handleRecordWater(msg, state);
