@@ -217,17 +217,32 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
     for (final id in ids) {
       if (id.app != 'health') continue;
       try {
+        // 从标签中提取参数（如 [health:record_water:250] → ml=250）
+        final params = <String, dynamic>{};
+        final tagMatch = RegExp(r'\[health:(\w+)(?::(\w+))?\]').firstMatch(response);
+        if (tagMatch != null && tagMatch.group(1) == id.action) {
+          if (tagMatch.group(2) != null) {
+            if (id.action == 'record_water') {
+              params['ml'] = int.tryParse(tagMatch.group(2)!) ?? 250;
+            } else if (id.action == 'record_weight') {
+              params['kg'] = double.tryParse(tagMatch.group(2)!) ?? 0;
+            }
+          }
+        }
         await registry.invokeCapability(
           CapabilityIdentifier(app: 'health', action: id.action, description: ''),
-          {},
+          params,
         );
       } catch (e) {
         debugPrint('[HealthBrainPage] 能力执行失败 ${id.action}: $e');
       }
     }
 
-    // 剥离 [health:xxx] 标签和 [action] 结果日志
-    return response.replaceAll(RegExp(r'\[health:\w+\]'), '').replaceAll(RegExp(r'\[\w+\] 结果:.*'), '').trim();
+    // 剥离 [health:xxx] 和 [health:xxx:param] 标签
+    return response
+        .replaceAll(RegExp(r'\[health:\w+(?::\w+)?\]'), '')
+        .replaceAll(RegExp(r'\[\w+\] 结果:.*'), '')
+        .trim();
   }
 
   /// 长期记忆：从 HealthState 提取用户画像，注入 context

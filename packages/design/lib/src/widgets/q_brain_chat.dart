@@ -201,12 +201,19 @@ class _QBrainChatState extends State<QBrainChat> {
             if (!msg.isStreaming)
               Padding(
                 padding: const EdgeInsets.only(top: QSpacing.xxs),
-                child: GestureDetector(
+                child: InkWell(
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: msg.content));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('已复制'),
+                        duration: Duration(seconds: 1),
+                      ),
+                    );
                   },
+                  borderRadius: BorderRadius.circular(8),
                   child: Icon(
-                    isUser ? Icons.copy : Icons.copy,
+                    Icons.copy,
                     size: 12,
                     color: isUser
                         ? QColors.pureWhite.withValues(alpha: 0.6)
