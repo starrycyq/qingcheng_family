@@ -33,6 +33,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "2.1.2"
+  brain_core:
+    dependency: "direct main"
+    description:
+      path: "../../packages/brain_core"
+      relative: true
+    source: path
+    version: "1.0.0"
   capability:
     dependency: "direct main"
     description:

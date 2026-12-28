@@ -29,6 +29,8 @@ dependencies:
     path: ../../packages/engine_bridge
   ipc:
     path: ../../packages/ipc
+  keepalive:
+    path: ../../packages/keepalive
 
 dev_dependencies:
   flutter_test:

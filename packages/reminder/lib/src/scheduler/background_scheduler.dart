@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:workmanager/workmanager.dart';
+import 'package:reminder_engine/reminder_engine.dart';
 import '../models/reminder_config.dart';
 import '../models/reminder_type.dart';
 import '../notifications/local_notifications.dart';
@@ -52,14 +54,32 @@ class BackgroundScheduler {
         }
       }
 
-      // 发送通知
-      await LocalNotifications.instance.showNotification(
-        id: config.type.index + 1,
-        title: config.title.isNotEmpty ? config.title : config.type.defaultTitle,
-        body: config.body.isNotEmpty ? config.body : config.type.defaultBody,
-        config: config,
-        payload: jsonEncode({'type': config.type.id}),
-      );
+      // 发送通知 + 系统级能力（震动/WiFi/屏幕/勿扰）
+      final caps = ReminderCapabilities.instance;
+      final isEye = config.type == ReminderType.EYE;
+      final isSit = config.type == ReminderType.SIT;
+
+      if (isEye) {
+        // 护眼提醒：断 WiFi + 调暗屏幕 + 震动 + 通知
+        await caps.eyeBreakReminder(
+          message: config.body.isNotEmpty ? config.body : '该休息眼睛了',
+        );
+      } else if (isSit) {
+        // 久坐提醒：震动 + 通知
+        await caps.sitReminder(
+          message: config.body.isNotEmpty ? config.body : '该起来活动一下了',
+        );
+      } else {
+        // 吃药/睡眠/经期：震动 + 通知
+        await caps.vibrate(pattern: Int64List.fromList([0, 500, 200, 500]));
+        await LocalNotifications.instance.showNotification(
+          id: config.type.index + 1,
+          title: config.title.isNotEmpty ? config.title : config.type.defaultTitle,
+          body: config.body.isNotEmpty ? config.body : config.type.defaultBody,
+          config: config,
+          payload: jsonEncode({'type': config.type.id}),
+        );
+      }
     }
   }
 

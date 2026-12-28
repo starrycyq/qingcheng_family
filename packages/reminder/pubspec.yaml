@@ -28,6 +28,8 @@ dependencies:
     path: ../native
   storage:
     path: ../storage
+  reminder_engine:
+    path: ../reminder_engine
 
 dev_dependencies:
   flutter_test:

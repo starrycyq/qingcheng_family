@@ -21,6 +21,8 @@ dependencies:
     path: ../../packages/engine_bridge
   ipc:
     path: ../../packages/ipc
+  brain_core:
+    path: ../../packages/brain_core
   uuid: 4.5.3
 
 dev_dependencies:

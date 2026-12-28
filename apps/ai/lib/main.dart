@@ -10,6 +10,7 @@ import 'package:ipc/ipc.dart';
 import 'package:storage/storage.dart';
 import 'package:engine_bridge/engine_bridge.dart'
     hide AppSpecificConfigs;
+import 'package:keepalive/keepalive.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'state/brain_state.dart';
@@ -44,6 +45,12 @@ void main() async {
     final ipcServer = IpcServer(appId: 'brain', packageName: 'com.qingcheng.brain');
     ipcServer.register(BrainAskIpcHandler(ai, registry));
     await ipcServer.start();
+
+    // 前台服务保活：防止系统 Doze/待机杀掉 brain 进程，IPC 轮询停摆
+    await KeepaliveService.start(
+      notificationTitle: '清诚 AI',
+      notificationText: '正在运行，点击打开',
+    );
 
     // 应用发现：注册应用元信息
     final discovery = IpcDiscovery(appId: 'brain', packageName: 'com.qingcheng.brain');

@@ -23,6 +23,8 @@ dependencies:
     path: ../../packages/storage
   ipc:
     path: ../../packages/ipc
+  brain_core:
+    path: ../../packages/brain_core
 
 dev_dependencies:
   flutter_test:

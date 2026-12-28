@@ -339,6 +339,13 @@ packages:
       url: "https://pub.flutter-io.cn"
     source: hosted
     version: "4.12.0"
+  keepalive:
+    dependency: "direct main"
+    description:
+      path: "../../packages/keepalive"
+      relative: true
+    source: path
+    version: "1.0.0"
   leak_tracker:
     dependency: transitive
     description:
