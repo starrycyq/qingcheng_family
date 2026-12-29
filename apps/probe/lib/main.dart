@@ -389,17 +389,13 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
   /// 测试13：权限全集（15 个 app 的权限去重，逐个请求）
   Future<void> _testAllPermissions() => _run('PERM', '权限全集', () async {
         final permMap = <String, Permission>{
+          // 只测运行时权限（普通权限如 CHANGE_WIFI_STATE 安装即授予，不进授权流程）
           'POST_NOTIFICATIONS': Permission.notification,
-          'SCHEDULE_EXACT_ALARM': Permission.scheduleExactAlarm,
           'RECORD_AUDIO': Permission.microphone,
-          'CHANGE_WIFI_STATE': Permission.nearbyWifiDevices,
-          'ACCESS_WIFI_STATE': Permission.nearbyWifiDevices,
-          'WRITE_SETTINGS': Permission.manageExternalStorage,
           'ACCESS_NOTIFICATION_POLICY': Permission.accessNotificationPolicy,
           'CAMERA': Permission.camera,
-          'READ_EXTERNAL_STORAGE': Permission.storage,
-          'WRITE_EXTERNAL_STORAGE': Permission.storage,
           'READ_MEDIA_IMAGES': Permission.photos,
+          'READ_EXTERNAL_STORAGE': Permission.storage,
           'ACCESS_FINE_LOCATION': Permission.location,
           'ACCESS_COARSE_LOCATION': Permission.location,
           'BLUETOOTH_SCAN': Permission.bluetoothScan,
