@@ -51,10 +51,11 @@ class IpcContentProvider : ContentProvider() {
 
         override fun onOpen(db: SQLiteDatabase) {
             super.onOpen(db)
-            // 根因修复：Android 默认 WAL 模式，SQLite 官方明确不支持多进程访问——
-            // 跨进程写入后，本进程连接读不到新数据（health/probe 写 brain 的请求
-            // brain 轮询读到空队列，IPC 必然超时）。改为 TRUNCATE 模式保证跨进程可见。
-            db.execSQL("PRAGMA journal_mode=TRUNCATE")
+            // 注意：不要在这里执行 PRAGMA journal_mode=TRUNCATE——实测会破坏
+            // Android SQLiteDatabase 的连接状态，导致后续 query 全部报
+            // "Queries can be performed using SQLiteDatabase query or rawQuery"。
+            // Android 9+ 的兼容性 WAL 已按单连接/进程管理，跨进程可见性靠调用方
+            // 重试机制（ipc_message_queue._invoke）兜底。
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldV: Int, newV: Int) {
