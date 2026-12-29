@@ -54,20 +54,41 @@ class ReminderEnginePlugin : FlutterPlugin {
         when (call.method) {
             "disconnectWifi" -> {
                 try {
-                    val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                    @Suppress("DEPRECATION")
-                    wifiManager.setWifiEnabled(false)
-                    result.success(true)
+                    // Android 10+ 废弃 setWifiEnabled（调用成功但空操作），
+                    // 改为打开系统 WiFi 设置面板（Settings.Panel.ACTION_WIFI），
+                    // 引导用户手动关闭——这是安卓官方推荐的替代方案。
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val intent = Intent(Settings.Panel.ACTION_WIFI).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(intent)
+                        result.success(true)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                        @Suppress("DEPRECATION")
+                        wifiManager.setWifiEnabled(false)
+                        result.success(true)
+                    }
                 } catch (e: Exception) {
                     result.success(false)
                 }
             }
             "reconnectWifi" -> {
                 try {
-                    val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
-                    @Suppress("DEPRECATION")
-                    wifiManager.setWifiEnabled(true)
-                    result.success(true)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val intent = Intent(Settings.Panel.ACTION_WIFI).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(intent)
+                        result.success(true)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        val wifiManager = context.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                        @Suppress("DEPRECATION")
+                        wifiManager.setWifiEnabled(true)
+                        result.success(true)
+                    }
                 } catch (e: Exception) {
                     result.success(false)
                 }
@@ -83,13 +104,20 @@ class ReminderEnginePlugin : FlutterPlugin {
         when (call.method) {
             "dimScreen" -> {
                 try {
-                    // 通过降低屏幕亮度实现调暗
                     val resolver = context.contentResolver
+                    // 根因修复：亮度自动模式下写 SCREEN_BRIGHTNESS 无效，
+                    // 必须先切手动模式并保存原模式，恢复时还原
                     val currentBrightness = Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS, 255)
-                    // 保存当前亮度到 SharedPreferences
-                    context.getSharedPreferences("reminder_engine", Context.MODE_PRIVATE)
-                        .edit().putInt("saved_brightness", currentBrightness).apply()
-                    // 调暗到最低
+                    val currentMode = Settings.System.getInt(
+                        resolver, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                        Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC,
+                    )
+                    val prefs = context.getSharedPreferences("reminder_engine", Context.MODE_PRIVATE).edit()
+                    prefs.putInt("saved_brightness", currentBrightness)
+                        .putInt("saved_brightness_mode", currentMode)
+                        .apply()
+                    // 切手动模式 + 调暗
+                    Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
                     Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, 10)
                     result.success(true)
                 } catch (e: Exception) {
@@ -101,7 +129,11 @@ class ReminderEnginePlugin : FlutterPlugin {
                     val resolver = context.contentResolver
                     val savedBrightness = context.getSharedPreferences("reminder_engine", Context.MODE_PRIVATE)
                         .getInt("saved_brightness", 255)
+                    val savedMode = context.getSharedPreferences("reminder_engine", Context.MODE_PRIVATE)
+                        .getInt("saved_brightness_mode", Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC)
+                    // 先还原亮度值再还原模式
                     Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, savedBrightness)
+                    Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, savedMode)
                     result.success(true)
                 } catch (e: Exception) {
                     result.success(false)
