@@ -349,8 +349,8 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
         await Future<void>.delayed(const Duration(seconds: 1));
         final dimmed = await _sysChannel.invokeMethod<int>('getBrightness');
         _log.log('SYS', '调暗后亮度=$dimmed ${dimmed != null && dimmed < (before ?? 255) ? "✅ 真的变暗了" : "❌ 没变暗"}');
-        await _log.timed('SYS', 'setBrightness=$before（恢复）',
-            () => _sysChannel.invokeMethod('setBrightness', {'value': before ?? 255}));
+        await _log.timed('SYS', 'restoreBrightness（恢复亮度+模式）',
+            () => _sysChannel.invokeMethod('restoreBrightness'));
         await Future<void>.delayed(const Duration(seconds: 1));
         final restored = await _sysChannel.invokeMethod<int>('getBrightness');
         _log.log('SYS', '恢复后亮度=$restored ${restored == before ? "✅ 恢复成功" : "❌ 没恢复"}');

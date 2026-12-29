@@ -56,10 +56,37 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     // 直接设置亮度（不经过 reminder_engine，验证底层通路）
+                    // 和 dimScreen 一样：先切手动模式（自动模式下写亮度无效）
                     "setBrightness" -> {
                         try {
                             val v = call.argument<Int>("value") ?: 100
-                            Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, v)
+                            val resolver = contentResolver
+                            val currentMode = Settings.System.getInt(
+                                resolver, Settings.System.SCREEN_BRIGHTNESS_MODE,
+                                Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC,
+                            )
+                            val prefs = getSharedPreferences("probe_brightness", Context.MODE_PRIVATE).edit()
+                            prefs.putInt("saved_brightness", Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS, 255))
+                                .putInt("saved_brightness_mode", currentMode)
+                                .apply()
+                            if (currentMode == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) {
+                                Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+                            }
+                            Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, v)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("brightness", e.message, null)
+                        }
+                    }
+                    // 恢复亮度+模式（setBrightness 切了手动模式，需要还原）
+                    "restoreBrightness" -> {
+                        try {
+                            val resolver = contentResolver
+                            val prefs = getSharedPreferences("probe_brightness", Context.MODE_PRIVATE)
+                            val savedBrightness = prefs.getInt("saved_brightness", 255)
+                            val savedMode = prefs.getInt("saved_brightness_mode", Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC)
+                            Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS, savedBrightness)
+                            Settings.System.putInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE, savedMode)
                             result.success(true)
                         } catch (e: Exception) {
                             result.error("brightness", e.message, null)
