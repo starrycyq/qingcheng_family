@@ -11,8 +11,8 @@ import androidx.core.app.NotificationCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.MethodChannel
 import com.qingcheng.ipc.IpcPlugin
-import com.qingcheng.reminder_engine.ReminderEnginePlugin
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -21,8 +21,7 @@ class MainActivity : FlutterActivity() {
         // IPC 插件（跨进程 ContentProvider 通道）
         flutterEngine.plugins.add(IpcPlugin())
 
-        // 提醒引擎插件（WiFi / 屏幕亮度 / 勿扰 三个 MethodChannel）
-        ReminderEnginePlugin().configureFlutterEngine(flutterEngine, this)
+        // ReminderEnginePlugin 由 GeneratedPluginRegistrant 自动注册（标准 FlutterPlugin）
 
         // keepalive 前台服务通道
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.qingcheng.keepalive/service")

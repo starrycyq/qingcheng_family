@@ -1,49 +1,56 @@
 package com.qingcheng.reminder_engine
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.provider.Settings
-import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import androidx.core.app.NotificationCompat
 
 /// ReminderEngine Plugin - 系统级提醒能力
+///
+/// 标准 FlutterPlugin：由 GeneratedPluginRegistrant 自动注册，
+/// 任何依赖 reminder_engine 的 app 无需手动注册。
 ///
 /// MethodChannels:
 /// - com.qingcheng.reminder_engine/wifi: disconnectWifi / reconnectWifi
 /// - com.qingcheng.reminder_engine/screen: dimScreen / restoreScreen
 /// - com.qingcheng.reminder_engine/dnd: enableDoNotDisturb / disableDoNotDisturb
-class ReminderEnginePlugin {
+class ReminderEnginePlugin : FlutterPlugin {
     companion object {
         private const val CHANNEL_WIFI = "com.qingcheng.reminder_engine/wifi"
         private const val CHANNEL_SCREEN = "com.qingcheng.reminder_engine/screen"
         private const val CHANNEL_DND = "com.qingcheng.reminder_engine/dnd"
     }
 
-    fun configureFlutterEngine(engine: FlutterEngine, context: Context) {
-        MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL_WIFI)
-            .setMethodCallHandler { call, result ->
-                handleWifi(call, result, context)
-            }
+    private var context: Context? = null
 
-        MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL_SCREEN)
-            .setMethodCallHandler { call, result ->
-                handleScreen(call, result, context)
-            }
+    override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context = binding.applicationContext
+        val messenger = binding.binaryMessenger
 
-        MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL_DND)
-            .setMethodCallHandler { call, result ->
-                handleDnd(call, result, context)
-            }
+        MethodChannel(messenger, CHANNEL_WIFI)
+            .setMethodCallHandler { call, result -> handleWifi(call, result) }
+
+        MethodChannel(messenger, CHANNEL_SCREEN)
+            .setMethodCallHandler { call, result -> handleScreen(call, result) }
+
+        MethodChannel(messenger, CHANNEL_DND)
+            .setMethodCallHandler { call, result -> handleDnd(call, result) }
     }
+
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context = null
+    }
+
+    private fun ctx(): Context = context!!
 
     // ==================== WiFi ====================
 
-    private fun handleWifi(call: MethodCall, result: MethodChannel.Result, context: Context) {
+    private fun handleWifi(call: MethodCall, result: MethodChannel.Result) {
+        val context = ctx()
         when (call.method) {
             "disconnectWifi" -> {
                 try {
@@ -71,7 +78,8 @@ class ReminderEnginePlugin {
 
     // ==================== Screen ====================
 
-    private fun handleScreen(call: MethodCall, result: MethodChannel.Result, context: Context) {
+    private fun handleScreen(call: MethodCall, result: MethodChannel.Result) {
+        val context = ctx()
         when (call.method) {
             "dimScreen" -> {
                 try {
@@ -105,7 +113,8 @@ class ReminderEnginePlugin {
 
     // ==================== Do Not Disturb ====================
 
-    private fun handleDnd(call: MethodCall, result: MethodChannel.Result, context: Context) {
+    private fun handleDnd(call: MethodCall, result: MethodChannel.Result) {
+        val context = ctx()
         when (call.method) {
             "enableDoNotDisturb" -> {
                 try {
