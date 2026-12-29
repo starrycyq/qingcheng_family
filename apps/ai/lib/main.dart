@@ -47,10 +47,14 @@ void main() async {
     await ipcServer.start();
 
     // 前台服务保活：防止系统 Doze/待机杀掉 brain 进程，IPC 轮询停摆
-    await KeepaliveService.start(
-      notificationTitle: '清诚 AI',
-      notificationText: '正在运行，点击打开',
-    );
+    try {
+      await KeepaliveService.start(
+        notificationTitle: '清诚 AI',
+        notificationText: '正在运行，点击打开',
+      );
+    } catch (e) {
+      debugPrint('[brain] 保活启动失败: $e');
+    }
 
     // 应用发现：注册应用元信息
     final discovery = IpcDiscovery(appId: 'brain', packageName: 'com.qingcheng.brain');
