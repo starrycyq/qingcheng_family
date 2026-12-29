@@ -1,0 +1,41 @@
+name: probe
+description: 清诚探针 - 共享包全链路测试台
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.11.3 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: 6.1.5+1
+  shared_preferences: ^2.3.0
+  path_provider: ^2.1.0
+  design:
+    path: ../../packages/design
+  capability:
+    path: ../../packages/capability
+  storage:
+    path: ../../packages/storage
+  ipc:
+    path: ../../packages/ipc
+  ai_sdk:
+    path: ../../packages/ai_sdk
+  brain_core:
+    path: ../../packages/brain_core
+  keepalive:
+    path: ../../packages/keepalive
+  permission:
+    path: ../../packages/permission
+  reminder_engine:
+    path: ../../packages/reminder_engine
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: 6.0.0
+
+flutter:
+  uses-material-design: true
