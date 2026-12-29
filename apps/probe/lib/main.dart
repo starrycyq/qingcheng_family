@@ -419,6 +419,19 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
         _log.log('PERM', '❌ 被拒/未授予 ${denied.length}：${denied.join(",")}');
       });
 
+  /// 测试16：前台服务定时提醒（keepalive 服务进程内 Handler 计时，华为冻结不了前台服务）
+  Future<void> _testForegroundSchedule() => _run('REMINDER', '前台定时提醒', () async {
+        _log.log('REMINDER', '启动前台服务 + 5 秒 Handler 计时（服务进程不被冻结）');
+        final ok = await _log.timed('REMINDER', 'scheduleInForeground（5秒后服务进程发通知）',
+            () => _sysChannel.invokeMethod('scheduleInForeground', {
+              'delayMs': 5000,
+              'title': '探针前台定时提醒',
+              'body': '这是前台服务驱动的定时通知',
+            }));
+        _log.log('REMINDER', '调度结果=$ok（请 5 秒后看通知栏，此时可以切走其他 app）');
+        await Future<void>.delayed(const Duration(seconds: 8));
+      });
+
   /// ==================== UI ====================
 
   @override
@@ -566,6 +579,8 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
                 _testRingtones),
             btn('⑭ 权限全集(20项)', Icons.shield, Colors.teal,
                 _testAllPermissions),
+            btn('⑯ 前台定时提醒', Icons.timer, Colors.deepOrange,
+                _testForegroundSchedule),
           ],
         ),
         const SizedBox(height: 6),

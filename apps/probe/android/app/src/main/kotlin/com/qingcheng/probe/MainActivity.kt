@@ -119,6 +119,24 @@ class MainActivity : FlutterActivity() {
                             result.error("ringtones", e.message, null)
                         }
                     }
+                    // 前台服务定时提醒（服务进程内 Handler 计时，华为冻结不了前台服务）
+                    "scheduleInForeground" -> {
+                        try {
+                            val delayMs = call.argument<Int>("delayMs") ?: 5000
+                            val title = call.argument<String>("title") ?: "探针前台定时提醒"
+                            val body = call.argument<String>("body") ?: "前台服务驱动触发"
+                            startKeepaliveService("清诚探针", "前台定时器运行中")
+                            val intent = Intent(this, KeepaliveService::class.java).apply {
+                                putExtra("scheduleTitle", title)
+                                putExtra("scheduleBody", body)
+                                putExtra("delayMs", delayMs)
+                            }
+                            startService(intent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("schedule", e.message, null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -165,7 +183,33 @@ class KeepaliveService : Service() {
         val title = intent?.getStringExtra("title") ?: "清诚探针"
         val text = intent?.getStringExtra("text") ?: "正在运行"
         startForeground(NOTIFICATION_ID, buildNotification(title, text))
+
+        // 前台服务定时器：华为冻结不了前台服务，Handler 计时后直接发通知
+        val scheduleTitle = intent?.getStringExtra("scheduleTitle")
+        if (scheduleTitle != null) {
+            val delayMs = intent.getIntExtra("delayMs", 5000)
+            val body = intent.getStringExtra("scheduleBody") ?: ""
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                showScheduledNotification(scheduleTitle, body)
+            }, delayMs.toLong())
+        }
         return START_STICKY
+    }
+
+    private fun showScheduledNotification(title: String, body: String) {
+        try {
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setDefaults(Notification.DEFAULT_ALL) // 声音+震动+灯光
+                .setAutoCancel(true)
+                .build()
+            manager.notify(7777, notification)
+        } catch (e: Exception) {
+            // 忽略
+        }
     }
 
     override fun onBind(intent: Intent?): android.os.IBinder? = null
