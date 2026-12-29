@@ -295,18 +295,15 @@ class IpcMessageQueue {
   /// 传输不可用。重试 3 次、间隔 200ms，把瞬时失败消化掉。
   Future<dynamic> _invoke(String method, Map<String, dynamic> args,
       {int attempts = 3}) async {
-    dynamic result;
     for (var i = 0; i < attempts; i++) {
       try {
         return await _channel.invokeMethod(method, args);
       } catch (e) {
-        result = e;
-        if (i < attempts - 1) {
-          await Future<void>.delayed(const Duration(milliseconds: 200));
-        }
+        if (i == attempts - 1) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 200));
       }
     }
-    throw result; // 重试用尽后抛出最后一次异常
+    throw StateError('重试 $attempts 次后仍失败: $method');
   }
 
   Future<List<Map<String, dynamic>>> _readJsonListAsync(
