@@ -213,11 +213,20 @@ class KeepaliveService : Service() {
     private fun showScheduledNotification(title: String, body: String) {
         try {
             val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+            // 专用高重要性渠道：不能复用 keepalive 的 LOW 渠道（静默无声音震动横幅）
+            val channelId = "scheduled_reminder_channel"
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    channelId, "定时提醒", NotificationManager.IMPORTANCE_HIGH,
+                ).apply { description = "定时提醒通知（声音+震动+横幅）" }
+                manager.createNotificationChannel(channel)
+            }
+            val notification = NotificationCompat.Builder(this, channelId)
                 .setContentTitle(title)
                 .setContentText(body)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setDefaults(Notification.DEFAULT_ALL) // 声音+震动+灯光
+                .setPriority(NotificationCompat.PRIORITY_HIGH) // 横幅弹出
                 .setAutoCancel(true)
                 .build()
             manager.notify(7777, notification)
