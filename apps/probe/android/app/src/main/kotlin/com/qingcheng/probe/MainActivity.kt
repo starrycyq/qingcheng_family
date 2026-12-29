@@ -6,9 +6,8 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.media.RingtoneManager
-import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import io.flutter.embedding.android.FlutterActivity
@@ -66,20 +65,25 @@ class MainActivity : FlutterActivity() {
                             result.error("brightness", e.message, null)
                         }
                     }
-                    // 系统铃声库查询（RingtoneManager：通知/铃声/闹钟分类）
+                    // 系统铃声库查询（MediaStore：通知/铃声/闹钟分类）
                     "queryRingtones" -> {
                         try {
-                            val type = call.argument<Int>("type") ?: RingtoneManager.TYPE_NOTIFICATION
-                            val cursor = RingtoneManager.getCandidates(this, type)
+                            val type = call.argument<Int>("type") ?: 1
+                            val isFlag = when (type) {
+                                1 -> MediaStore.Audio.Media.IS_NOTIFICATION
+                                2 -> MediaStore.Audio.Media.IS_RINGTONE
+                                else -> MediaStore.Audio.Media.IS_ALARM
+                            }
+                            val cursor = contentResolver.query(
+                                MediaStore.Audio.Media.INTERNAL_CONTENT_URI,
+                                arrayOf(MediaStore.Audio.Media.TITLE, "_id"),
+                                "$isFlag=1", null, null,
+                            )
                             val list = mutableListOf<Map<String, Any?>>()
                             cursor?.use {
-                                val nameIdx = it.getColumnIndex(RingtoneManager.TITLE)
-                                val uriIdx = it.getColumnIndex(RingtoneManager.URI)
+                                val nameIdx = it.getColumnIndex(MediaStore.Audio.Media.TITLE)
                                 while (it.moveToNext()) {
-                                    list.add(mapOf(
-                                        "name" to it.getString(nameIdx),
-                                        "uri" to (it.getString(uriIdx) ?: ""),
-                                    ))
+                                    list.add(mapOf("name" to it.getString(nameIdx)))
                                 }
                             }
                             cursor?.close()
