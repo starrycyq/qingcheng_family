@@ -63,12 +63,16 @@ class QingChengStorage {
         }
       }
 
+      // key 是 _generateKey 生成的 base64Url 字符串，必须 decode 成 32 字节才能用。
+      // 之前直接传 key.codeUnits（UTF-16 code units）导致 openBox 必然失败，
+      // 且被 catch 静默吞掉——整个家族的 Hive familyBox 从未打开过。
+      final keyBytes = base64Url.decode(key);
       _familyBox = await Hive.openBox(
         _familyBoxName,
-        encryptionCipher: HiveAesCipher(key.codeUnits),
+        encryptionCipher: HiveAesCipher(keyBytes),
       );
     } catch (e) {
-      debugPrint('[QingChengStorage] Hive 初始化失败（测试环境正常）: $e');
+      debugPrint('[QingChengStorage] Hive 初始化失败，familyBox 不可用: $e');
       _familyBox = null;
     }
 
