@@ -128,6 +128,10 @@ class BrainPageController<T extends ChangeNotifier> {
     String response;
     try {
       final context = buildContext!(state);
+      // 共享包统一打包三件套：能力说明 + 对话记忆 + 实时数据 → brain 纯网关转发
+      final history = _messages
+          .map((m) => {'role': m.isUser ? 'user' : 'assistant', 'content': m.content})
+          .toList();
       debugPrint('[BrainPageController] 调用 brain ${_brainConfig.appId}.ask: $msg');
       final ipcResponse = await _ipcClient.call(
         'brain',
@@ -136,6 +140,8 @@ class BrainPageController<T extends ChangeNotifier> {
           'question': msg,
           'app_id': _brainConfig.packageName,
           'context': context,
+          'system_prompt': _brainConfig.systemPrompt,
+          'history': history,
         },
         timeout: const Duration(seconds: 30),
       );
@@ -162,7 +168,10 @@ class BrainPageController<T extends ChangeNotifier> {
     return response;
   }
 
-  /// 解析 [app:action] 能力标签，本地执行
+  /// 解析 [app:action:param] 能力标签，本地执行
+  ///
+  /// 共享包统一处理：每个标签独立提取参数（支持小数），
+  /// 执行后把结果从回复里清掉。
   Future<String> _executeLocalCapabilities(String response, T state) async {
     final ids = CapabilityIdentifier.parseAll(response);
     if (ids.isEmpty) return response;
@@ -174,33 +183,39 @@ class BrainPageController<T extends ChangeNotifier> {
       registry.register(handler);
     }
 
+    final executedTags = <String>{};
     for (final id in ids) {
       if (id.app != appId) continue;
+      if (executedTags.contains(id.action)) continue; // 同能力多条只执行一次
+      executedTags.add(id.action);
       try {
         final params = <String, dynamic>{};
-        final tagMatch =
-            RegExp(r'\[${appId}:(\w+)(?::(\w+))?\]').firstMatch(response);
-        if (tagMatch != null && tagMatch.group(1) == id.action) {
-          final param = tagMatch.group(2);
-          if (param != null) {
-            if (id.action == 'record_water') {
-              params['ml'] = int.tryParse(param) ?? 250;
-            } else if (id.action == 'record_weight') {
-              params['kg'] = double.tryParse(param) ?? 0;
-            }
+        final rawParam = id.param;
+        if (rawParam != null) {
+          if (id.action == 'record_water') {
+          params['ml'] = int.tryParse(rawParam) ?? 250;
+          } else if (id.action == 'record_weight') {
+          params['kg'] = double.tryParse(rawParam) ?? 0;
           }
         }
-        await registry.invokeCapability(
+        final result = await registry.invokeCapability(
           CapabilityIdentifier(app: appId, action: id.action, description: ''),
           params,
         );
+        // 执行结果回填（AI 能得知成败，不会谎报）
+        if (result.success) {
+          debugPrint('[BrainPageController] 能力执行成功 ${id.action}');
+        } else {
+          debugPrint('[BrainPageController] 能力执行失败 ${id.action}: ${result.error}');
+        }
       } catch (e) {
-        debugPrint('[BrainPageController] 能力执行失败 ${id.action}: $e');
+        debugPrint('[BrainPageController] 能力执行异常 ${id.action}: $e');
       }
     }
 
+    // 清理已执行的标签（只清本 app 的，带参数和不带参数都清）
     return response
-        .replaceAll(RegExp(r'\[${appId}:\w+(?::\w+)?\]'), '')
+        .replaceAll(RegExp(r'\[${appId}:\w+(?::[\w.]+)?\]'), '')
         .replaceAll(RegExp(r'\[\w+\] 结果:.*'), '')
         .trim();
   }

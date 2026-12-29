@@ -1,4 +1,4 @@
-final _capabilityPattern = RegExp(r'\[(\w+):(\w+)\]');
+final _capabilityPattern = RegExp(r'\[(\w+):(\w+)(?::([\w.]+))?\]');
 
 /// 能力标识符
 class CapabilityIdentifier {
@@ -7,12 +7,16 @@ class CapabilityIdentifier {
     required this.action,
     required this.description,
     this.paramSchema,
+    this.param,
   });
 
   final String app;
   final String action;
   final String description;
   final Map<String, dynamic>? paramSchema;
+
+  /// 标签携带的参数（如 [health:record_water:250] 的 250，支持小数）
+  final String? param;
 
   String get id => '[$app:$action]';
 
@@ -49,6 +53,7 @@ class CapabilityIdentifier {
             app: m.group(1)!,
             action: m.group(2)!,
             description: '',
+            param: m.group(3),
           ),
         )
         .toList();

@@ -212,19 +212,43 @@ class ErrorApp extends StatelessWidget {
 
 // ==================== IPC 跨进程能力处理器 ====================
 
-/// 构建 AI 消息列表
+/// 构建 AI 消息列表（brain 纯网关：system_prompt/history/context/question 全由 app 侧打包传来）
 List<AiMessage> _buildMessages(
   String question,
-  String? systemPrompt, {
+  String? systemPromptFromApp, {
   Map<String, dynamic>? context,
+  List<Map<String, dynamic>> history = const [],
+  String? callerAppId,
 }) {
   final messages = <AiMessage>[];
   final now = DateTime.now();
 
+  // 优先用 app 侧传来的 system prompt（能力标签说明在 app 配置里）；
+  // 没有才回退 brain 侧 QAppConfigs（兜底）
+  final fallbackConfig = callerAppId != null
+      ? QAppConfigs.getConfig(callerAppId)
+      : null;
+  final systemPrompt =
+      (systemPromptFromApp != null && systemPromptFromApp.isNotEmpty)
+      ? systemPromptFromApp
+      : (fallbackConfig?.systemPrompt ??
+          QAppConfigs.getGenericConfig().systemPrompt);
   if (systemPrompt != null && systemPrompt.isNotEmpty) {
     messages.add(
       AiMessage(role: AiRole.system, content: systemPrompt, timestamp: now),
     );
+  }
+
+  // 对话历史（app 侧 brain_core 维护并打包传来）
+  for (final h in history) {
+    final role = h['role'] as String? ?? 'user';
+    final content = h['content'] as String? ?? '';
+    if (content.isEmpty) continue;
+    messages.add(AiMessage(
+      role: role == 'assistant' ? AiRole.assistant : AiRole.user,
+      content: content,
+      timestamp: now,
+    ));
   }
 
   var content = question;
@@ -284,8 +308,13 @@ class BrainAskIpcHandler extends IpcHandler {
           QAppConfigs.getConfig(appId) ?? QAppConfigs.getGenericConfig();
       final messages = _buildMessages(
         question,
-        appConfig.systemPrompt,
+        request.params['system_prompt'] as String?,
         context: request.params['context'] as Map<String, dynamic>?,
+        history: (request.params['history'] as List?)
+                ?.map((h) => Map<String, dynamic>.from(h as Map))
+                .toList() ??
+            const [],
+        callerAppId: appId,
       );
 
       final result = await ai.chat(config, messages);

@@ -23,7 +23,7 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
       appId: 'health',
       packageName: 'com.qingcheng.health',
       displayName: '清诚健康',
-      systemPrompt: '',
+      systemPrompt: '你是清诚健康的专属AI助手。你的职责是帮助用户管理健康生活。\n\n你的核心能力：\n1. 分析用户的健康数据趋势\n2. 提供饮水、运动、睡眠建议\n3. 设置健康提醒\n4. 解答健康相关问题\n\n【重要】你可以直接帮用户记录数据。当你需要帮用户记录时，在回复末尾加上能力标记（带参数），系统会自动执行：\n- 记录饮水：[health:record_water:250]（参数为ml）\n- 记录体重：[health:record_weight:65]（参数为kg，支持小数）\n- 记录吃药：[health:record_medicine]（打卡吃药）\n- 记录经期：[health:record_period]（记录经期开始）\n- 分析健康数据：[health:analyze]\n\n例如用户说"帮我记录250ml饮水"，你回复"已为你记录250ml饮水！"然后在末尾加上 [health:record_water:250]。\n\n请用温暖、关怀的语气回复。注意：你不是医生，遇到医疗问题请建议用户咨询专业人士。',
       capabilities: [
           BrainCapabilityConfig(action: 'record_water', description: '记录饮水'),
           BrainCapabilityConfig(action: 'record_weight', description: '记录体重'),
