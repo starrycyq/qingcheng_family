@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -212,11 +213,12 @@ class ErrorApp extends StatelessWidget {
 
 // ==================== IPC 跨进程能力处理器 ====================
 
-/// 构建 AI 消息列表
+/// 构建 AI 消息列表（含会话历史——brain 侧共享层记忆）
 List<AiMessage> _buildMessages(
   String question,
   String? systemPrompt, {
   Map<String, dynamic>? context,
+  List<Map<String, dynamic>> history = const [],
 }) {
   final messages = <AiMessage>[];
   final now = DateTime.now();
@@ -225,6 +227,18 @@ List<AiMessage> _buildMessages(
     messages.add(
       AiMessage(role: AiRole.system, content: systemPrompt, timestamp: now),
     );
+  }
+
+  // 会话历史（brain 侧按 app_id 维护的共享层记忆）
+  for (final h in history) {
+    final role = h['role'] as String? ?? 'user';
+    final content = h['content'] as String? ?? '';
+    if (content.isEmpty) continue;
+    messages.add(AiMessage(
+      role: role == 'assistant' ? AiRole.assistant : AiRole.user,
+      content: content,
+      timestamp: DateTime.tryParse(h['ts'] as String? ?? '') ?? now,
+    ));
   }
 
   var content = question;
@@ -260,6 +274,40 @@ class BrainAskIpcHandler extends IpcHandler {
   final QingChengAI ai;
   final CapabilityRegistry registry;
 
+  /// 会话记忆（共享层）：按 app_id 维护对话历史，brain 不再是无状态网关。
+  /// 真机反馈：此前每次调用都失忆——app 侧记忆只是 UI 显示，AI 侧零记忆。
+  static const _historyKeyPrefix = 'brain_session_';
+  static const _maxHistory = 20; // 最近 20 条参与上下文
+
+  List<Map<String, dynamic>> _sessionHistory(String appId) {
+    final raw = QingChengStorage.instance.getFamilyData<String>(
+      '$_historyKeyPrefix$appId',
+    );
+    if (raw == null) return [];
+    try {
+      final list = jsonDecode(raw) as List;
+      return list
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> _appendHistory(String appId, String userMsg, String answer) async {
+    final history = _sessionHistory(appId);
+    final now = DateTime.now().toIso8601String();
+    history.add({'role': 'user', 'content': userMsg, 'ts': now});
+    history.add({'role': 'assistant', 'content': answer, 'ts': now});
+    final trimmed = history.length > _maxHistory
+        ? history.sublist(history.length - _maxHistory)
+        : history;
+    await QingChengStorage.instance.setFamilyData(
+      '$_historyKeyPrefix$appId',
+      jsonEncode(trimmed),
+    );
+  }
+
   @override
   String get method => 'ask';
 
@@ -286,9 +334,13 @@ class BrainAskIpcHandler extends IpcHandler {
         question,
         appConfig.systemPrompt,
         context: request.params['context'] as Map<String, dynamic>?,
+        history: _sessionHistory(appId),
       );
 
       final result = await ai.chat(config, messages);
+
+      // 会话记忆落盘：这次问答进入该 app 的会话历史
+      await _appendHistory(appId, question, result.content);
 
       return IpcResponse.ok(request.id, {
         'answer': result.content,
