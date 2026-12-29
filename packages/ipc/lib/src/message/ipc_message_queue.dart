@@ -31,6 +31,7 @@ class IpcMessageQueue {
   /// 查每个 app 的 ContentProvider。
   static final Map<String, String> _appIdToPackage = {
     'brain': 'com.qingcheng.brain',
+    'probe': 'com.qingcheng.probe',
     'aiya': 'com.qingcheng.aiya',
     'business': 'com.preboot.preboot',
     'calendar': 'com.qingcheng.calendar',
