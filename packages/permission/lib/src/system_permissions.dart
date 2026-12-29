@@ -74,7 +74,7 @@ class SystemPermissions {
       // 先检查是否已授权
       final canWrite = await channel.invokeMethod<bool>('canWrite');
       if (canWrite == true) {
-        _cache['writeSettings'] = true;
+        _cache['writeSettings'] = PermissionStatus.granted;
         return true;
       }
       // 未授权，打开系统专门页面
@@ -82,7 +82,9 @@ class SystemPermissions {
       // 等待用户操作后重新检查
       await Future<void>.delayed(const Duration(milliseconds: 500));
       final granted = await channel.invokeMethod<bool>('canWrite');
-      _cache['writeSettings'] = granted;
+      _cache['writeSettings'] = granted == true
+          ? PermissionStatus.granted
+          : PermissionStatus.denied;
       return granted ?? false;
     } catch (e) {
       debugPrint('[SystemPermissions] WRITE_SETTINGS 请求失败: $e');
