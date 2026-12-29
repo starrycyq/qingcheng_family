@@ -137,6 +137,19 @@ class MainActivity : FlutterActivity() {
                             result.error("schedule", e.message, null)
                         }
                     }
+                    // 电池优化白名单页面（标准 Android：代码直接打开，不用用户翻设置）
+                    "openBatteryOptimization" -> {
+                        try {
+                            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                                data = Uri.parse("package:$packageName")
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("battery", e.message, null)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

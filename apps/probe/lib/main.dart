@@ -432,6 +432,17 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
         await Future<void>.delayed(const Duration(seconds: 8));
       });
 
+  /// 测试17：电池优化白名单（标准 Android：代码直接打开白名单页面）
+  Future<void> _testBatteryOptimization() => _run('SYS', '电池优化白名单', () async {
+        _log.log('SYS', '打开标准 Android 电池优化白名单页面（华为可能不走这个）');
+        try {
+          await _sysChannel.invokeMethod('openBatteryOptimization');
+          _log.log('SYS', '页面已打开，请在弹出的页面点"允许"');
+        } catch (e) {
+          _log.log('SYS', '打开失败: $e（华为私有省电可能不支持）');
+        }
+      });
+
   /// ==================== UI ====================
 
   @override
@@ -581,6 +592,8 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
                 _testAllPermissions),
             btn('⑯ 前台定时提醒', Icons.timer, Colors.deepOrange,
                 _testForegroundSchedule),
+            btn('⑰ 电池优化白名单', Icons.battery_charging_full, Colors.green,
+                _testBatteryOptimization),
           ],
         ),
         const SizedBox(height: 6),
