@@ -13,6 +13,7 @@ dependencies:
   provider: 6.1.5+1
   shared_preferences: ^2.3.0
   path_provider: ^2.1.0
+  permission_handler: ^11.3.0
   design:
     path: ../../packages/design
   capability:
@@ -21,6 +22,8 @@ dependencies:
     path: ../../packages/storage
   ipc:
     path: ../../packages/ipc
+  reminder:
+    path: ../../packages/reminder
   ai_sdk:
     path: ../../packages/ai_sdk
   brain_core:

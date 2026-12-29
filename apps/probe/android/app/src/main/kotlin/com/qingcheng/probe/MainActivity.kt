@@ -6,7 +6,10 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -35,6 +38,55 @@ class MainActivity : FlutterActivity() {
                     "stopForeground" -> {
                         stopKeepaliveService()
                         result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        // 系统能力通道：亮度读取/设置 + 系统铃声库查询
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.qingcheng.probe/system")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    // 读当前系统亮度（0-255）
+                    "getBrightness" -> {
+                        try {
+                            val b = Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+                            result.success(b)
+                        } catch (e: Exception) {
+                            result.error("brightness", e.message, null)
+                        }
+                    }
+                    // 直接设置亮度（不经过 reminder_engine，验证底层通路）
+                    "setBrightness" -> {
+                        try {
+                            val v = call.argument<Int>("value") ?: 100
+                            Settings.System.putInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS, v)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("brightness", e.message, null)
+                        }
+                    }
+                    // 系统铃声库查询（RingtoneManager：通知/铃声/闹钟分类）
+                    "queryRingtones" -> {
+                        try {
+                            val type = call.argument<Int>("type") ?: RingtoneManager.TYPE_NOTIFICATION
+                            val cursor = RingtoneManager.getCandidates(this, type)
+                            val list = mutableListOf<Map<String, Any?>>()
+                            cursor?.use {
+                                val nameIdx = it.getColumnIndex(RingtoneManager.TITLE)
+                                val uriIdx = it.getColumnIndex(RingtoneManager.URI)
+                                while (it.moveToNext()) {
+                                    list.add(mapOf(
+                                        "name" to it.getString(nameIdx),
+                                        "uri" to (it.getString(uriIdx) ?: ""),
+                                    ))
+                                }
+                            }
+                            cursor?.close()
+                            result.success(list)
+                        } catch (e: Exception) {
+                            result.error("ringtones", e.message, null)
+                        }
                     }
                     else -> result.notImplemented()
                 }

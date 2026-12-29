@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'probe_brain_page.dart';
@@ -6,6 +8,7 @@ import 'probe_log.dart';
 
 // 共享包
 import 'package:ipc/ipc.dart';
+import 'package:reminder/reminder.dart';
 import 'package:keepalive/keepalive.dart';
 import 'package:permission/permission.dart';
 import 'package:reminder_engine/reminder_engine.dart';
@@ -328,6 +331,94 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
             '写入="$value" 读回="$read" ${read == value ? "✅ 一致" : "❌ 不一致"}');
       });
 
+  // ---------- 系统能力通道 ----------
+
+  static const _sysChannel = MethodChannel('com.qingcheng.probe/system');
+
+  /// 测试10：屏幕调暗实测（读亮度 → 调暗 → 读亮度 → 恢复 → 读亮度）
+  Future<void> _testDimScreen() => _run('SYS', '屏幕调暗实测', () async {
+        final before = await _log.timed('SYS', 'getBrightness（读当前亮度）',
+            () => _sysChannel.invokeMethod<int>('getBrightness'));
+        _log.log('SYS', '调暗前亮度=$before');
+        await _log.timed('SYS', 'setBrightness=10（直接写系统亮度）',
+            () => _sysChannel.invokeMethod('setBrightness', {'value': 10}));
+        await Future<void>.delayed(const Duration(seconds: 1));
+        final dimmed = await _sysChannel.invokeMethod<int>('getBrightness');
+        _log.log('SYS', '调暗后亮度=$dimmed ${dimmed != null && dimmed < (before ?? 255) ? "✅ 真的变暗了" : "❌ 没变暗"}');
+        await _log.timed('SYS', 'setBrightness=$before（恢复）',
+            () => _sysChannel.invokeMethod('setBrightness', {'value': before ?? 255}));
+        await Future<void>.delayed(const Duration(seconds: 1));
+        final restored = await _sysChannel.invokeMethod<int>('getBrightness');
+        _log.log('SYS', '恢复后亮度=$restored ${restored == before ? "✅ 恢复成功" : "❌ 没恢复"}');
+      });
+
+  /// 测试11：定时提醒（5 秒后触发通知，验证调度链路）
+  Future<void> _testScheduledReminder() => _run('REMINDER', '定时提醒', () async {
+        final svc = LocalNotifications.instance;
+        final ok = await svc.initialize();
+        _log.log('REMINDER', '通知插件初始化=$ok');
+        final granted = await svc.requestPermissions();
+        _log.log('REMINDER', '通知权限=$granted');
+        final fired = await _log.timed('REMINDER', 'scheduleNotification（5秒后触发）',
+            () => svc.scheduleNotification(
+              id: 9001,
+              title: '探针定时提醒',
+              body: '这是定时提醒触发测试',
+              scheduledTime: DateTime.now().add(const Duration(seconds: 5)),
+            ));
+        _log.log('REMINDER', '调度结果=$fired（等待触发，请在 5 秒后看通知栏）');
+        await Future<void>.delayed(const Duration(seconds: 8));
+        final pending = await svc.getPendingNotifications();
+        _log.log('REMINDER', '未消费的通知数=${pending.length} ${pending.isEmpty ? "✅ 已触发消费" : "⚠️ 还在队列"}');
+      });
+
+  /// 测试12：系统铃声库查询（通知/闹钟/ringtones 三类）
+  Future<void> _testRingtones() => _run('SYS', '系统铃声库', () async {
+        for (final type in [1, 2, 3]) { // 1=通知 2=铃声 3=闹钟
+          final typeName = const ['通知', '铃声', '闹钟'][type - 1];
+          final list = await _log.timed('SYS', 'RingtoneManager 查询$typeName',
+              () => _sysChannel.invokeMethod<List>('queryRingtones', {'type': type}));
+          final names = (list ?? [])
+              .map((e) => (e as Map)['name'] as String? ?? '?')
+              .take(5)
+              .join(', ');
+          _log.log('SYS', '$typeName 可用铃声 ${list?.length ?? 0} 个：${names.isEmpty ? "(空)" : names}');
+        }
+      });
+
+  /// 测试13：权限全集（15 个 app 的权限去重，逐个请求）
+  Future<void> _testAllPermissions() => _run('PERM', '权限全集', () async {
+        final permMap = <String, Permission>{
+          'POST_NOTIFICATIONS': Permission.notification,
+          'SCHEDULE_EXACT_ALARM': Permission.scheduleExactAlarm,
+          'RECORD_AUDIO': Permission.microphone,
+          'CHANGE_WIFI_STATE': Permission.nearbyWifiDevices,
+          'ACCESS_WIFI_STATE': Permission.nearbyWifiDevices,
+          'WRITE_SETTINGS': Permission.manageExternalStorage,
+          'ACCESS_NOTIFICATION_POLICY': Permission.accessNotificationPolicy,
+          'CAMERA': Permission.camera,
+          'READ_EXTERNAL_STORAGE': Permission.storage,
+          'WRITE_EXTERNAL_STORAGE': Permission.storage,
+          'READ_MEDIA_IMAGES': Permission.photos,
+          'ACCESS_FINE_LOCATION': Permission.location,
+          'ACCESS_COARSE_LOCATION': Permission.location,
+          'BLUETOOTH_SCAN': Permission.bluetoothScan,
+          'BLUETOOTH_CONNECT': Permission.bluetoothConnect,
+        };
+        final granted = <String>[];
+        final denied = <String>[];
+        for (final entry in permMap.entries) {
+          final ok = await _log.timed('PERM', 'request(${entry.key})',
+              () async {
+            final status = await entry.value.request();
+            return status.isGranted;
+          });
+          (ok ? granted : denied).add(entry.key);
+        }
+        _log.log('PERM', '✅ 授予 ${granted.length}/${permMap.length}：${granted.join(",")}');
+        _log.log('PERM', '❌ 被拒/未授予 ${denied.length}：${denied.join(",")}');
+      });
+
   /// ==================== UI ====================
 
   @override
@@ -467,6 +558,14 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
                 () => _testDnd(false)),
             btn('⑩ storage 写读验证', Icons.storage, Colors.deepPurple,
                 _testStorage),
+            btn('⑪ 屏幕调暗实测', Icons.brightness_3, Colors.amber,
+                _testDimScreen),
+            btn('⑫ 定时提醒(5秒)', Icons.alarm, Colors.lightBlue,
+                _testScheduledReminder),
+            btn('⑬ 系统铃声库', Icons.music_note, Colors.pink,
+                _testRingtones),
+            btn('⑭ 权限全集(20项)', Icons.shield, Colors.teal,
+                _testAllPermissions),
           ],
         ),
         const SizedBox(height: 6),
@@ -476,7 +575,7 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
               : () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => const ProbeBrainPage())),
           icon: const Icon(Icons.smart_toy, size: 18),
-          label: const Text('⑪ brain_core 完整装配页（AI 页面端到端）'),
+          label: const Text('⑮ brain_core 完整装配页（AI 页面端到端）'),
         ),
       ],
     );
