@@ -335,8 +335,12 @@ class _ProbeHomePageState extends State<ProbeHomePage> {
 
   static const _sysChannel = MethodChannel('com.qingcheng.probe/system');
 
-  /// 测试10：屏幕调暗实测（读亮度 → 调暗 → 读亮度 → 恢复 → 读亮度）
+  /// 测试10：屏幕调暗实测（通过共享 permission 包开 WRITE_SETTINGS → 读亮度 → 调暗 → 恢复）
   Future<void> _testDimScreen() => _run('SYS', '屏幕调暗实测', () async {
+        final sp = SystemPermissions.instance;
+        _log.log('SYS', '通过 permission 包请求 WRITE_SETTINGS（打开系统专门页面）');
+        final granted = await sp.requestWriteSettings();
+        _log.log('SYS', 'WRITE_SETTINGS 授权结果=$granted');
         final before = await _log.timed('SYS', 'getBrightness（读当前亮度）',
             () => _sysChannel.invokeMethod<int>('getBrightness'));
         _log.log('SYS', '调暗前亮度=$before');

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 /// 系统权限管理器
@@ -63,16 +64,29 @@ class SystemPermissions {
 
   /// 请求写入系统设置权限（屏幕调暗）
   ///
-  /// Android: WRITE_SETTINGS（manifest 声明，需要用户手动授权）
-  /// 通过 app settings 引导用户手动开启
+  /// Android: WRITE_SETTINGS 不是运行时权限，无法通过 Permission.request() 授予。
+  /// 必须通过 ACTION_MANAGE_WRITE_SETTINGS 打开系统专门页面授权。
+  /// 原生插件：WriteSettingsPlugin（permission/android）
   Future<bool> requestWriteSettings() async {
     if (kIsWeb || !Platform.isAndroid) return true;
+    const channel = MethodChannel('com.qingcheng.permission/writeSettings');
     try {
-      final status = await Permission.storage.request();
-      _cache['writeSettings'] = status;
-      return status.isGranted;
-    } catch (_) {
-      return true;
+      // 先检查是否已授权
+      final canWrite = await channel.invokeMethod<bool>('canWrite');
+      if (canWrite == true) {
+        _cache['writeSettings'] = true;
+        return true;
+      }
+      // 未授权，打开系统专门页面
+      await channel.invokeMethod('requestWriteSettings');
+      // 等待用户操作后重新检查
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      final granted = await channel.invokeMethod<bool>('canWrite');
+      _cache['writeSettings'] = granted;
+      return granted ?? false;
+    } catch (e) {
+      debugPrint('[SystemPermissions] WRITE_SETTINGS 请求失败: $e');
+      return false;
     }
   }
 
