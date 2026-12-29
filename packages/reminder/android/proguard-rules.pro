@@ -29,3 +29,9 @@
 -keep class android.media.AudioManager { *; }
 -keep class android.media.MediaPlayer { *; }
 -keep class android.media.SoundPool { *; }
+
+# flutter_local_notifications 插件（R8 下 TypeToken 泛型签名被剥，getPendingNotifications 崩溃）
+-keep class com.dexterous.flutterlocalnotifications.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.google.gson.** { *; }
