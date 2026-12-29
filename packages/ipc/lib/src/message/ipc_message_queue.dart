@@ -131,7 +131,7 @@ class IpcMessageQueue {
     final targetPkg = callerApp != null ? _targetPackage(callerApp) : _ownPackageName;
     if (targetPkg == null) return;
     final key = 'ipc_resp_$requestId';
-    await _channel.invokeMethod('writeKey', {
+    await _invoke('writeKey', {
       'targetPackage': targetPkg,
       'key': key,
       'value': jsonEncode(responseJson),
@@ -143,13 +143,13 @@ class IpcMessageQueue {
     final ownPkg = _ownPackageName;
     if (ownPkg == null) return null;
     final key = 'ipc_resp_$requestId';
-    final raw = await _channel.invokeMethod('readKey', {
+    final raw = await _invoke('readKey', {
       'targetPackage': ownPkg,
       'key': key,
     });
     if (raw == null) return null;
     // 读取后删除
-    await _channel.invokeMethod('deleteKey', {
+    await _invoke('deleteKey', {
       'targetPackage': ownPkg,
       'key': key,
     });
@@ -245,7 +245,7 @@ class IpcMessageQueue {
     final ownPkg = _ownPackageName;
     if (ownPkg == null) return;
     final key = 'ipc_reg_$appId';
-    await _channel.invokeMethod('writeKey', {
+    await _invoke('writeKey', {
       'targetPackage': ownPkg,
       'key': key,
       'value': jsonEncode(appInfo),
@@ -256,7 +256,7 @@ class IpcMessageQueue {
   Future<void> unregisterApp(String appId) async {
     final ownPkg = _ownPackageName;
     if (ownPkg == null) return;
-    await _channel.invokeMethod('deleteKey', {
+    await _invoke('deleteKey', {
       'targetPackage': ownPkg,
       'key': 'ipc_reg_$appId',
     });
@@ -269,7 +269,7 @@ class IpcMessageQueue {
       final appId = entry.key;
       final pkg = entry.value;
       final key = 'ipc_reg_$appId';
-      final raw = await _channel.invokeMethod('readKey', {
+      final raw = await _invoke('readKey', {
         'targetPackage': pkg,
         'key': key,
       });
@@ -288,11 +288,32 @@ class IpcMessageQueue {
   // 内部读写
   // ============================================================
 
+  /// 带重试的 MethodChannel 调用
+  ///
+  /// 真机实测：跨进程 ContentProvider 访问在部分华为机型上是 flaky 的
+  /// （AMS 偶发 resolveContentProvider null / Unknown URL），单次失败不代表
+  /// 传输不可用。重试 3 次、间隔 200ms，把瞬时失败消化掉。
+  Future<dynamic> _invoke(String method, Map<String, dynamic> args,
+      {int attempts = 3}) async {
+    dynamic result;
+    for (var i = 0; i < attempts; i++) {
+      try {
+        return await _channel.invokeMethod(method, args);
+      } catch (e) {
+        result = e;
+        if (i < attempts - 1) {
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        }
+      }
+    }
+    throw result; // 重试用尽后抛出最后一次异常
+  }
+
   Future<List<Map<String, dynamic>>> _readJsonListAsync(
     String targetPackage,
     String key,
   ) async {
-    final raw = await _channel.invokeMethod('readKey', {
+    final raw = await _invoke('readKey', {
       'targetPackage': targetPackage,
       'key': key,
     });
@@ -310,7 +331,7 @@ class IpcMessageQueue {
     String key,
     List<Map<String, dynamic>> list,
   ) async {
-    await _channel.invokeMethod('writeKey', {
+    await _invoke('writeKey', {
       'targetPackage': targetPackage,
       'key': key,
       'value': jsonEncode(list),

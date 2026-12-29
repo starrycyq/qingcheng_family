@@ -48,6 +48,15 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- 包可见性（Android 11+）：IPC 跨进程 ContentProvider 依赖
+             resolveContentProvider 能看到对方 app，MAIN intent 匹配所有
+             可启动 app（家族 app 全部有启动入口），缺这段会导致
+             resolveContentProvider 返回 null、IPC 全部失败 -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+        </intent>
     </queries>
 
 </manifest>
+
+
