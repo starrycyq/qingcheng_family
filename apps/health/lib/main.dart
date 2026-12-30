@@ -59,6 +59,7 @@ void main() async {
   registry.register(HealthAnalyzeCapability(healthState));
   registry.register(HealthMedicineCapability(healthState));
   registry.register(HealthPeriodCapability(healthState));
+  registry.register(HealthExerciseCapability(healthState));
 
   // IPC 注册（让 brain 能发现 health）
   try {
@@ -181,6 +182,58 @@ class HealthWeightCapability extends CapabilityHandler {
       'recorded': kg,
       'currentWeight': state.currentWeight,
       'message': '已记录体重 ${kg}kg',
+    });
+  }
+}
+
+class HealthExerciseCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthExerciseCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'record_exercise',
+    description: '记录运动',
+  );
+  @override
+  String get description => '记录运动';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    // rawParam 格式：运动类型|时长分钟（如 跑步|30）
+    final raw = params['rawParam'] as String? ?? '';
+    if (raw.isEmpty) {
+      return const CapabilityResult.error('缺少运动参数（格式：运动类型|时长分钟）');
+    }
+    final parts = raw.split('|');
+    final typeStr = (parts.isNotEmpty ? parts.first : '').trim();
+    final duration = int.tryParse(parts.length > 1 ? parts[1].trim() : '') ?? 30;
+
+    // 中文/英文运动类型 → ExerciseType
+    const typeMap = <String, ExerciseType>{
+      '跑步': ExerciseType.running, 'running': ExerciseType.running,
+      '散步': ExerciseType.walking, 'walking': ExerciseType.walking,
+      '骑行': ExerciseType.cycling, 'cycling': ExerciseType.cycling,
+      '游泳': ExerciseType.swimming, 'swimming': ExerciseType.swimming,
+      '瑜伽': ExerciseType.yoga, 'yoga': ExerciseType.yoga,
+      '力量训练': ExerciseType.strength, 'strength': ExerciseType.strength,
+      '拉伸': ExerciseType.stretching, 'stretching': ExerciseType.stretching,
+    };
+    final type = typeMap[typeStr] ?? ExerciseType.other;
+
+    final record = ExerciseRecord(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      type: type,
+      durationMinutes: duration,
+      calories: duration * type.caloriesPerMinute,
+      date: DateTime.now(),
+    );
+    await state.addExerciseRecord(record);
+    return CapabilityResult.success({
+      'message': '已记录运动：$typeStr ${duration}分钟',
+      'totalRecords': state.exercisePlan.records.length,
     });
   }
 }

@@ -206,10 +206,10 @@ class BrainPageController<T extends ChangeNotifier> {
       }
     }
 
-    // 清理已执行的标签（只清本 app 的，带参数和不带参数都清）
-    // 注意：不能用 r'\[${appId}...'——raw string 不支持 ${} 插值，会找字面量
+    // 清理已执行的标签（只清本 app 的，参数段宽松匹配 | , 等特殊字符）
+    // 注意：不能用 r'\[${appId}...'——raw string 不支持 ${} 插值
     return response
-        .replaceAll(RegExp(r'\[' + appId + r':\w+(?::[\w.]+)?\]'), '')
+        .replaceAll(RegExp(r'\[' + appId + r':\w+(?::[^\]]+)?\]'), '')
         .replaceAll(RegExp(r'\[\w+\] 结果:.*'), '')
         .trim();
   }
