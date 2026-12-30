@@ -82,7 +82,7 @@ class IpcMessageQueue {
   // 请求队列
   // ============================================================
 
-  /// 发送请求到目标应用的队列
+  /// 发送请求到目标应用的队列（带防丢校验——并发写入丢失时重试）
   Future<void> pushRequest(
     String targetApp,
     Map<String, dynamic> requestJson,
@@ -93,10 +93,18 @@ class IpcMessageQueue {
       return;
     }
     final key = 'ipc_req_$targetApp';
-    final queue = await _readJsonListAsync(targetPkg, key);
-    queue.add(requestJson);
-    _cleanExpiredRequests(queue);
-    await _writeJsonList(targetPkg, key, queue);
+    // 读-改-写 + 写后校验：并发写入时后写的会覆盖先写的（丢请求），
+    // 写后重读校验长度，丢失则重试（最多 3 次）。
+    for (var attempt = 0; attempt < 3; attempt++) {
+      final queue = await _readJsonListAsync(targetPkg, key);
+      queue.add(requestJson);
+      _cleanExpiredRequests(queue);
+      await _writeJsonList(targetPkg, key, queue);
+      // 写后校验：重读，如果长度 < 预期（有并发写入丢失），重试
+      final verify = await _readJsonListAsync(targetPkg, key);
+      if (verify.length >= queue.length) break; // 没丢
+      debugPrint('[IpcMessageQueue] pushRequest 并发丢失，重试 $attempt');
+    }
   }
 
   /// 读取并消费目标应用的请求

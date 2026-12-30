@@ -165,13 +165,18 @@ class IpcServer {
   }
 
   /// 轮询请求队列并分发到 Handler
+  ///
+  /// 并发处理：所有请求同时处理（不串行 await），
+  /// 单条超时不影响后续——app 快速连发时不会排队超时。
   Future<void> _pollAndDispatch() async {
     try {
       final requests = await _queue.pollRequests(appId);
+      if (requests.isEmpty) return;
       debugPrint('[IpcServer] 轮询结果: ${requests.length} 个请求');
-      for (final requestJson in requests) {
-        await _handleRequest(requestJson);
-      }
+      // 并发处理：每条请求独立超时，互不阻塞
+      await Future.wait(
+        requests.map((requestJson) => _handleRequest(requestJson)),
+      );
     } catch (e, st) {
       // Timer.periodic 回调中的异常会成为 uncaught async error，
       // 这里兜底，保证轮询持续运行且该轮请求不丢失。
@@ -179,8 +184,17 @@ class IpcServer {
     }
   }
 
-  /// 处理单个请求
+  /// 处理单个请求（带超时保护——单条超时不影响后续）
   Future<void> _handleRequest(Map<String, dynamic> requestJson) async {
+    try {
+      await _dispatch(requestJson);
+    } catch (e, st) {
+      debugPrint('[IpcServer] 请求处理失败: $e\n$st');
+    }
+  }
+
+  /// 实际分发到 Handler
+  Future<void> _dispatch(Map<String, dynamic> requestJson) async {
     final requestId = requestJson['id'] as String? ?? '';
     final method = requestJson['method'] as String? ?? '';
     final callerApp = requestJson['callerApp'] as String? ?? '';
