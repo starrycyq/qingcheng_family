@@ -219,6 +219,7 @@ List<AiMessage> _buildMessages(
   Map<String, dynamic>? context,
   List<Map<String, dynamic>> history = const [],
   String? callerAppId,
+  String longTermMemory = '',
 }) {
   final messages = <AiMessage>[];
   final now = DateTime.now();
@@ -236,6 +237,13 @@ List<AiMessage> _buildMessages(
   if (systemPrompt != null && systemPrompt.isNotEmpty) {
     messages.add(
       AiMessage(role: AiRole.system, content: systemPrompt, timestamp: now),
+    );
+  }
+
+  // 长期记忆（AI 压缩的摘要，app 侧 brain_core 维护）——拼在 system 之后、history 之前
+  if (longTermMemory.isNotEmpty) {
+    messages.add(
+      AiMessage(role: AiRole.system, content: longTermMemory, timestamp: now),
     );
   }
 
@@ -315,6 +323,7 @@ class BrainAskIpcHandler extends IpcHandler {
                 .toList() ??
             const [],
         callerAppId: appId,
+        longTermMemory: request.params['long_term_memory'] as String? ?? '',
       );
 
       final result = await ai.chat(config, messages);
