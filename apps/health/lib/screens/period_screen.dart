@@ -533,27 +533,80 @@ class PeriodScreen extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () async {
-            // 弹窗让用户选择经期开始日期（不再直接记录今天）
-            final picked = await showDatePicker(
+            // 月日选择器（不用日历那么复杂）
+            final now = DateTime.now();
+            int month = now.month;
+            int day = now.day;
+            final picked = await showDialog<({int m, int d})>(
               context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime.now().subtract(const Duration(days: 365)),
-              lastDate: DateTime.now(),
-              helpText: '选择经期开始日期',
+              builder: (ctx) => StatefulBuilder(
+                builder: (ctx, setSt) => AlertDialog(
+                  title: const Text('选择经期开始日期'),
+                  content: SizedBox(
+                    width: 260,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 月份下拉
+                        Row(
+                          children: [
+                            const Text('月'),
+                            const Spacer(),
+                            DropdownButton<int>(
+                              value: month,
+                              items: [
+                                for (var i = 1; i <= 12; i++)
+                                  DropdownMenuItem(value: i, child: Text('$i月')),
+                              ],
+                              onChanged: (v) => setSt(() => month = v!),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        // 日期下拉
+                        Row(
+                          children: [
+                            const Text('日'),
+                            const Spacer(),
+                            DropdownButton<int>(
+                              value: day,
+                              items: [
+                                for (var i = 1; i <= 31; i++)
+                                  DropdownMenuItem(value: i, child: Text('$i日')),
+                              ],
+                              onChanged: (v) => setSt(() => day = v!),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('取消'),
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(ctx, (m: month, d: day)),
+                      child: const Text('确定'),
+                    ),
+                  ],
+                ),
+              ),
             );
             if (picked != null) {
               final dateStr =
-                  '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                  '${now.year}-${picked.m.toString().padLeft(2, '0')}-${picked.d.toString().padLeft(2, '0')}';
               await state.recordPeriodStartOn(dateStr);
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                      content: Text('已记录 $dateStr 为经期开始'),
-                      duration: const Duration(seconds: 1),
-                    ),
-                  );
-                }
+                    content: Text('已记录 $dateStr 为经期开始'),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
               }
+            }
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -576,7 +629,9 @@ class PeriodScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '记录今天为经期开始',
+                        period.lastDate.isNotEmpty
+                            ? '经期开始：${period.lastDate}'
+                            : '记录经期开始',
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,

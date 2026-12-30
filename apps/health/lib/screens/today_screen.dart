@@ -32,34 +32,43 @@ class TodayScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // 吃药提醒概况（设置了才显示）
-                if (state.medicineReminders.isNotEmpty)
-                  _CollapsibleCard(
-                    title: '吃药提醒',
-                    icon: Icons.medication,
-                    iconColor: theme.warningColor,
-                    defaultExpanded: false,
-                    summary: _buildMedicineSummary(state),
-                    theme: theme,
-                    onTap: () => _push(context, const MedicineScreen()),
-                    child: _buildMedicineOverview(state, theme),
-                  ),
-                if (state.medicineReminders.isNotEmpty) const SizedBox(height: 12),
+                // 今日饮水
+                _CollapsibleCard(
+                  title: '今日饮水',
+                  icon: Icons.water_drop,
+                  iconColor: theme.primaryColor,
+                  defaultExpanded: true,
+                  summary: _buildWaterSummary(state),
+                  theme: theme,
+                  child: _buildWaterDetail(context, state, theme),
+                ),
+                const SizedBox(height: 12),
 
-                // 运动计划（设置了才显示）
-                if (state.exercisePlan.enabled || state.exercisePlan.records.isNotEmpty)
-                  _CollapsibleCard(
-                    title: '运动计划',
-                    icon: Icons.directions_run,
-                    iconColor: theme.infoColor,
-                    defaultExpanded: false,
-                    summary: _buildExerciseSummary(state),
-                    theme: theme,
-                    onTap: () => _push(context, const PlanScreen()),
-                    child: _buildExerciseOverview(state, theme),
-                  ),
-                if (state.exercisePlan.enabled || state.exercisePlan.records.isNotEmpty)
-                  const SizedBox(height: 12),
+                // 吃药提醒概况（没设也显示空态）
+                _CollapsibleCard(
+                  title: '吃药提醒',
+                  icon: Icons.medication,
+                  iconColor: theme.warningColor,
+                  defaultExpanded: false,
+                  summary: _buildMedicineSummary(state),
+                  theme: theme,
+                  onTap: () => _push(context, const MedicineScreen()),
+                  child: _buildMedicineOverview(state, theme),
+                ),
+                const SizedBox(height: 12),
+
+                // 运动计划（没设也显示空态）
+                _CollapsibleCard(
+                  title: '运动计划',
+                  icon: Icons.directions_run,
+                  iconColor: theme.infoColor,
+                  defaultExpanded: false,
+                  summary: _buildExerciseSummary(state),
+                  theme: theme,
+                  onTap: () => _push(context, const PlanScreen()),
+                  child: _buildExerciseOverview(state, theme),
+                ),
+                const SizedBox(height: 12),
 
                 // 每日贴士（仅 brain 可用时显示，由 AI 生成定制化内容）
                 if (_brainAvailable(context)) ...[
