@@ -18,14 +18,8 @@ class BrainPageController<T extends ChangeNotifier> {
   /// 持有 State 引用（用于 setState / context / mounted）
   final State<StatefulWidget> _state;
 
-  /// 短期记忆：最近对话消息（UI 可见）
+  /// 消息历史
   final List<QBrainChatMessage> _messages = [];
-
-  /// 长期记忆：AI 维护的用户画像（偏好/目标/持续情况，不进 UI）
-  String _userProfile = '';
-
-  /// 短期记忆压缩摘要（旧消息压缩结果，不进 UI）
-  String _conversationSummary = '';
 
   /// 是否正在思考
   bool _isThinking = false;
@@ -35,12 +29,8 @@ class BrainPageController<T extends ChangeNotifier> {
 
   /// SharedPreferences key
   String get _storageKey => '${brainConfig.appId}_brain_messages';
-  String get _profileKey => '${brainConfig.appId}_brain_user_profile';
-  String get _summaryKey => '${brainConfig.appId}_brain_summary';
 
-  /// token 预算（短期记忆上限）
-  static const _tokenBudget = 6000;
-  static const _compressThreshold = 4500;
+  static const _maxRecentMessages = 20;
 
   /// Brain 配置（由 app 提供）
   BrainConfig get brainConfig => _brainConfig;
@@ -75,12 +65,10 @@ class BrainPageController<T extends ChangeNotifier> {
     _appState = state;
   }
 
-  /// 从 SharedPreferences 加载历史消息 + 长期记忆 + 摘要
+  /// 从 SharedPreferences 加载历史消息
   Future<void> _loadHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _userProfile = prefs.getString(_profileKey) ?? '';
-      _conversationSummary = prefs.getString(_summaryKey) ?? '';
       final json = prefs.getString(_storageKey);
       if (json != null) {
         final list = jsonDecode(json) as List<dynamic>;
@@ -97,12 +85,10 @@ class BrainPageController<T extends ChangeNotifier> {
     _state.setState(() {});
   }
 
-  /// 保存历史消息 + 长期记忆 + 摘要到 SharedPreferences
+  /// 保存历史消息到 SharedPreferences
   Future<void> _saveHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_profileKey, _userProfile);
-      await prefs.setString(_summaryKey, _conversationSummary);
       final json = jsonEncode(_messages.map((m) => {
           'content': m.content,
           'isUser': m.isUser,
@@ -113,101 +99,21 @@ class BrainPageController<T extends ChangeNotifier> {
     }
   }
 
-  /// 估算 token 数
-  int _estimateTokens(String text) {
-    int cn = 0, en = 0;
-    for (final c in text.runes) {
-      if (c > 0x4E00) cn++;
-      else en++;
+  /// 中期记忆压缩
+  void _compressIfNeeded() {
+    if (_messages.length <= _maxRecentMessages) return;
+    final compressCount = _maxRecentMessages ~/ 3;
+    final oldMessages = _messages.take(compressCount).toList();
+    final recentMessages = _messages.skip(compressCount).toList();
+    final buffer = StringBuffer('【之前的对话摘要】\n');
+    for (final m in oldMessages) {
+      buffer.write('${m.isUser ? "用户" : "AI"}：${m.content}\n');
     }
-    return (cn * 1.5 + en * 0.25).round();
-  }
-
-  /// 短期记忆总 token（摘要 + 最近消息）
-  int get _recentTokens {
-    return _estimateTokens(_conversationSummary) +
-        _messages.fold<int>(0, (s, m) => s + _estimateTokens(m.content));
-  }
-
-  /// AI 压缩：短期记忆超 token 预算时，让 AI 总结旧消息 → 存摘要
-  ///
-  /// 在 sendMessage 开头同步执行（不竞态），摘要不进 UI。
-  Future<void> _compressIfNeeded() async {
-    if (_recentTokens < _compressThreshold) return;
-    if (_messages.length < 4) return;
-
-    debugPrint('[BrainPageController] token=${_recentTokens} 超阈值，AI 压缩');
-    final cut = _messages.length ~/ 2;
-    final toCompress = _messages.take(cut).toList();
-    final recent = _messages.skip(cut).toList();
-
-    final buf = StringBuffer();
-    for (final m in toCompress) {
-      buf.write('${m.isUser ? "用户" : "AI"}：${m.content}\n');
-    }
-
-    try {
-      final resp = await _ipcClient.call(
-        'brain',
-        'ask',
-        params: {
-          'question': '请把以下历史对话压缩成简洁摘要（保留关键信息：用户偏好、已记录的数据、待办事项）。只输出摘要文本：\n$buf',
-          'app_id': _brainConfig.packageName,
-          'system_prompt': '你是一个对话摘要助手。把历史对话压缩成要点摘要，保留用户偏好和关键数据。',
-          'history': const [],
-        },
-        timeout: const Duration(seconds: 30),
-      );
-      if (resp.success && resp.data is Map) {
-        final summary = (resp.data['answer'] as String?)?.trim() ?? '';
-        if (summary.isNotEmpty) {
-          _conversationSummary =
-              _conversationSummary.isEmpty ? summary : '$_conversationSummary\n$summary';
-          _messages
-            ..clear()
-            ..addAll(recent);
-          _state.setState(() {});
-          await _saveHistory();
-          debugPrint('[BrainPageController] AI 压缩完成，摘要 ${summary.length} 字');
-        }
-      }
-    } catch (e) {
-      debugPrint('[BrainPageController] AI 压缩失败: $e');
-    }
-  }
-
-  /// AI 主动记忆：让 AI 更新用户画像（长期记忆）
-  ///
-  /// 每次 ask 后调用——AI 根据本次对话更新用户画像
-  /// （偏好/健康目标/持续情况），保持对用户情况的持续记忆。
-  Future<void> _updateUserProfile(String userMsg, String aiReply) async {
-    final buf = StringBuffer();
-    if (_userProfile.isNotEmpty) buf.write('当前用户画像：\n$_userProfile\n\n');
-    buf.write('用户刚说：$userMsg\n');
-    buf.write('AI回复摘要：${aiReply.substring(0, aiReply.length > 300 ? 300 : aiReply.length)}\n');
-    buf.write('\n请更新用户画像（只保留稳定的偏好/目标/持续情况，忽略一次性话题）。只输出更新后的画像：');
-
-    try {
-      final resp = await _ipcClient.call(
-        'brain',
-        'update_profile',
-        params: {
-          'context': buf.toString(),
-          'app_id': _brainConfig.packageName,
-        },
-        timeout: const Duration(seconds: 15),
-      );
-      if (resp.success && resp.data is Map) {
-        final profile = (resp.data['profile'] as String?)?.trim() ?? '';
-        if (profile.isNotEmpty) {
-          _userProfile = profile;
-          await _saveHistory();
-          debugPrint('[BrainPageController] 用户画像已更新（${profile.length} 字）');
-        }
-      }
-    } catch (e) {
-      debugPrint('[BrainPageController] 更新画像失败: $e');
-    }
+    buffer.write('\n（以上为压缩的历史记录，以下为最近对话）\n');
+    _messages
+      ..clear()
+      ..add(QBrainChatMessage(content: buffer.toString(), isUser: false))
+      ..addAll(recentMessages);
   }
 
   /// 组装 system prompt：app 手写角色文本 + 共享包自动生成的能力机制段
@@ -243,9 +149,8 @@ class BrainPageController<T extends ChangeNotifier> {
 
     String response;
     try {
-      // 发 ask 前先压缩（token 超阈值时 AI 压缩旧消息→存摘要）
-      await _compressIfNeeded();
       final context = buildContext!(state);
+      // 共享包统一打包三件套：能力说明 + 对话记忆 + 实时数据 → brain 纯网关转发
       final history = _messages
           .map((m) => {'role': m.isUser ? 'user' : 'assistant', 'content': m.content})
           .toList();
@@ -259,8 +164,6 @@ class BrainPageController<T extends ChangeNotifier> {
           'context': context,
           'system_prompt': _buildSystemPrompt(),
           'history': history,
-          'user_profile': _userProfile,
-          'conversation_summary': _conversationSummary,
         },
         timeout: const Duration(seconds: 30),
       );
@@ -269,8 +172,6 @@ class BrainPageController<T extends ChangeNotifier> {
       if (ipcResponse.success && ipcResponse.data is Map) {
         response = ipcResponse.data['answer'] as String? ?? 'AI 返回了空结果';
         response = await _executeLocalCapabilities(response, state);
-        // AI 主动记忆：根据本次对话更新用户画像
-        await _updateUserProfile(msg, response);
       } else {
         response = ipcResponse.error ?? 'AI 调用失败，请确保已配置 API Key。';
       }
@@ -282,6 +183,7 @@ class BrainPageController<T extends ChangeNotifier> {
     _state.setState(() {
       _isThinking = false;
       _messages.add(QBrainChatMessage(content: response, isUser: false));
+      _compressIfNeeded();
       _saveHistory();
     });
 

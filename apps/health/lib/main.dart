@@ -329,13 +329,7 @@ class HealthPeriodCapability extends CapabilityHandler {
   String get description => '记录经期';
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    // rawParam 支持传日期（如 2026-12-19），不传则记今天
-    final raw = params['rawParam'] as String? ?? '';
-    if (raw.isNotEmpty) {
-      await state.recordPeriodStartOn(raw);
-    } else {
-      await state.recordPeriodStart();
-    }
+    await state.recordPeriodStart();
     return CapabilityResult.success({
       'message': '已记录经期开始',
       'nextPeriod': state.periodReminder.predictNextPeriod(),

@@ -44,7 +44,6 @@ void main() async {
     // IPC 服务端：注册本应用到生态，监听跨进程能力调用
     final ipcServer = IpcServer(appId: 'brain', packageName: 'com.qingcheng.brain');
     ipcServer.register(BrainAskIpcHandler(ai, registry));
-    ipcServer.register(BrainUpdateProfileIpcHandler(ai));
     await ipcServer.start();
 
     // 前台服务保活：防止系统 Doze/待机杀掉 brain 进程，IPC 轮询停摆
@@ -213,20 +212,19 @@ class ErrorApp extends StatelessWidget {
 
 // ==================== IPC 跨进程能力处理器 ====================
 
-/// 构建 AI 消息列表（brain 纯网关）
+/// 构建 AI 消息列表（brain 纯网关：system_prompt/history/context/question 全由 app 侧打包传来）
 List<AiMessage> _buildMessages(
   String question,
   String? systemPromptFromApp, {
   Map<String, dynamic>? context,
   List<Map<String, dynamic>> history = const [],
   String? callerAppId,
-  String userProfile = '',
-  String conversationSummary = '',
 }) {
   final messages = <AiMessage>[];
   final now = DateTime.now();
 
-  // system prompt（角色 + 能力机制段）
+  // 优先用 app 侧传来的 system prompt（能力标签说明在 app 配置里）；
+  // 没有才回退 brain 侧 QAppConfigs（兜底）
   final fallbackConfig = callerAppId != null
       ? QAppConfigs.getConfig(callerAppId)
       : null;
@@ -241,21 +239,7 @@ List<AiMessage> _buildMessages(
     );
   }
 
-  // 长期记忆：AI 维护的用户画像
-  if (userProfile.isNotEmpty) {
-    messages.add(
-      AiMessage(role: AiRole.system, content: '【用户画像】\n$userProfile', timestamp: now),
-    );
-  }
-
-  // 短期记忆：旧消息压缩摘要
-  if (conversationSummary.isNotEmpty) {
-    messages.add(
-      AiMessage(role: AiRole.system, content: '【对话摘要】\n$conversationSummary', timestamp: now),
-    );
-  }
-
-  // 对话历史（最近消息）
+  // 对话历史（app 侧 brain_core 维护并打包传来）
   for (final h in history) {
     final role = h['role'] as String? ?? 'user';
     final content = h['content'] as String? ?? '';
@@ -331,8 +315,6 @@ class BrainAskIpcHandler extends IpcHandler {
                 .toList() ??
             const [],
         callerAppId: appId,
-        userProfile: request.params['user_profile'] as String? ?? '',
-        conversationSummary: request.params['conversation_summary'] as String? ?? '',
       );
 
       final result = await ai.chat(config, messages);
@@ -344,45 +326,6 @@ class BrainAskIpcHandler extends IpcHandler {
       });
     } catch (e) {
       return IpcResponse.fail(request.id, 'AI调用失败: $e');
-    }
-  }
-}
-
-/// AI 主动记忆：更新用户画像（长期记忆）
-class BrainUpdateProfileIpcHandler extends IpcHandler {
-  BrainUpdateProfileIpcHandler(this.ai);
-  final QingChengAI ai;
-
-  @override
-  String get method => 'update_profile';
-
-  @override
-  Future<IpcResponse> handle(IpcRequest request) async {
-    try {
-      final config = await _loadActiveConfig();
-      if (config == null || config.apiKey.isEmpty) {
-        return IpcResponse.ok(request.id, {'profile': ''});
-      }
-
-      final ctx = request.params['context'] as String? ?? '';
-      if (ctx.isEmpty) {
-        return IpcResponse.ok(request.id, {'profile': ''});
-      }
-
-      // 用 system prompt 约束 AI 只输出画像
-      final messages = [
-        AiMessage(
-          role: AiRole.system,
-          content: '你是一个用户画像维护助手。根据对话内容更新用户画像（偏好/目标/持续情况），只输出画像文本。',
-          timestamp: DateTime.now(),
-        ),
-        AiMessage(role: AiRole.user, content: ctx, timestamp: DateTime.now()),
-      ];
-
-      final result = await ai.chat(config, messages);
-      return IpcResponse.ok(request.id, {'profile': result.content});
-    } catch (e) {
-      return IpcResponse.fail(request.id, '画像更新失败: $e');
     }
   }
 }
