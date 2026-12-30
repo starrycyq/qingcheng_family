@@ -189,18 +189,11 @@ class BrainPageController<T extends ChangeNotifier> {
       if (executedTags.contains(id.action)) continue; // 同能力多条只执行一次
       executedTags.add(id.action);
       try {
-        final params = <String, dynamic>{};
-        final rawParam = id.param;
-        if (rawParam != null) {
-          if (id.action == 'record_water') {
-          params['ml'] = int.tryParse(rawParam) ?? 250;
-          } else if (id.action == 'record_weight') {
-          params['kg'] = double.tryParse(rawParam) ?? 0;
-          }
-        }
+        // 标签参数通用传递（rawParam），各 app 的能力处理器按自己的 schema 解释
+        // （health 的 record_water 解析 ml、record_medicine 解析 药名|时间,...）
         final result = await registry.invokeCapability(
           CapabilityIdentifier(app: appId, action: id.action, description: ''),
-          params,
+          {'rawParam': id.param},
         );
         // 执行结果回填（AI 能得知成败，不会谎报）
         if (result.success) {
@@ -214,8 +207,9 @@ class BrainPageController<T extends ChangeNotifier> {
     }
 
     // 清理已执行的标签（只清本 app 的，带参数和不带参数都清）
+    // 注意：不能用 r'\[${appId}...'——raw string 不支持 ${} 插值，会找字面量
     return response
-        .replaceAll(RegExp(r'\[${appId}:\w+(?::[\w.]+)?\]'), '')
+        .replaceAll(RegExp(r'\[' + appId + r':\w+(?::[\w.]+)?\]'), '')
         .replaceAll(RegExp(r'\[\w+\] 结果:.*'), '')
         .trim();
   }

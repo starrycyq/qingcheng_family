@@ -6,6 +6,7 @@ import 'package:storage/storage.dart';
 import 'package:ipc/ipc.dart';
 import 'package:reminder/reminder.dart';
 import 'state/health_state.dart';
+import 'models/health_models.dart';
 import 'screens/today_screen.dart';
 import 'screens/plan_screen.dart';
 import 'screens/profile_screen.dart';
@@ -142,7 +143,9 @@ class HealthWaterCapability extends CapabilityHandler {
   String get description => '记录饮水';
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final ml = (params['ml'] as num?)?.toInt() ?? 250;
+    // rawParam 来自 brain_core 通用传递（标签第三段），按本能力 schema 解析
+    final raw = params['rawParam'] as String? ?? '250';
+    final ml = int.tryParse(raw) ?? 250;
     await state.addWater(ml);
     return CapabilityResult.success({
       'recorded': ml,
@@ -170,7 +173,8 @@ class HealthWeightCapability extends CapabilityHandler {
   String get description => '记录体重';
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final kg = (params['kg'] as num?)?.toDouble() ?? 0;
+    final raw = params['rawParam'] as String? ?? '0';
+    final kg = double.tryParse(raw) ?? 0;
     if (kg <= 0) return const CapabilityResult.error('体重不能为0');
     await state.recordWeight(kg);
     return CapabilityResult.success({
@@ -226,12 +230,31 @@ class HealthMedicineCapability extends CapabilityHandler {
   String get description => '记录吃药';
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
-    final medicineId = params['medicineId'] as String?;
-    if (medicineId != null) {
-      await state.markMedicineTaken(medicineId, DateTime.now().toIso8601String());
+    // rawParam 格式：药名|时间1,时间2（如 布洛芬|08:00,20:00）
+    // 真正调用 state.addMedicine 设置提醒（此前只空打卡）
+    final raw = params['rawParam'] as String? ?? '';
+    if (raw.isEmpty) {
+      return const CapabilityResult.error('缺少吃药提醒参数（格式：药名|时间1,时间2）');
     }
+    final parts = raw.split('|');
+    final name = (parts.isNotEmpty ? parts.first : '').trim();
+    final timesStr = parts.length > 1 ? parts[1] : '';
+    if (name.isEmpty) {
+      return const CapabilityResult.error('缺少药名');
+    }
+    final times = timesStr
+        .split(',')
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
+    final medicine = MedicineReminder(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      name: name,
+      times: times.isEmpty ? const ['08:00'] : times,
+    );
+    await state.addMedicine(medicine);
     return CapabilityResult.success({
-      'message': '已记录吃药打卡',
+      'message': '已设置吃药提醒：$name ${times.join(', ')}',
       'totalReminders': state.medicineReminders.length,
     });
   }
