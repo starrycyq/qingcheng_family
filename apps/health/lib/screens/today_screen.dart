@@ -5,6 +5,8 @@ import 'package:reminder/reminder.dart';
 import '../state/health_state.dart';
 import '../models/health_models.dart';
 import 'health_brain_page.dart';
+import 'medicine_screen.dart';
+import 'plan_screen.dart';
 
 /// 今日健康页 - 视觉对齐设计稿
 class TodayScreen extends StatelessWidget {
@@ -30,49 +32,34 @@ class TodayScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // 三格紧凑统计卡
-                _buildStatGrid(state, theme),
-                const SizedBox(height: 12),
-
-                // 饮水追踪
-                _CollapsibleCard(
-                  title: '今日饮水',
-                  icon: Icons.water_drop,
-                  iconColor: theme.primaryColor,
-                  defaultExpanded: true,
-                  summary: _buildWaterSummary(state),
-                  theme: theme,
-                  child: _buildWaterDetail(context, state, theme),
-                ),
-                const SizedBox(height: 12),
-
-                // 今日待办
-                _CollapsibleCard(
-                  title: '今日待办',
-                  icon: Icons.checklist,
-                  iconColor: theme.warningColor,
-                  defaultExpanded: state.medicineReminders.any(
-                    (m) =>
-                        m.enabled &&
-                        m.times.any((t) => !m.todayTaken.contains(t)),
+                // 吃药提醒概况（设置了才显示）
+                if (state.medicineReminders.isNotEmpty)
+                  _CollapsibleCard(
+                    title: '吃药提醒',
+                    icon: Icons.medication,
+                    iconColor: theme.warningColor,
+                    defaultExpanded: false,
+                    summary: _buildMedicineSummary(state),
+                    theme: theme,
+                    onTap: () => _push(context, const MedicineScreen()),
+                    child: _buildMedicineOverview(state, theme),
                   ),
-                  summary: _buildTodoSummary(state),
-                  theme: theme,
-                  child: _buildTodoDetail(state, theme),
-                ),
-                const SizedBox(height: 12),
+                if (state.medicineReminders.isNotEmpty) const SizedBox(height: 12),
 
-                // 快捷记录
-                _CollapsibleCard(
-                  title: '快捷记录',
-                  icon: Icons.bolt,
-                  iconColor: QColors.deepForest,
-                  defaultExpanded: false,
-                  summary: '体重 · 运动 · 经期',
-                  theme: theme,
-                  child: _buildQuickActions(context, theme),
-                ),
-                const SizedBox(height: 12),
+                // 运动计划（设置了才显示）
+                if (state.exercisePlan.enabled || state.exercisePlan.records.isNotEmpty)
+                  _CollapsibleCard(
+                    title: '运动计划',
+                    icon: Icons.directions_run,
+                    iconColor: theme.infoColor,
+                    defaultExpanded: false,
+                    summary: _buildExerciseSummary(state),
+                    theme: theme,
+                    onTap: () => _push(context, const PlanScreen()),
+                    child: _buildExerciseOverview(state, theme),
+                  ),
+                if (state.exercisePlan.enabled || state.exercisePlan.records.isNotEmpty)
+                  const SizedBox(height: 12),
 
                 // 每日贴士（仅 brain 可用时显示，由 AI 生成定制化内容）
                 if (_brainAvailable(context)) ...[
@@ -499,6 +486,81 @@ class TodayScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  // ==================== 导航 ====================
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => screen),
+    );
+  }
+
+  // ==================== 吃药提醒概况 ====================
+
+  String _buildMedicineSummary(HealthState state) {
+    final enabled = state.medicineReminders.where((m) => m.enabled).length;
+    return '${state.medicineReminders.length}种药 · ${enabled}种启用中';
+  }
+
+  Widget _buildMedicineOverview(HealthState state, QThemeData theme) {
+    if (state.medicineReminders.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text('还没有吃药提醒', style: QTextStyles.bodyMedium.copyWith(color: theme.textSecondary)),
+      );
+    }
+    return Column(
+      children: state.medicineReminders.map((m) {
+        return ListTile(
+          leading: Icon(Icons.medication, color: m.enabled ? theme.warningColor : theme.textHint),
+          title: Text(m.name, style: QTextStyles.bodyMedium),
+          subtitle: Text(m.times.join(' · '), style: QTextStyles.bodySmall),
+          trailing: m.enabled
+              ? (m.todayTaken.length == m.times.length
+                  ? Text('✓ 已打卡', style: QTextStyles.bodySmall.copyWith(color: theme.successColor))
+                  : Text('待打卡', style: QTextStyles.bodySmall.copyWith(color: theme.warningColor)))
+              : Text('已停用', style: QTextStyles.bodySmall.copyWith(color: theme.textHint)),
+        );
+      }).toList(),
+    );
+  }
+
+  // ==================== 运动计划概况 ====================
+
+  String _buildExerciseSummary(HealthState state) {
+    final plan = state.exercisePlan;
+    if (!plan.enabled) return '计划未启用';
+    return '本周 ${plan.thisWeekCount}/${plan.weeklyGoal} 次';
+  }
+
+  Widget _buildExerciseOverview(HealthState state, QThemeData theme) {
+    final plan = state.exercisePlan;
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('每周目标：${plan.weeklyGoal} 次', style: QTextStyles.bodyMedium),
+              const Spacer(),
+              Text('今日步数目标：${plan.dailyStepsGoal}', style: QTextStyles.bodySmall.copyWith(color: theme.textSecondary)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (plan.records.isEmpty)
+            Text('还没有运动记录，去记录第一次吧', style: QTextStyles.bodySmall.copyWith(color: theme.textHint))
+          else
+            ...plan.records.take(5).map((r) => ListTile(
+                  dense: true,
+                  leading: Icon(Icons.directions_run, size: 18, color: theme.infoColor),
+                  title: Text(r.type.displayName, style: QTextStyles.bodySmall),
+                  subtitle: Text('${r.durationMinutes}分钟 · ${r.calories}卡', style: QTextStyles.bodySmall.copyWith(fontSize: 11)),
+                )),
+        ],
       ),
     );
   }
@@ -1260,6 +1322,7 @@ class _CollapsibleCard extends StatefulWidget {
   final String summary;
   final Widget child;
   final QThemeData theme;
+  final VoidCallback? onTap;
 
   const _CollapsibleCard({
     required this.title,
@@ -1269,6 +1332,7 @@ class _CollapsibleCard extends StatefulWidget {
     required this.summary,
     required this.child,
     required this.theme,
+    this.onTap,
   });
 
   @override
@@ -1287,7 +1351,7 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
   @override
   Widget build(BuildContext context) {
     final t = widget.theme;
-    return Container(
+    final card = Container(
       decoration: BoxDecoration(
         color: t.cardColor,
         borderRadius: BorderRadius.circular(16),
@@ -1370,5 +1434,8 @@ class _CollapsibleCardState extends State<_CollapsibleCard> {
         ],
       ),
     );
+    return widget.onTap != null
+        ? GestureDetector(onTap: widget.onTap, child: card)
+        : card;
   }
 }

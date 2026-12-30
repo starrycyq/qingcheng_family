@@ -9,7 +9,6 @@ import 'state/health_state.dart';
 import 'models/health_models.dart';
 import 'screens/today_screen.dart';
 import 'screens/plan_screen.dart';
-import 'screens/profile_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -117,12 +116,11 @@ class QingChengHealthApp extends StatelessWidget {
       title: '健康',
       debugShowCheckedModeBanner: false,
       theme: themeProvider.materialTheme,
-      home: QBaseAppMainScreen(
-        screens: const [TodayScreen(), PlanScreen(), ProfileScreen()],
+        home: QBaseAppMainScreen(
+        screens: const [TodayScreen(), PlanScreen()],
         navItems: const [
           QNavItem(label: '今日', icon: Icons.today_outlined, activeIcon: Icons.today),
           QNavItem(label: '计划', icon: Icons.event_outlined, activeIcon: Icons.event),
-          QNavItem(label: '我的', icon: Icons.person_outline, activeIcon: Icons.person),
         ],
       ),
     );

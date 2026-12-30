@@ -274,6 +274,13 @@ class HealthState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 记录指定日期为经期开始（弹窗选择日期后调用）
+  Future<void> recordPeriodStartOn(String date) async {
+    _periodReminder = _periodReminder.copyWith(lastDate: date);
+    await _savePeriodReminder();
+    notifyListeners();
+  }
+
   Future<void> _savePeriodReminder() async {
     await QingChengStorage.instance.setFamilyData(
       _periodKey,

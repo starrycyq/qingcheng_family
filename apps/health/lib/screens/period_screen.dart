@@ -532,14 +532,28 @@ class PeriodScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            state.recordPeriodStart();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('已记录经期开始日期'),
-                duration: Duration(seconds: 1),
-              ),
+          onTap: () async {
+            // 弹窗让用户选择经期开始日期（不再直接记录今天）
+            final picked = await showDatePicker(
+              context: context,
+              initialDate: DateTime.now(),
+              firstDate: DateTime.now().subtract(const Duration(days: 365)),
+              lastDate: DateTime.now(),
+              helpText: '选择经期开始日期',
             );
+            if (picked != null) {
+              final dateStr =
+                  '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+              await state.recordPeriodStartOn(dateStr);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                      content: Text('已记录 $dateStr 为经期开始'),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                }
+              }
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
