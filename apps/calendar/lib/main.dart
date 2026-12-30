@@ -136,11 +136,12 @@ class CalendarQueryCapability extends CapabilityHandler {
         return CapabilityResult.error('Calendar state not initialized');
       }
 
-      final dateStr = params['date'] as String?;
+      // rawParam 即查询日期（可空——不传查全部）
+      final dateStr = params['rawParam'] as String?;
       DateTime? targetDate;
-      if (dateStr != null) {
+      if (dateStr != null && dateStr.trim().isNotEmpty) {
         try {
-          targetDate = DateTime.parse(dateStr);
+          targetDate = DateTime.parse(dateStr.trim());
         } catch (e) {
           return CapabilityResult.error('Invalid date format: $dateStr');
         }
@@ -191,18 +192,25 @@ class CalendarAddCapability extends CapabilityHandler {
         return CapabilityResult.error('Calendar state not initialized');
       }
 
-      final title = params['title'] as String?;
-      final dateStr = params['date'] as String?;
-      final timeStr = params['time'] as String?;
-      final description = params['description'] as String?;
-      final isAllDay = params['allDay'] as bool? ?? false;
+      // rawParam 格式：标题|日期|时间|描述（如 开会|2026-01-01|14:00|项目讨论）
+      // 日期/时间/描述可省略（省略则用当前时间、全天）
+      final raw = params['rawParam'] as String? ?? '';
+      if (raw.trim().isEmpty) {
+        return const CapabilityResult.error('缺少日程参数（格式：标题|日期|时间|描述）');
+      }
+      final parts = raw.split('|').map((p) => p.trim()).toList();
+      final title = parts.isNotEmpty ? parts[0] : '';
+      final dateStr = parts.length > 1 ? parts[1] : null;
+      final timeStr = parts.length > 2 ? parts[2] : null;
+      final description = parts.length > 3 ? parts.sublist(3).join('|') : null;
+      final isAllDay = timeStr == null || timeStr.isEmpty;
 
-      if (title == null || title.trim().isEmpty) {
-        return CapabilityResult.error('Title is required');
+      if (title.isEmpty) {
+        return const CapabilityResult.error('缺少日程标题');
       }
 
       DateTime eventDate;
-      if (dateStr != null) {
+      if (dateStr != null && dateStr.isNotEmpty) {
         try {
           eventDate = DateTime.parse(dateStr);
         } catch (e) {
@@ -214,15 +222,15 @@ class CalendarAddCapability extends CapabilityHandler {
 
       int hour = eventDate.hour;
       int minute = eventDate.minute;
-      if (!isAllDay && timeStr != null) {
-        try {
-          final parts = timeStr.split(':');
-          hour = int.parse(parts[0]);
-          minute = int.parse(parts[1]);
-        } catch (e) {
-          return CapabilityResult.error('Invalid time format: $timeStr');
+      if (!isAllDay && timeStr != null && timeStr.isNotEmpty) {
+          try {
+            final tp = timeStr.split(':');
+            hour = int.parse(tp[0]);
+            minute = int.parse(tp[1]);
+          } catch (e) {
+            return CapabilityResult.error('Invalid time format: $timeStr');
+          }
         }
-      }
 
       final event = CalendarEvent(
         id: DateTime.now().millisecondsSinceEpoch.toString(),

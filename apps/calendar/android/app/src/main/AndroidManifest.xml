@@ -2,7 +2,7 @@
     <permission android:name="com.qingcheng.permission.IPC" android:protectionLevel="signature" />
     <uses-permission android:name="com.qingcheng.permission.IPC"/>
     <application
-        android:label="qingcheng_calendar"
+        android:label="清诚日历"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

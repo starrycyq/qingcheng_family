@@ -130,10 +130,16 @@ class NotesCreateCapability extends CapabilityHandler {
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
     try {
-      final title = params['title'] as String? ?? 'AI 笔记';
-      final content = params['content'] as String? ?? '';
+      // rawParam 格式：标题|内容（如 灵感|今天想到一个点子）
+      final raw = params['rawParam'] as String? ?? '';
+      final parts = raw.split('|');
+      final title = (parts.isNotEmpty ? parts.first : '').trim();
+      final content = parts.length > 1 ? parts.sublist(1).join('|').trim() : '';
+      if (title.isEmpty) {
+        return const CapabilityResult.error('缺少笔记标题（格式：标题|内容）');
+      }
       final state = NotesState.instance;
-      await state.addNote(title, content);
+      await state.addNote(title, content.isEmpty ? '（无内容）' : content);
       return CapabilityResult.success({'message': '笔记「$title」创建成功'});
     } catch (e) {
       return CapabilityResult.error('创建笔记失败: $e');
@@ -155,7 +161,11 @@ class NotesSearchCapability extends CapabilityHandler {
   @override
   Future<CapabilityResult> handle(Map<String, dynamic> params) async {
     try {
-      final keyword = params['keyword'] as String? ?? '';
+      // rawParam 即搜索关键词
+      final keyword = (params['rawParam'] as String? ?? '').trim();
+      if (keyword.isEmpty) {
+        return const CapabilityResult.error('缺少搜索关键词');
+      }
       final state = NotesState.instance;
       final results = state.notes.where((n) {
         final q = keyword.toLowerCase();

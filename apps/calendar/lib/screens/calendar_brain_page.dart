@@ -24,10 +24,11 @@ class _CalendarBrainPageState extends State<CalendarBrainPage> {
       appId: 'calendar',
       packageName: 'com.qingcheng.calendar',
       displayName: '清诚日历',
-      systemPrompt: '',
+      systemPrompt: '你是清诚日历的专属AI助手。你的职责是帮助用户高效管理时间。\n\n你的核心能力：\n1. 帮助规划和优化日程\n2. 设置智能提醒\n3. 分析时间使用效率\n4. 提供时间管理建议\n\n请用高效、有条理的语气回复。帮助用户更好地掌控时间。',
+      profileKey: 'calendar_brain_profile',
       capabilities: [
-        BrainCapabilityConfig(action: 'list', description: '查询日程'),
-        BrainCapabilityConfig(action: 'schedule', description: '添加日程'),
+        BrainCapabilityConfig(action: 'list', description: '查询日程', paramHint: '日期（如 2026-01-01，不传查全部）'),
+        BrainCapabilityConfig(action: 'schedule', description: '添加日程', paramHint: '标题|日期|时间|描述（如 开会|2026-01-01|14:00|项目讨论）'),
       ],
       suggestedActions: [
         '今天有什么日程？',
