@@ -1,4 +1,4 @@
-final _capabilityPattern = RegExp(r'\[(\w+):(\w+)(?::([^\]]+))?\]');
+final _capabilityPattern = RegExp(r'\[(\w+):(\w+)(?:[:|]([^\]]+))?\]');
 
 /// 能力标识符
 class CapabilityIdentifier {
