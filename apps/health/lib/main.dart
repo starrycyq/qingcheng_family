@@ -59,6 +59,7 @@ void main() async {
   registry.register(HealthAnalyzeCapability(healthState));
   registry.register(HealthMedicineCapability(healthState));
   registry.register(HealthPeriodCapability(healthState));
+  registry.register(HealthPeriodConfigCapability(healthState));
   registry.register(HealthExerciseCapability(healthState));
 
   // IPC 注册（让 brain 能发现 health）
@@ -333,6 +334,49 @@ class HealthPeriodCapability extends CapabilityHandler {
     await state.recordPeriodStart();
     return CapabilityResult.success({
       'message': '已记录经期开始',
+      'nextPeriod': state.periodReminder.predictNextPeriod(),
+    });
+  }
+}
+
+/// 经期配置：周期天数|持续天数|提前提醒天数（如 25|5|2）
+class HealthPeriodConfigCapability extends CapabilityHandler {
+  final HealthState state;
+  HealthPeriodConfigCapability(this.state);
+
+  @override
+  String get app => 'health';
+  @override
+  CapabilityIdentifier get identifier => CapabilityIdentifier(
+    app: 'health',
+    action: 'update_period',
+    description: '设置经期配置',
+  );
+  @override
+  String get description => '设置经期配置';
+  @override
+  Future<CapabilityResult> handle(Map<String, dynamic> params) async {
+    // rawParam 格式：周期天数|持续天数|提前提醒天数（如 25|5|2）
+    final raw = params['rawParam'] as String? ?? '';
+    if (raw.isEmpty) {
+      return const CapabilityResult.error('缺少经期配置参数（格式：周期|持续|提前，如 25|5|2）');
+    }
+    final parts = raw.split('|').map((p) => p.trim()).toList();
+    if (parts.length < 3) {
+      return const CapabilityResult.error('经期配置需要 3 项：周期天数|持续天数|提前提醒天数');
+    }
+    final cycle = int.tryParse(parts[0]) ?? 28;
+    final duration = int.tryParse(parts[1]) ?? 5;
+    final remindBefore = int.tryParse(parts[2]) ?? 2;
+    await state.updatePeriodReminder(
+      state.periodReminder.copyWith(
+        cycleDays: cycle,
+        durationDays: duration,
+        remindBefore: remindBefore,
+      ),
+    );
+    return CapabilityResult.success({
+      'message': '已设置经期：周期${cycle}天，持续${duration}天，提前${remindBefore}天提醒',
       'nextPeriod': state.periodReminder.predictNextPeriod(),
     });
   }

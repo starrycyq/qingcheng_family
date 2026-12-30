@@ -29,7 +29,8 @@ class _HealthBrainPageState extends State<HealthBrainPage> {
           BrainCapabilityConfig(action: 'record_weight', description: '记录体重', paramHint: 'kg数（用户说的实际数值，支持小数如62.5）'),
           BrainCapabilityConfig(action: 'analyze', description: '健康分析'),
           BrainCapabilityConfig(action: 'record_medicine', description: '记录吃药', paramHint: '药名|时间1,时间2（如 布洛芬|08:00,20:00）'),
-          BrainCapabilityConfig(action: 'record_period', description: '记录经期', paramHint: '无参数'),
+          BrainCapabilityConfig(action: 'record_period', description: '记录经期开始', paramHint: '无参数'),
+          BrainCapabilityConfig(action: 'update_period', description: '设置经期配置', paramHint: '周期天数|持续天数|提前提醒天数（如 25|5|2）'),
           BrainCapabilityConfig(action: 'record_exercise', description: '记录运动', paramHint: '运动类型|时长分钟（如 跑步|30）'),
         ],
       suggestedActions: [
