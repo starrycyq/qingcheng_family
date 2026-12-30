@@ -122,19 +122,26 @@ function iconFor(name){
 }
 
 async function uploadFiles(files){
-  for (const f of files){
-    await uploadOne(f);
-  }
+  const list=[...files];
+  if(!list.length) return;
+  upStatus.textContent='上传中 0/'+list.length;
+  upBar.style.width='0%';
+  let done=0;
+  await Promise.all(list.map(f=>uploadOne(f, ()=>{
+    done++;
+    upStatus.textContent='上传中 '+done+'/'+list.length;
+    upBar.style.width=(done/list.length*100)+'%';
+  })));
   upStatus.textContent='上传完成';
   upBar.style.width='0%';
   loadFiles();
 }
 
-async function uploadOne(file){
-  upStatus.textContent='准备上传: '+file.name;
+async function uploadOne(file, onProgress){
+  if(onProgress) onProgress();
   const start = await fetch('/api/upload/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:file.name,size:file.size})}).then(r=>r.json());
   let offset = start.received || 0;
-  if (start.error){ upStatus.textContent='上传失败: '+start.error; return; }
+  if (start.error){ if(onProgress) onProgress(); return; }
   while (offset < file.size){
     const end = Math.min(offset+CHUNK, file.size);
     const blob = file.slice(offset, end);
@@ -146,12 +153,12 @@ async function uploadOne(file){
         else { tries++; await new Promise(r=>setTimeout(r,500)); }
       }catch(e){ tries++; await new Promise(r=>setTimeout(r,500)); }
     }
-    if(!ok){ upStatus.textContent='上传中断: '+file.name; return; }
+    if(!ok){ if(onProgress) onProgress(); return; }
     offset = end;
-    upBar.style.width=(offset/file.size*100)+'%';
-    upStatus.textContent='上传中: '+file.name+' '+Math.round(offset/file.size*100)+'%';
+    if(onProgress && offset%CHUNK===0) onProgress();
   }
   await fetch('/api/upload/complete?uploadId='+start.uploadId,{method:'POST'});
+  if(onProgress) onProgress();
 }
 
 async function loadFiles(){
