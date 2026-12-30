@@ -12,6 +12,7 @@ class BrainConfig {
     this.capabilities = const [],
     this.suggestedActions = const [],
     this.chatPlaceholder = '问AI助手...',
+    this.profileKey,
   });
 
   /// IPC appId（如 'health'、'notes'）
@@ -34,6 +35,10 @@ class BrainConfig {
 
   /// 输入框占位文本
   final String chatPlaceholder;
+
+  /// 长期记忆（用户画像）storage key——每个 app 自己维护的画像 JSON
+  /// brain_core 读取拼进 system prompt；AI 通过 [appId:memory:内容] 标签写入
+  final String? profileKey;
 }
 
 /// 能力配置

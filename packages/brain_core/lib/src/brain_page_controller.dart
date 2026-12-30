@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:design/design.dart';
 import 'package:capability/capability.dart';
 import 'package:ipc/ipc.dart';
+import 'package:storage/storage.dart';
 import 'brain_config.dart';
 
 /// BrainPage 全流程装配控制器
@@ -18,8 +19,11 @@ class BrainPageController<T extends ChangeNotifier> {
   /// 持有 State 引用（用于 setState / context / mounted）
   final State<StatefulWidget> _state;
 
-  /// 消息历史
+  /// 短期记忆：最近对话消息（UI 可见）
   final List<QBrainChatMessage> _messages = [];
+
+  /// 短期记忆压缩摘要（旧消息 AI 压缩结果，不进 UI）
+  String _conversationSummary = '';
 
   /// 是否正在思考
   bool _isThinking = false;
@@ -29,8 +33,11 @@ class BrainPageController<T extends ChangeNotifier> {
 
   /// SharedPreferences key
   String get _storageKey => '${brainConfig.appId}_brain_messages';
+  String get _summaryKey => '${brainConfig.appId}_brain_summary';
 
-  static const _maxRecentMessages = 20;
+  /// token 预算（短期记忆上限，超出自动 AI 压缩）
+  static const _tokenBudget = 20000;
+  static const _compressThreshold = 18000;
 
   /// Brain 配置（由 app 提供）
   BrainConfig get brainConfig => _brainConfig;
@@ -65,10 +72,11 @@ class BrainPageController<T extends ChangeNotifier> {
     _appState = state;
   }
 
-  /// 从 SharedPreferences 加载历史消息
+  /// 从 SharedPreferences 加载历史消息 + 摘要
   Future<void> _loadHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      _conversationSummary = prefs.getString(_summaryKey) ?? '';
       final json = prefs.getString(_storageKey);
       if (json != null) {
         final list = jsonDecode(json) as List<dynamic>;
@@ -85,10 +93,11 @@ class BrainPageController<T extends ChangeNotifier> {
     _state.setState(() {});
   }
 
-  /// 保存历史消息到 SharedPreferences
+  /// 保存历史消息 + 摘要到 SharedPreferences
   Future<void> _saveHistory() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_summaryKey, _conversationSummary);
       final json = jsonEncode(_messages.map((m) => {
           'content': m.content,
           'isUser': m.isUser,
@@ -99,43 +108,133 @@ class BrainPageController<T extends ChangeNotifier> {
     }
   }
 
-  /// 中期记忆压缩
-  void _compressIfNeeded() {
-    if (_messages.length <= _maxRecentMessages) return;
-    final compressCount = _maxRecentMessages ~/ 3;
-    final oldMessages = _messages.take(compressCount).toList();
-    final recentMessages = _messages.skip(compressCount).toList();
-    final buffer = StringBuffer('【之前的对话摘要】\n');
-    for (final m in oldMessages) {
-      buffer.write('${m.isUser ? "用户" : "AI"}：${m.content}\n');
+  /// 估算 token 数
+  int _estimateTokens(String text) {
+    int cn = 0, en = 0;
+    for (final c in text.runes) {
+      if (c > 0x4E00) cn++;
+      else en++;
     }
-    buffer.write('\n（以上为压缩的历史记录，以下为最近对话）\n');
-    _messages
-      ..clear()
-      ..add(QBrainChatMessage(content: buffer.toString(), isUser: false))
-      ..addAll(recentMessages);
+    return (cn * 1.5 + en * 0.25).round();
   }
 
-  /// 组装 system prompt：app 手写角色文本 + 共享包自动生成的能力机制段
+  /// 短期记忆总 token（摘要 + 最近消息）
+  int get _recentTokens {
+    return _estimateTokens(_conversationSummary) +
+        _messages.fold<int>(0, (s, m) => s + _estimateTokens(m.content));
+  }
+
+  /// AI 压缩：短期记忆超 token 预算时，让 AI 总结旧消息 → 存摘要
   ///
-  /// 机制段（标签说明 + 铁律）由 capabilities 声明自动生成——
-  /// 每个 app 不用再手抄样板文字，声明能力即得正确机制。
+  /// 在 sendMessage 开头同步执行（不竞态），摘要不进 UI。
+  Future<void> _compressIfNeeded() async {
+    if (_recentTokens < _compressThreshold) return;
+    if (_messages.length < 4) return;
+
+    debugPrint('[BrainPageController] token=${_recentTokens} 超阈值，AI 压缩');
+    final cut = _messages.length ~/ 2;
+    final toCompress = _messages.take(cut).toList();
+    final recent = _messages.skip(cut).toList();
+
+    final buf = StringBuffer();
+    for (final m in toCompress) {
+      buf.write('${m.isUser ? "用户" : "AI"}：${m.content}\n');
+    }
+
+    try {
+      final resp = await _ipcClient.call(
+        'brain',
+        'ask',
+        params: {
+          'question': '请把以下历史对话压缩成简洁摘要（保留关键信息：用户偏好、已记录的数据、待办事项）。只输出摘要文本：\n$buf',
+          'app_id': _brainConfig.packageName,
+          'system_prompt': '你是一个对话摘要助手。把历史对话压缩成要点摘要，保留用户偏好和关键数据。',
+          'history': const [],
+        },
+        timeout: const Duration(seconds: 30),
+      );
+      if (resp.success && resp.data is Map) {
+        final summary = (resp.data['answer'] as String?)?.trim() ?? '';
+        if (summary.isNotEmpty) {
+          _conversationSummary =
+              _conversationSummary.isEmpty ? summary : '$_conversationSummary\n$summary';
+          _messages
+            ..clear()
+            ..addAll(recent);
+          _state.setState(() {});
+          await _saveHistory();
+          debugPrint('[BrainPageController] AI 压缩完成，摘要 ${summary.length} 字');
+        }
+      }
+    } catch (e) {
+      debugPrint('[BrainPageController] AI 压缩失败: $e');
+    }
+  }
+
+  /// 读取 app 维护的用户画像（长期记忆 JSON）——同步版（system prompt 组装时用）
+  String _loadUserProfileSync() {
+    final key = _brainConfig.profileKey;
+    if (key == null || key.isEmpty) return '';
+    try {
+      final raw = QingChengStorage.instance.getFamilyData<String>(key);
+      if (raw == null || raw.isEmpty) return '';
+      final list = jsonDecode(raw) as List;
+      final buf = StringBuffer();
+      for (final e in list) {
+        final m = e as Map<String, dynamic>;
+        final ts = m['ts'] as String? ?? '';
+        final content = m['content'] as String? ?? '';
+        if (content.isNotEmpty) buf.write('- $ts：$content\n');
+      }
+      return buf.toString().trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// 追加长期记忆（AI 通过 [appId:memory:内容] 标签写入，追加时间戳）
+  Future<void> _appendMemory(String content) async {
+    final key = _brainConfig.profileKey;
+    if (key == null || key.isEmpty) return;
+    try {
+      final raw = QingChengStorage.instance.getFamilyData<String>(key);
+      final list = raw == null
+          ? <Map<String, dynamic>>[]
+          : (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+      list.add({'content': content, 'ts': DateTime.now().toIso8601String()});
+      await QingChengStorage.instance.setFamilyData(key, jsonEncode(list));
+      debugPrint('[BrainPageController] 长期记忆已追加: $content');
+    } catch (e) {
+      debugPrint('[BrainPageController] 长期记忆写入失败: $e');
+    }
+  }
+
+  /// 组装 system prompt：app 角色文本 + 用户画像 + 共享包生成的能力机制段
   String _buildSystemPrompt() {
     final appId = _brainConfig.appId;
     final caps = _brainConfig.capabilities;
-    if (caps.isEmpty) return _brainConfig.systemPrompt;
     final buf = StringBuffer(_brainConfig.systemPrompt);
-    buf.write('\n\n【能力标记】你可以直接帮用户执行操作。需要执行时，在回复的最末尾（最后一行）加上能力标记，只输出标签文本本身（如 [$appId:${caps.first.action}:参数]），不要向用户解释标签含义，系统会自动执行：');
-    for (final c in caps) {
-      final tag = '[$appId:${c.action}]';
-      buf.write('- $tag ${c.description}');
-      if (c.paramHint != null && c.paramHint!.isNotEmpty) {
+
+    // 长期记忆（app 维护的用户画像 JSON）
+    final profile = _loadUserProfileSync();
+    if (profile.isNotEmpty) {
+      buf.write('\n\n【用户画像】（长期记忆，AI 维护）\n$profile');
+    }
+
+    if (caps.isNotEmpty) {
+      buf.write('\n\n【能力标记】你可以直接帮用户执行操作。需要执行时，在回复的最末尾（最后一行）加上能力标记，只输出标签文本本身，不要向用户解释标签含义，系统会自动执行：');
+      for (final c in caps) {
+        final tag = '[$appId:${c.action}]';
+        buf.write('- $tag ${c.description}');
+        if (c.paramHint != null && c.paramHint!.isNotEmpty) {
           buf.write('（参数：${c.paramHint}）');
         }
         buf.write('\n');
       }
-      buf.write('【铁律】帮用户执行任何操作后，必须在回复末尾加上对应的能力标记，否则系统不会真正执行。');
-      return buf.toString();
+      buf.write('- [$appId:memory:内容] 记录长期记忆（用户画像），内容是你认为需要长期记住的用户信息');
+      buf.write('\n【铁律】帮用户执行任何操作后，必须在回复末尾加上对应的能力标记，否则系统不会真正执行。');
+    }
+    return buf.toString();
   }
 
   /// 发送消息给 brain
@@ -149,8 +248,9 @@ class BrainPageController<T extends ChangeNotifier> {
 
     String response;
     try {
+      // 发 ask 前先压缩（token 超阈值时 AI 压缩旧消息→存摘要）
+      await _compressIfNeeded();
       final context = buildContext!(state);
-      // 共享包统一打包三件套：能力说明 + 对话记忆 + 实时数据 → brain 纯网关转发
       final history = _messages
           .map((m) => {'role': m.isUser ? 'user' : 'assistant', 'content': m.content})
           .toList();
@@ -164,6 +264,7 @@ class BrainPageController<T extends ChangeNotifier> {
           'context': context,
           'system_prompt': _buildSystemPrompt(),
           'history': history,
+          'conversation_summary': _conversationSummary,
         },
         timeout: const Duration(seconds: 30),
       );
@@ -183,7 +284,6 @@ class BrainPageController<T extends ChangeNotifier> {
     _state.setState(() {
       _isThinking = false;
       _messages.add(QBrainChatMessage(content: response, isUser: false));
-      _compressIfNeeded();
       _saveHistory();
     });
 
@@ -210,9 +310,14 @@ class BrainPageController<T extends ChangeNotifier> {
       if (id.app != appId) continue;
       if (executedTags.contains(id.action)) continue; // 同能力多条只执行一次
       executedTags.add(id.action);
+      // 长期记忆标签：直接写入 app 维护的画像 JSON（追加时间戳）
+      if (id.action == 'memory') {
+        final content = id.param ?? '';
+        if (content.isNotEmpty) await _appendMemory(content);
+        continue;
+      }
       try {
         // 标签参数通用传递（rawParam），各 app 的能力处理器按自己的 schema 解释
-        // （health 的 record_water 解析 ml、record_medicine 解析 药名|时间,...）
         final result = await registry.invokeCapability(
           CapabilityIdentifier(app: appId, action: id.action, description: ''),
           {'rawParam': id.param},

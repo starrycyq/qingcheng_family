@@ -212,19 +212,19 @@ class ErrorApp extends StatelessWidget {
 
 // ==================== IPC 跨进程能力处理器 ====================
 
-/// 构建 AI 消息列表（brain 纯网关：system_prompt/history/context/question 全由 app 侧打包传来）
+/// 构建 AI 消息列表（brain 纯网关）
 List<AiMessage> _buildMessages(
   String question,
   String? systemPromptFromApp, {
   Map<String, dynamic>? context,
   List<Map<String, dynamic>> history = const [],
   String? callerAppId,
+  String conversationSummary = '',
 }) {
   final messages = <AiMessage>[];
   final now = DateTime.now();
 
-  // 优先用 app 侧传来的 system prompt（能力标签说明在 app 配置里）；
-  // 没有才回退 brain 侧 QAppConfigs（兜底）
+  // system prompt（角色 + 能力机制段）
   final fallbackConfig = callerAppId != null
       ? QAppConfigs.getConfig(callerAppId)
       : null;
@@ -239,7 +239,14 @@ List<AiMessage> _buildMessages(
     );
   }
 
-  // 对话历史（app 侧 brain_core 维护并打包传来）
+  // 短期记忆：旧消息压缩摘要
+  if (conversationSummary.isNotEmpty) {
+    messages.add(
+      AiMessage(role: AiRole.system, content: '【对话摘要】\n$conversationSummary', timestamp: now),
+    );
+  }
+
+  // 对话历史（最近消息）
   for (final h in history) {
     final role = h['role'] as String? ?? 'user';
     final content = h['content'] as String? ?? '';
@@ -315,6 +322,7 @@ class BrainAskIpcHandler extends IpcHandler {
                 .toList() ??
             const [],
         callerAppId: appId,
+        conversationSummary: request.params['conversation_summary'] as String? ?? '',
       );
 
       final result = await ai.chat(config, messages);
