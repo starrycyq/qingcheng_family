@@ -116,6 +116,28 @@ class BrainPageController<T extends ChangeNotifier> {
       ..addAll(recentMessages);
   }
 
+  /// 组装 system prompt：app 手写角色文本 + 共享包自动生成的能力机制段
+  ///
+  /// 机制段（标签说明 + 铁律）由 capabilities 声明自动生成——
+  /// 每个 app 不用再手抄样板文字，声明能力即得正确机制。
+  String _buildSystemPrompt() {
+    final appId = _brainConfig.appId;
+    final caps = _brainConfig.capabilities;
+    if (caps.isEmpty) return _brainConfig.systemPrompt;
+    final buf = StringBuffer(_brainConfig.systemPrompt);
+    buf.write('\n\n【能力标记】你可以直接帮用户执行操作。需要执行时，在回复的最末尾（最后一行）加上能力标记，只输出标签文本本身（如 [$appId:${caps.first.action}:参数]），不要向用户解释标签含义，系统会自动执行：');
+    for (final c in caps) {
+      final tag = '[$appId:${c.action}]';
+      buf.write('- $tag ${c.description}');
+      if (c.paramHint != null && c.paramHint!.isNotEmpty) {
+          buf.write('（参数：${c.paramHint}）');
+        }
+        buf.write('\n');
+      }
+      buf.write('【铁律】帮用户执行任何操作后，必须在回复末尾加上对应的能力标记，否则系统不会真正执行。');
+      return buf.toString();
+  }
+
   /// 发送消息给 brain
   Future<String> sendMessage(String msg) async {
     final state = appState;
@@ -140,7 +162,7 @@ class BrainPageController<T extends ChangeNotifier> {
           'question': msg,
           'app_id': _brainConfig.packageName,
           'context': context,
-          'system_prompt': _brainConfig.systemPrompt,
+          'system_prompt': _buildSystemPrompt(),
           'history': history,
         },
         timeout: const Duration(seconds: 30),

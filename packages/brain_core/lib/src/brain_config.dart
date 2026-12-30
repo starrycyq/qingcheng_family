@@ -42,6 +42,7 @@ class BrainCapabilityConfig {
     required this.action,
     required this.description,
     this.icon,
+    this.paramHint,
   });
 
   /// 能力 action（如 'record_water'）
@@ -52,4 +53,8 @@ class BrainCapabilityConfig {
 
   /// 图标（可选）
   final IconData? icon;
+
+  /// 参数格式说明（如 '毫升数（用户说500ml就写500）'）——
+  /// 共享包据此自动生成能力机制段，app 不用手写样板文字
+  final String? paramHint;
 }
